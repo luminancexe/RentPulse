@@ -1,0 +1,59 @@
+name: RentPulse CI/CD Pipeline
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify-and-test:
+    name: Subsystems & Quality Assurance Verification
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgis/postgis:16-3.4-alpine
+        env:
+          POSTGRES_USER: rentpulse_admin
+          POSTGRES_PASSWORD: pulse_secure_pass_2026
+          POSTGRES_DB: rentpulse
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+      redis:
+        image: redis:7-alpine
+        ports:
+          - 6379:6379
+        options: >-
+          --health-cmd "redis-cli ping"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js LTS
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: "npm"
+
+      - name: Install Monorepo Dependencies
+        run: npm ci
+
+      - name: Verify All 188 Automated Subsystem Tests
+        run: npm run test
+
+      - name: Production Web Build Verification
+        run: npm run build:web
+        env:
+          DATABASE_URL: postgresql://rentpulse_admin:pulse_secure_pass_2026@localhost:5432/rentpulse?schema=public
+          NEXTAUTH_SECRET: rentpulse_ci_secret_key_2026
