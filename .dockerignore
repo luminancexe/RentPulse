@@ -1,0 +1,12 @@
+node_modules
+.next
+.git
+.gitignore
+.env*.local
+reports
+dist
+build
+coverage
+*.log
+.DS_Store
+Thumbs.db

@@ -1,0 +1,70 @@
+version: "3.9"
+
+services:
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: rentpulse_web
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=production
+      - DATABASE_URL=postgresql://rentpulse_admin:pulse_secure_pass_2026@db:5432/rentpulse?schema=public
+      - REDIS_URL=redis://redis:6379
+      - NEXTAUTH_URL=http://localhost:3000
+      - NEXTAUTH_SECRET=rentpulse_jwt_secret_key_production_2026
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    networks:
+      - rentpulse-net
+
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: rentpulse_db
+    restart: unless-stopped
+    ports:
+      - "5432:5432"
+    environment:
+      - POSTGRES_USER=rentpulse_admin
+      - POSTGRES_PASSWORD=pulse_secure_pass_2026
+      - POSTGRES_DB=rentpulse
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rentpulse_admin -d rentpulse"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rentpulse-net
+
+  redis:
+    image: redis:7-alpine
+    container_name: rentpulse_redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - rentpulse-net
+
+volumes:
+  postgres_data:
+    driver: local
+  redis_data:
+    driver: local
+
+networks:
+  rentpulse-net:
+    driver: bridge
