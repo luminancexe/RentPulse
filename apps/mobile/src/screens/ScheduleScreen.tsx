@@ -1,140 +1,321 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, StyleSheet, TouchableOpacity, Alert } from "react-native";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  Alert,
+  LayoutAnimation,
+  Platform,
+  UIManager,
+} from "react-native";
 import { THEME } from "../constants/theme";
-import { TactileCard, EditorialCard } from "../components/TactileCard";
-import { TactileButton, EditorialButton } from "../components/TactileButton";
-import { BadgePill, GlassBadge } from "../components/BadgePill";
-import { ViewingSlot } from "@rentpulse/types";
+import { WEB_LISTINGS, WebPropertyListing } from "../data/ecosystemData";
+import { EditorialCard } from "../components/TactileCard";
+import { EditorialButton } from "../components/TactileButton";
+import { GlassBadge } from "../components/BadgePill";
+import { ScreenHeader } from "../components/ScreenHeader";
+import { AnimatedModalSheet } from "../components/AnimatedModalSheet";
 
-// Seed appointments matching Phase 5 dataset
-const MOCK_SLOTS: ViewingSlot[] = [
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+interface AppointmentItem {
+  id: string;
+  bookingRef: string;
+  propertyId: string;
+  propertyTitle: string;
+  landlordName: string;
+  dateLabel: string;
+  timeSlot: string;
+  isVirtual: boolean;
+  meetingUrl?: string;
+  transitSummary: string;
+  status: "CONFIRMED" | "CANCELLED";
+}
+
+const INITIAL_SLOTS: AppointmentItem[] = [
   {
     id: "slot-1",
-    propertyId: "prop-1",
-    propertyTitle: "Bashundhara R/A Block C — Sunlit 3BHK",
-    landlordName: "Rafiqul Islam",
-    startTime: "2026-11-15T15:30:00+06:00",
-    endTime: "2026-11-15T16:15:00+06:00",
+    bookingRef: "RP-VIEW-2041",
+    propertyId: "prop-dhanmondi-01",
+    propertyTitle: "Majestine Lake Residence Flat 5-B",
+    landlordName: "Alhaj Rafiqul Islam",
+    dateLabel: "Sun, Nov 29",
+    timeSlot: "03:30 PM",
+    isVirtual: false,
+    transitSummary: "3m walk from Dhanmondi Lake Park",
     status: "CONFIRMED",
-    isVirtualViewing: false,
-    transitSummary: "500m buffer from NSU / IUB campus hub",
   },
   {
     id: "slot-2",
-    propertyId: "prop-3",
-    propertyTitle: "Uttara Sector 4 — Modern Metro-Adjacent 2BHK",
-    landlordName: "Begum Rokeya Chowdhury",
-    startTime: "2026-11-16T11:00:00+06:00",
-    endTime: "2026-11-16T11:45:00+06:00",
+    bookingRef: "RP-VIEW-2048",
+    propertyId: "prop-uttara-01",
+    propertyTitle: "Uttara Sector 3 Metro Transit Cohousing",
+    landlordName: "Engr. Khandakar Mahbub Alam",
+    dateLabel: "Mon, Nov 30",
+    timeSlot: "11:30 AM",
+    isVirtual: true,
+    meetingUrl: "https://meet.rentpulse.conceptx.dev/uttara-s3",
+    transitSummary: "3m walk to Uttara North MRT-6 Station",
     status: "CONFIRMED",
-    isVirtualViewing: true,
-    meetingUrl: "https://meet.rentpulse.conceptx.dev/viewing-uttara-s4",
-    transitSummary: "320m walking distance to Uttara North MRT-6",
   },
 ];
 
-export const ScheduleScreen: React.FC = () => {
-  const [appointments, setAppointments] = useState<ViewingSlot[]>(MOCK_SLOTS);
+const TIME_WINDOWS = ["10:00 AM", "11:30 AM", "03:30 PM", "05:00 PM"];
 
-  const handleExportIcs = (slot: ViewingSlot) => {
+export const ScheduleScreen: React.FC = () => {
+  const [appointments, setAppointments] = useState<AppointmentItem[]>(INITIAL_SLOTS);
+  const [bookingProp, setBookingProp] = useState<WebPropertyListing | null>(null);
+  const [selectedTime, setSelectedTime] = useState<string>("10:00 AM");
+  const [selectedVirtual, setSelectedVirtual] = useState<boolean>(false);
+
+  const activeAppointments = appointments.filter((a) => a.status === "CONFIRMED");
+
+  const isSlotTaken = (propId: string, time: string) =>
+    activeAppointments.some((a) => a.propertyId === propId && a.timeSlot === time);
+
+  const handleConfirmBooking = () => {
+    if (!bookingProp) return;
+    if (isSlotTaken(bookingProp.id, selectedTime)) {
+      Alert.alert("Collision Prevented", "That viewing window is already reserved.");
+      return;
+    }
+
+    const newItem: AppointmentItem = {
+      id: `slot-${Date.now()}`,
+      bookingRef: `RP-VIEW-${Math.floor(3000 + Math.random() * 6999)}`,
+      propertyId: bookingProp.id,
+      propertyTitle: bookingProp.title,
+      landlordName: bookingProp.landlordName,
+      dateLabel: "Tue, Dec 1",
+      timeSlot: selectedTime,
+      isVirtual: selectedVirtual,
+      meetingUrl: selectedVirtual
+        ? `https://meet.rentpulse.conceptx.dev/${bookingProp.id}`
+        : undefined,
+      transitSummary: `${bookingProp.nearestLandmark.commuteMinutes}m to ${bookingProp.nearestLandmark.name}`,
+      status: "CONFIRMED",
+    };
+
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setAppointments((prev) => [newItem, ...prev]);
+    setBookingProp(null);
     Alert.alert(
-      "iCalendar (.ics) Exported",
-      `Viewing appointment for "${slot.propertyTitle}" exported. Sync with Google Calendar or Apple Calendar.`
+      "Viewing Confirmed",
+      `Ref ${newItem.bookingRef} locked for ${newItem.propertyTitle} at ${newItem.timeSlot}.`
+    );
+  };
+
+  const handleCancel = (id: string) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setAppointments((prev) =>
+      prev.map((a) => (a.id === id ? { ...a, status: "CANCELLED" } : a))
     );
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Viewing Schedule</Text>
-          <Text style={styles.subtitle}>
-            In-Person & Virtual Tenancy Inspection Coordinator
-          </Text>
-        </View>
-        <GlassBadge label="Sync Calendar" variant="forest" size="sm" />
-      </View>
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <ScreenHeader
+          eyebrow="REAL-TIME COLLISION PREVENTION"
+          title="Viewing Schedule"
+          subtitle="Coordinate in-person & virtual inspections linked with transit buffers and .ICS sync."
+          badgeLabel="Anti-Collision"
+        />
 
-      {/* Intro Card */}
-      <View style={styles.introCard}>
-        <Text style={styles.introTitle}>📅 CALENDAR COORDINATOR & TRANSIT ALIGNMENT</Text>
-        <Text style={styles.introText}>
-          Synchronized viewing schedule with MRT-6 transit commute buffers. Export appointments directly to your phone calendar.
+        {/* Website-Matched Metrics Strip */}
+        <EditorialCard style={styles.metricsCard}>
+          <View style={styles.metricsRow}>
+            <View style={styles.metricCol}>
+              <Text style={[styles.metricNum, { color: THEME.colors.forest }]}>
+                {activeAppointments.length}
+              </Text>
+              <Text style={styles.metricLabel}>CONFIRMED</Text>
+            </View>
+            <View style={styles.metricDivider} />
+            <View style={styles.metricCol}>
+              <Text style={styles.metricNum}>{WEB_LISTINGS.length}</Text>
+              <Text style={styles.metricLabel}>OPEN FLATS</Text>
+            </View>
+            <View style={styles.metricDivider} />
+            <View style={styles.metricCol}>
+              <Text style={[styles.metricNum, { color: THEME.colors.forest }]}>100%</Text>
+              <Text style={styles.metricLabel}>NO OVERLAP</Text>
+            </View>
+          </View>
+        </EditorialCard>
+
+        <Text style={styles.sectionTitle}>
+          Confirmed Inspections ({activeAppointments.length})
         </Text>
-      </View>
 
-      {/* Appointment Cards */}
-      {appointments.map((slot) => {
-        const dateObj = new Date(slot.startTime);
-        const dateStr = dateObj.toLocaleDateString("en-US", {
-          weekday: "short",
-          month: "short",
-          day: "numeric",
-        });
-        const timeStr = `${dateObj.toLocaleTimeString("en-US", {
-          hour: "2-digit",
-          minute: "2-digit",
-        })}`;
-
-        return (
+        {activeAppointments.map((slot) => (
           <EditorialCard key={slot.id} style={styles.slotCard}>
-            {/* Top row */}
             <View style={styles.cardHeader}>
               <View style={styles.timeBadge}>
-                <Text style={styles.timeText}>{timeStr}</Text>
-                <Text style={styles.dateText}>{dateStr}</Text>
+                <Text style={styles.timeText}>{slot.timeSlot}</Text>
+                <Text style={styles.dateText}>{slot.dateLabel} • {slot.bookingRef}</Text>
               </View>
-
               <GlassBadge
-                label={slot.isVirtualViewing ? "📹 Virtual Viewing" : "🚶 In-Person"}
-                variant={slot.isVirtualViewing ? "blue" : "forest"}
+                label={slot.isVirtual ? "📹 Virtual" : "🚶 In-Person"}
+                variant={slot.isVirtual ? "blue" : "forest"}
                 size="sm"
               />
             </View>
 
-            {/* Property title */}
             <Text style={styles.propTitle}>{slot.propertyTitle}</Text>
             <Text style={styles.landlordText}>
               Host Lessor: {slot.landlordName} (Verified Title Deed ✓)
             </Text>
 
-            {/* Transit Buffer Pill */}
             <View style={styles.transitBox}>
-              <Text style={styles.transitText}>
-                🚆 {slot.transitSummary}
-              </Text>
+              <Text style={styles.transitText}>🚆 {slot.transitSummary}</Text>
             </View>
 
             {slot.meetingUrl && (
               <View style={styles.meetingBox}>
-                <Text style={styles.meetingLabel}>Virtual Room Link:</Text>
+                <Text style={styles.meetingLabel}>Encrypted Video Tour Link:</Text>
                 <Text style={styles.meetingUrl}>{slot.meetingUrl}</Text>
               </View>
             )}
 
-            {/* Action Buttons */}
             <View style={styles.btnRow}>
               <EditorialButton
-                label="Sync to Calendar (.ics)"
+                label="📅 Export .ICS"
                 size="sm"
                 variant="primary"
-                onPress={() => handleExportIcs(slot)}
+                onPress={() =>
+                  Alert.alert(
+                    "iCalendar (.ICS) Exported",
+                    `Added "${slot.propertyTitle}" (${slot.timeSlot}) to Apple / Google Calendar.`
+                  )
+                }
                 style={{ flex: 1 }}
               />
               <EditorialButton
-                label="Directions"
+                label="Cancel"
                 size="sm"
                 variant="outline"
-                onPress={() =>
-                  Alert.alert("Transit Route", `Calculating walking route to ${slot.propertyTitle} via MRT-6.`)
-                }
+                onPress={() => handleCancel(slot.id)}
               />
             </View>
           </EditorialCard>
-        );
-      })}
-    </ScrollView>
+        ))}
+
+        <Text style={[styles.sectionTitle, { marginTop: 8 }]}>
+          Book Open Dhaka Residences
+        </Text>
+
+        {WEB_LISTINGS.slice(0, 4).map((prop) => (
+          <EditorialCard key={prop.id} style={styles.openPropCard}>
+            <View style={styles.openTop}>
+              <View style={{ flex: 1 }}>
+                <Text style={styles.openTitle} numberOfLines={1}>
+                  {prop.title}
+                </Text>
+                <Text style={styles.openSub}>
+                  {prop.blockSector}, {prop.thana} • ৳{prop.costBreakdown.baseRent.toLocaleString()}/mo
+                </Text>
+              </View>
+              <EditorialButton
+                label="Select Slot"
+                size="sm"
+                variant="mint"
+                onPress={() => {
+                  const firstAvailable =
+                    TIME_WINDOWS.find((t) => !isSlotTaken(prop.id, t)) || TIME_WINDOWS[0];
+                  setSelectedTime(firstAvailable);
+                  setBookingProp(prop);
+                }}
+              />
+            </View>
+          </EditorialCard>
+        ))}
+      </ScrollView>
+
+      {/* Anti-Collision Slot Picker Modal */}
+      <AnimatedModalSheet
+        visible={Boolean(bookingProp)}
+        onClose={() => setBookingProp(null)}
+      >
+        {bookingProp && (
+          <View>
+            <Text style={styles.modalTitle}>Reserve Viewing Window</Text>
+            <Text style={styles.modalSub}>{bookingProp.title}</Text>
+
+            <View style={styles.modeToggleRow}>
+              <TouchableOpacity
+                onPress={() => setSelectedVirtual(false)}
+                style={[styles.modeChip, !selectedVirtual && styles.modeChipActive]}
+              >
+                <Text style={[styles.modeChipText, !selectedVirtual && styles.modeChipTextActive]}>
+                  🚶 In-Person Walk
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setSelectedVirtual(true)}
+                style={[styles.modeChip, selectedVirtual && styles.modeChipActive]}
+              >
+                <Text style={[styles.modeChipText, selectedVirtual && styles.modeChipTextActive]}>
+                  📹 Live Video Tour
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            <Text style={styles.slotLabel}>Choose Time Slot (Tue, Dec 1):</Text>
+            <View style={styles.slotsGrid}>
+              {TIME_WINDOWS.map((slotTime) => {
+                const taken = isSlotTaken(bookingProp.id, slotTime);
+                const selected = selectedTime === slotTime && !taken;
+                return (
+                  <TouchableOpacity
+                    key={slotTime}
+                    disabled={taken}
+                    onPress={() => setSelectedTime(slotTime)}
+                    style={[
+                      styles.timeChoice,
+                      selected && styles.timeChoiceActive,
+                      taken && styles.timeChoiceTaken,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.timeChoiceText,
+                        selected && styles.timeChoiceTextActive,
+                        taken && styles.timeChoiceTextTaken,
+                      ]}
+                    >
+                      {taken ? `${slotTime} (Booked)` : slotTime}
+                    </Text>
+                  </TouchableOpacity>
+                );
+              })}
+            </View>
+
+            <View style={styles.btnRow}>
+              <EditorialButton
+                label="Confirm Inspection Slot"
+                variant="primary"
+                onPress={handleConfirmBooking}
+                style={{ flex: 1 }}
+              />
+              <EditorialButton
+                label="Close"
+                variant="outline"
+                onPress={() => setBookingProp(null)}
+              />
+            </View>
+          </View>
+        )}
+      </AnimatedModalSheet>
+    </View>
   );
 };
 
@@ -144,63 +325,63 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.canvas,
   },
   content: {
-    padding: THEME.spacing.lg,
-    paddingBottom: 40,
+    paddingHorizontal: THEME.spacing.lg,
+    paddingTop: THEME.spacing.md,
+    paddingBottom: 42,
   },
-  header: {
+  metricsCard: {
+    marginBottom: 16,
+  },
+  metricsRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: THEME.spacing.md,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: THEME.colors.inkPrimary,
-    letterSpacing: -0.5,
+  metricCol: {
+    flex: 1,
+    alignItems: "center",
   },
-  subtitle: {
-    fontSize: 12,
-    color: THEME.colors.inkSecondary,
-    fontWeight: "500",
-    marginTop: 2,
-  },
-  introCard: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
-    borderRadius: THEME.radii.lg,
-    padding: THEME.spacing.md,
-    marginBottom: THEME.spacing.md,
-  },
-  introTitle: {
-    fontSize: 10.5,
+  metricNum: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 22,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    marginBottom: 4,
-    letterSpacing: 0.3,
+    fontVariant: ["tabular-nums"],
   },
-  introText: {
-    fontSize: 11.5,
+  metricLabel: {
+    fontSize: 9.5,
+    fontWeight: "700",
+    letterSpacing: 0.6,
     color: THEME.colors.inkSecondary,
-    lineHeight: 16,
+    marginTop: 2,
+  },
+  metricDivider: {
+    width: 1,
+    height: 28,
+    backgroundColor: THEME.colors.hairline,
+  },
+  sectionTitle: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 17,
+    fontWeight: "700",
+    color: THEME.colors.inkPrimary,
+    marginBottom: 8,
   },
   slotCard: {
-    marginBottom: 16,
+    marginBottom: 14,
   },
   cardHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 12,
+    marginBottom: 10,
   },
   timeBadge: {
     backgroundColor: THEME.colors.forestLight,
     borderWidth: 1,
-    borderColor: "rgba(44, 74, 62, 0.15)",
+    borderColor: "rgba(44, 74, 62, 0.16)",
     borderRadius: THEME.radii.md,
-    paddingHorizontal: 12,
-    paddingVertical: 6,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
   },
   timeText: {
     fontSize: 14,
@@ -208,16 +389,16 @@ const styles = StyleSheet.create({
     color: THEME.colors.forest,
   },
   dateText: {
-    fontSize: 11,
+    fontSize: 10.5,
     fontWeight: "600",
     color: THEME.colors.forest,
   },
   propTitle: {
+    fontFamily: THEME.fonts.display,
     fontSize: 16,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.3,
-    marginBottom: 4,
+    marginBottom: 3,
   },
   landlordText: {
     fontSize: 12,
@@ -229,8 +410,8 @@ const styles = StyleSheet.create({
     borderRadius: THEME.radii.md,
     borderWidth: 1,
     borderColor: THEME.colors.hairline,
-    padding: 10,
-    marginBottom: 12,
+    padding: 9,
+    marginBottom: 10,
   },
   transitText: {
     fontSize: 11.5,
@@ -240,10 +421,10 @@ const styles = StyleSheet.create({
   meetingBox: {
     backgroundColor: THEME.colors.accentBlueLight,
     borderWidth: 1,
-    borderColor: "rgba(0, 132, 255, 0.15)",
+    borderColor: "rgba(0, 132, 255, 0.16)",
     borderRadius: THEME.radii.md,
-    padding: 10,
-    marginBottom: 12,
+    padding: 9,
+    marginBottom: 10,
   },
   meetingLabel: {
     fontSize: 10,
@@ -259,5 +440,104 @@ const styles = StyleSheet.create({
   btnRow: {
     flexDirection: "row",
     gap: 8,
+  },
+  openPropCard: {
+    marginBottom: 10,
+  },
+  openTop: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 10,
+  },
+  openTitle: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 14.5,
+    fontWeight: "700",
+    color: THEME.colors.inkPrimary,
+  },
+  openSub: {
+    fontSize: 11.5,
+    color: THEME.colors.inkSecondary,
+    marginTop: 2,
+  },
+  modalTitle: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 19,
+    fontWeight: "700",
+    color: THEME.colors.inkPrimary,
+  },
+  modalSub: {
+    fontSize: 12.5,
+    color: THEME.colors.inkSecondary,
+    marginTop: 2,
+    marginBottom: 14,
+  },
+  modeToggleRow: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 14,
+  },
+  modeChip: {
+    flex: 1,
+    paddingVertical: 10,
+    borderRadius: THEME.radii.md,
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+    alignItems: "center",
+    backgroundColor: THEME.colors.surfaceSubtle,
+  },
+  modeChipActive: {
+    backgroundColor: THEME.colors.forestLight,
+    borderColor: THEME.colors.forest,
+  },
+  modeChipText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: THEME.colors.inkSecondary,
+  },
+  modeChipTextActive: {
+    color: THEME.colors.forest,
+    fontWeight: "700",
+  },
+  slotLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: THEME.colors.inkPrimary,
+    marginBottom: 8,
+  },
+  slotsGrid: {
+    flexDirection: "row",
+    flexWrap: "wrap",
+    gap: 8,
+    marginBottom: 18,
+  },
+  timeChoice: {
+    width: "48%",
+    paddingVertical: 10,
+    borderRadius: THEME.radii.md,
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+    alignItems: "center",
+    backgroundColor: THEME.colors.surface,
+  },
+  timeChoiceActive: {
+    backgroundColor: THEME.colors.forest,
+    borderColor: THEME.colors.forest,
+  },
+  timeChoiceTaken: {
+    backgroundColor: THEME.colors.mutedSand,
+    opacity: 0.6,
+  },
+  timeChoiceText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: THEME.colors.inkPrimary,
+  },
+  timeChoiceTextActive: {
+    color: THEME.colors.canvas,
+    fontWeight: "700",
+  },
+  timeChoiceTextTaken: {
+    color: THEME.colors.inkTertiary,
   },
 });

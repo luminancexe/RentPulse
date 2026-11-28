@@ -6,15 +6,35 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
+  LayoutAnimation,
+  Platform,
+  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
-import { TactileCard, EditorialCard } from "../components/TactileCard";
-import { TactileButton, EditorialButton } from "../components/TactileButton";
-import { BadgePill, GlassBadge } from "../components/BadgePill";
-import { MoveInInspectionItem } from "@rentpulse/types";
+import { EditorialCard } from "../components/TactileCard";
+import { EditorialButton } from "../components/TactileButton";
+import { GlassBadge } from "../components/BadgePill";
+import { ScreenHeader } from "../components/ScreenHeader";
 
-// Seed inspection check items
-const INITIAL_INSPECTIONS: Array<MoveInInspectionItem & { tamperProofHash?: string; roomCategory?: string }> = [
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+type RoomCategory = "ALL" | "BEDROOM" | "KITCHEN" | "BATHROOM" | "BALCONY";
+
+interface InspectionEntry {
+  id: string;
+  area: string;
+  roomCategory: Exclude<RoomCategory, "ALL">;
+  itemDescription: string;
+  preExistingDefects: string;
+  photoSha256: string;
+  tamperProofHash: string;
+  timestamp: string;
+  verifiedByBothParties: boolean;
+}
+
+const INITIAL_INSPECTIONS: InspectionEntry[] = [
   {
     id: "insp-1",
     area: "Master Bedroom",
@@ -40,85 +60,108 @@ const INITIAL_INSPECTIONS: Array<MoveInInspectionItem & { tamperProofHash?: stri
   {
     id: "insp-3",
     area: "Attached Bathroom",
+    roomCategory: "BATHROOM",
     itemDescription: "Sanitary geyser valve & tile caulking",
     preExistingDefects: "Water mixer handle has light limescale",
     photoSha256: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
+    tamperProofHash: "ef2d127de37b942baad06145e54b0c619a1f22327b2ebbcfbec78f5564afe39d",
     timestamp: "2026-11-13T10:28:00+06:00",
     verifiedByBothParties: false,
   },
 ];
 
 export const InspectionScreen: React.FC = () => {
-  const [items, setItems] = useState<MoveInInspectionItem[]>(INITIAL_INSPECTIONS);
-  const [capturing, setCapturing] = useState<boolean>(false);
+  const [items, setItems] = useState(INITIAL_INSPECTIONS);
+  const [roomFilter, setRoomFilter] = useState<RoomCategory>("ALL");
+  const [capturing, setCapturing] = useState(false);
+
+  const visibleItems =
+    roomFilter === "ALL" ? items : items.filter((i) => i.roomCategory === roomFilter);
 
   const handleCapturePhoto = () => {
     setCapturing(true);
     setTimeout(() => {
       setCapturing(false);
-      const fakeHash = "a1b2c3d4e5f67890123456789abcdef0123456789abcdef0123456789abcdef0";
-      const newItem: MoveInInspectionItem = {
-        id: `insp-${Date.now()}`,
-        area: "Balcony / Utility Area",
-        itemDescription: "Washing machine drainage outlet & iron railing",
-        preExistingDefects: "Railing primer intact, no rust found",
-        photoSha256: fakeHash,
-        timestamp: new Date().toISOString(),
-        verifiedByBothParties: true,
-      };
-      setItems((prev) => [newItem, ...prev]);
+      const fakeHash = `a1b2c3d4e5f67890123456789abcdef0123456789abcdef${Math.floor(
+        100000 + Math.random() * 899999
+      )}`;
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setItems((prev) => [
+        {
+          id: `insp-${Date.now()}`,
+          area: "Balcony / Utility Area",
+          roomCategory: "BALCONY",
+          itemDescription: "Washing machine drainage outlet & iron railing",
+          preExistingDefects: "Railing primer intact, no rust found",
+          photoSha256: fakeHash,
+          tamperProofHash: fakeHash,
+          timestamp: new Date().toISOString(),
+          verifiedByBothParties: true,
+        },
+        ...prev,
+      ]);
       Alert.alert(
         "Move-In Condition Captured",
-        `Condition evidence captured and hashed with SHA-256.\n\nHash: ${fakeHash.substring(0, 16)}...`
+        `Photographic proof sealed with SHA-256.\n\nHash: ${fakeHash.substring(0, 16)}...`
       );
-    }, 700);
+    }, 550);
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Move-In Audit</Text>
-          <Text style={styles.subtitle}>
-            Photographic Evidence with SHA-256 Deed Hashing
-          </Text>
-        </View>
-        <GlassBadge label="Anti-Dispute" variant="forest" size="sm" />
-      </View>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <ScreenHeader
+        eyebrow="SHA-256 TAMPER-PROOF HANDOVER PROOF"
+        title="Move-In Audit"
+        subtitle="Cryptographically timestamped room evidence preventing unfair security deposit deductions."
+        badgeLabel="Anti-Dispute"
+      />
 
-      {/* Trust Notice */}
-      <View style={styles.trustBanner}>
-        <Text style={styles.trustTitle}>📸 CRYPTOGRAPHIC PROOF OF CONDITION</Text>
-        <Text style={styles.trustText}>
-          Every inspection photo is cryptographically timestamped and hashed into the rental agreement. Prevents unfair security deposit forfeitures at lease termination.
-        </Text>
-      </View>
-
-      {/* Camera Capture Card */}
+      {/* Capture Card */}
       <EditorialCard style={styles.captureCard}>
         <Text style={styles.captureHeading}>Capture Defect Evidence</Text>
         <Text style={styles.captureSub}>
-          Take high-resolution photo of walls, fixtures, or meter readings before taking possession.
+          Photograph walls, prepaid meters, or plumbing fixtures before taking key possession.
         </Text>
-
         <EditorialButton
-          label={capturing ? "Hashing Photo Evidence..." : "📷 Open Camera & Hash Evidence"}
+          label={capturing ? "Hashing Photo Evidence..." : "📷 Capture & Seal SHA-256"}
           variant="primary"
           onPress={handleCapturePhoto}
           disabled={capturing}
-          style={{ marginTop: 8 }}
         />
       </EditorialCard>
 
-      {/* Audit Trail List */}
-      <View style={styles.listHeader}>
-        <Text style={styles.listTitle}>
-          Documented Condition Items ({items.length})
-        </Text>
-      </View>
+      {/* Room Category Filter Chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.chipScroll}
+        contentContainerStyle={styles.chipRow}
+      >
+        {(["ALL", "BEDROOM", "KITCHEN", "BATHROOM", "BALCONY"] as RoomCategory[]).map((cat) => (
+          <TouchableOpacity
+            key={cat}
+            onPress={() => {
+              LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+              setRoomFilter(cat);
+            }}
+          >
+            <GlassBadge
+              label={cat === "ALL" ? "All Rooms" : cat}
+              variant={roomFilter === cat ? "forest" : "neutral"}
+            />
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
 
-      {items.map((item) => (
+      <Text style={styles.listTitle}>
+        Documented Condition Items ({visibleItems.length})
+      </Text>
+
+      {visibleItems.map((item) => (
         <EditorialCard key={item.id} style={styles.itemCard}>
           <View style={styles.itemTop}>
             <Text style={styles.itemArea}>📍 {item.area}</Text>
@@ -136,7 +179,6 @@ export const InspectionScreen: React.FC = () => {
             <Text style={styles.defectText}>{item.preExistingDefects}</Text>
           </View>
 
-          {/* SHA-256 Hash Proof */}
           <View style={styles.hashBox}>
             <Text style={styles.hashLabel}>PHOTO SHA-256 DIGITAL PROOF:</Text>
             <Text style={styles.hashValue}>{item.photoSha256}</Text>
@@ -157,55 +199,18 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.canvas,
   },
   content: {
-    padding: THEME.spacing.lg,
-    paddingBottom: 40,
-  },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: THEME.spacing.md,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: THEME.colors.inkPrimary,
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: THEME.colors.inkSecondary,
-    fontWeight: "500",
-    marginTop: 2,
-  },
-  trustBanner: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
-    borderRadius: THEME.radii.lg,
-    padding: THEME.spacing.md,
-    marginBottom: THEME.spacing.md,
-  },
-  trustTitle: {
-    fontSize: 10.5,
-    fontWeight: "700",
-    color: THEME.colors.inkPrimary,
-    marginBottom: 4,
-    letterSpacing: 0.3,
-  },
-  trustText: {
-    fontSize: 11.5,
-    color: THEME.colors.inkSecondary,
-    lineHeight: 16,
+    paddingHorizontal: THEME.spacing.lg,
+    paddingTop: THEME.spacing.md,
+    paddingBottom: 42,
   },
   captureCard: {
-    marginBottom: 16,
+    marginBottom: 14,
   },
   captureHeading: {
-    fontSize: 16,
+    fontFamily: THEME.fonts.display,
+    fontSize: 16.5,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.2,
     marginBottom: 4,
   },
   captureSub: {
@@ -214,13 +219,19 @@ const styles = StyleSheet.create({
     lineHeight: 17,
     marginBottom: 12,
   },
-  listHeader: {
-    marginVertical: 8,
+  chipScroll: {
+    marginBottom: 12,
+  },
+  chipRow: {
+    gap: 8,
+    paddingVertical: 2,
   },
   listTitle: {
-    fontSize: 13,
+    fontFamily: THEME.fonts.display,
+    fontSize: 15.5,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
+    marginBottom: 8,
   },
   itemCard: {
     marginBottom: 14,
@@ -229,12 +240,15 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 8,
+    marginBottom: 6,
+    gap: 8,
   },
   itemArea: {
-    fontSize: 14.5,
+    fontFamily: THEME.fonts.display,
+    fontSize: 15,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
+    flex: 1,
   },
   itemDesc: {
     fontSize: 12.5,
@@ -264,7 +278,7 @@ const styles = StyleSheet.create({
   hashBox: {
     backgroundColor: THEME.colors.forestLight,
     borderWidth: 1,
-    borderColor: "rgba(44, 74, 62, 0.15)",
+    borderColor: "rgba(44, 74, 62, 0.16)",
     borderRadius: THEME.radii.md,
     padding: 8,
     marginBottom: 8,
@@ -277,8 +291,8 @@ const styles = StyleSheet.create({
     marginBottom: 1,
   },
   hashValue: {
-    fontSize: 9,
-    fontFamily: "monospace",
+    fontSize: 9.5,
+    fontFamily: THEME.fonts.mono,
     color: THEME.colors.forest,
   },
   itemTime: {

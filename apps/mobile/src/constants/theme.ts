@@ -1,52 +1,74 @@
+import { Platform } from "react-native";
+
 /**
  * RentPulse Mobile Design Tokens
  * 100% Consistent with RentPulse Web Editorial Design System
- * (Tailwind config: #FAF8F5 canvas, #2C4A3E forest, #BD5338 terracotta, subtle hairlines)
+ * (Tailwind config & globals.css: #FAF8F5 canvas, #2C4A3E forest,
+ * #BD5338 terracotta, #0084FF action blue, editorial serif headings, subtle hairlines)
  */
-
 export const THEME = {
+  fonts: {
+    display: Platform.select({
+      ios: "Georgia",
+      android: "serif",
+      default: "Georgia",
+    }),
+    sans: Platform.select({
+      ios: "System",
+      android: "sans-serif",
+      default: "System",
+    }),
+    mono: Platform.select({
+      ios: "Menlo",
+      android: "monospace",
+      default: "monospace",
+    }),
+  },
   colors: {
-    // Primary Backgrounds
-    canvas: "#FAF8F5",       // Warm Alabaster canvas
-    surface: "#FFFFFF",      // Pure White card surface
+    // Primary Backgrounds (exact globals.css tokens)
+    canvas: "#FAF8F5",        // Warm Alabaster canvas
+    surface: "#FFFFFF",       // Pure White card surface
     surfaceSubtle: "#F9F7F4",
-    mutedSand: "#F3EFEA",    // Soft Sand for segmented controls & containers
+    mutedSand: "#F3EFEA",     // Soft Sand for segmented controls & containers
 
-    // Component Aliases (for clean backwards-compatibility)
+    // Component Aliases
     card: "#FFFFFF",
     cardMuted: "#F3EFEA",
 
-    // Borders & Hairlines (Never harsh thick black lines)
+    // Borders & Hairlines
     hairline: "rgba(28, 26, 23, 0.08)",
     hairlineSubtle: "rgba(28, 26, 23, 0.04)",
     hairlineHover: "rgba(28, 26, 23, 0.16)",
     hairlineFocus: "rgba(44, 74, 62, 0.4)",
-    borderDark: "rgba(28, 26, 23, 0.08)", // Refined hairline across all components
+    borderDark: "rgba(28, 26, 23, 0.08)",
 
     // Inks (Typography)
-    inkPrimary: "#1C1A17",   // Deep Charcoal ink
-    inkSecondary: "#736B64", // Warm Slate secondary
-    inkTertiary: "#A39B92",  // Muted Taupe placeholder/subtitles
+    inkPrimary: "#1C1A17",    // Deep Charcoal ink
+    inkSecondary: "#736B64",  // Warm Slate secondary
+    inkTertiary: "#A39B92",   // Muted Taupe placeholder/subtitles
     textPrimary: "#1C1A17",
     textMuted: "#736B64",
     textTertiary: "#A39B92",
 
-    // Brand Accents (Exact matches from web /globals.css)
-    forest: "#2C4A3E",       // Signature Forest Green
+    // Brand Accents (Exact matches from web tailwind.config.ts & globals.css)
+    forest: "#2C4A3E",        // Signature Forest Green
     forestGreen: "#2C4A3E",
     forestHover: "#233B31",
-    forestLight: "#EBF2EE",  // Verified badge background
+    forestLight: "#EAF2EE",   // Verified badge background
     forestLighter: "#F4F8F6",
 
-    terracotta: "#BD5338",   // Warm Terracotta accent
-    terracottaLight: "#FDF2EE", // Warning/attention pill background
-    terracottaDark: "#9E4029",
+    terracotta: "#BD5338",    // Warm Terracotta accent
+    terracottaLight: "#FDF1EE",
+    terracottaDark: "#A5452E",
 
-    // Soft pastels mapped to refined luxury web tints
+    // Web Hero Action & Functional Accents
+    electricBlue: "#0084FF",
+    electricBlueHover: "#0073E6",
+
     mint: "#2C4A3E",
-    mintLight: "#EBF2EE",
+    mintLight: "#EAF2EE",
     peach: "#BD5338",
-    peachLight: "#FDF2EE",
+    peachLight: "#FDF1EE",
     lavender: "#7C3AED",
     lavenderLight: "#F3E8FF",
     yellow: "#D97706",
@@ -54,7 +76,6 @@ export const THEME = {
     blue: "#0084FF",
     blueLight: "#EBF5FF",
 
-    // Functional & Transit Accents
     accentBlue: "#0084FF",
     accentBlueLight: "#EBF5FF",
     accentAmber: "#D97706",
@@ -67,34 +88,33 @@ export const THEME = {
     statusError: "#BD5338",
   },
   shadows: {
-    // Ambient Soft Shadows (Never hard offset black drops)
     subtle: {
       shadowColor: "#1C1A17",
-      shadowOffset: { width: 0, height: 1 },
+      shadowOffset: { width: 0, height: 2 },
       shadowOpacity: 0.04,
-      shadowRadius: 6,
+      shadowRadius: 8,
       elevation: 1,
     },
     card: {
       shadowColor: "#1C1A17",
-      shadowOffset: { width: 0, height: 4 },
+      shadowOffset: { width: 0, height: 6 },
       shadowOpacity: 0.06,
-      shadowRadius: 14,
-      elevation: 2,
+      shadowRadius: 18,
+      elevation: 3,
     },
     elevated: {
       shadowColor: "#1C1A17",
-      shadowOffset: { width: 0, height: 8 },
-      shadowOpacity: 0.08,
+      shadowOffset: { width: 0, height: 10 },
+      shadowOpacity: 0.1,
       shadowRadius: 24,
-      elevation: 4,
+      elevation: 6,
     },
     drawer: {
       shadowColor: "#1C1A17",
       shadowOffset: { width: 0, height: -4 },
-      shadowOpacity: 0.08,
-      shadowRadius: 20,
-      elevation: 8,
+      shadowOpacity: 0.1,
+      shadowRadius: 22,
+      elevation: 10,
     },
   },
   radii: {

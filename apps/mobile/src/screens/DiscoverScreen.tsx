@@ -1,344 +1,410 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  Modal,
+  LayoutAnimation,
+  Platform,
+  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
+import { PropertyMode } from "@rentpulse/types";
+import {
+  WEB_LISTINGS,
+  WebPropertyListing,
+} from "../data/ecosystemData";
 import { DualModeSwitcher } from "../components/DualModeSwitcher";
-import { BadgePill, GlassBadge } from "../components/BadgePill";
-import { TactileCard, EditorialCard } from "../components/TactileCard";
-import { TactileButton, EditorialButton } from "../components/TactileButton";
-import { PropertyListing, PropertyMode } from "@rentpulse/types";
+import { GlassBadge } from "../components/BadgePill";
+import { ScreenHeader } from "../components/ScreenHeader";
+import { EditorialCard } from "../components/TactileCard";
+import { EditorialButton } from "../components/TactileButton";
+import { ImagePeekCarouselMobile } from "../components/ImagePeekCarouselMobile";
+import { DhakaMapMobile } from "../components/DhakaMapMobile";
+import { AnimatedModalSheet } from "../components/AnimatedModalSheet";
+import { PortalKey } from "../components/EcosystemHeaderBar";
 
-// Mock curated Dhaka listings matching web dataset
-const MOCK_LISTINGS: PropertyListing[] = [
-  {
-    id: "prop-1",
-    title: "Bashundhara R/A Block C — Sunlit 3BHK",
-    slug: "bashundhara-block-c-3bhk",
-    mode: "ENTIRE_APARTMENT",
-    locationName: "Bashundhara R/A (Road 4)",
-    neighborhood: "Bashundhara R/A",
-    coordinates: { latitude: 23.8165, longitude: 90.4285 },
-    bhkConfig: "3 BHK • 3 Bath • 2 Balconies",
-    monthlyRentBdt: 48000,
-    isVerifiedLessor: true,
-    transitSummary: "450m from NSU / IUB Campus",
-    nearestTransit: {
-      hubId: "hub-nsu",
-      hubName: "NSU Campus",
-      distanceKm: 0.45,
-      walkingMinutes: 6,
-      bufferCategory: "500m",
-    },
-    coverImage: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00",
-    galleryImages: [],
-    amenities: ["Generator Backup", "Lift", "Parking", "CCTV 24/7"],
-    utilities: {
-      baseRentBdt: 48000,
-      serviceChargeBdt: 6500,
-      electricityEstimateBdt: 3500,
-      gasEstimateBdt: 1080,
-      waterEstimateBdt: 1200,
-      internetBdt: 1500,
-      totalMonthlyEstimatedBdt: 61780,
-      securityDepositMonths: 2,
-      securityDepositTotalBdt: 96000,
-      moveInCapitalRequiredBdt: 150500,
-    },
-    availableFrom: "Immediate",
-    roommateSynergyTags: ["Family Ready", "Strict Security", "Fiber Internet"],
-  },
-  {
-    id: "prop-2",
-    title: "Dhanmondi 9/A — Shared Master Bedroom Seat",
-    slug: "dhanmondi-9a-shared-seat",
-    mode: "SHARED_ROOM",
-    locationName: "Dhanmondi R/A (Road 9/A)",
-    neighborhood: "Dhanmondi",
-    coordinates: { latitude: 23.7512, longitude: 90.3752 },
-    seatType: "Attached Bath • Balcony Seat (Male)",
-    monthlyRentBdt: 12500,
-    isVerifiedLessor: true,
-    transitSummary: "8 mins walk to City College / Satmasjid Rd",
-    nearestTransit: {
-      hubId: "hub-du",
-      hubName: "Dhaka University Campus",
-      distanceKm: 2.1,
-      walkingMinutes: 18,
-      bufferCategory: "2km",
-    },
-    coverImage: "https://images.unsplash.com/photo-1522708323590-d24dbb6b0267",
-    galleryImages: [],
-    amenities: ["Cook Facility", "WIFI 100Mbps", "RO Water Filter", "Daily Maid"],
-    utilities: {
-      baseRentBdt: 12500,
-      serviceChargeBdt: 1800,
-      electricityEstimateBdt: 800,
-      gasEstimateBdt: 350,
-      waterEstimateBdt: 300,
-      internetBdt: 400,
-      totalMonthlyEstimatedBdt: 16150,
-      securityDepositMonths: 1,
-      securityDepositTotalBdt: 12500,
-      moveInCapitalRequiredBdt: 26800,
-    },
-    availableFrom: "Dec 1st",
-    roommateSynergyTags: ["Non-Smoker", "Night Owl Tech", "Silent Study"],
-  },
-  {
-    id: "prop-3",
-    title: "Uttara Sector 4 — Modern Metro-Adjacent 2BHK",
-    slug: "uttara-sector-4-2bhk",
-    mode: "ENTIRE_APARTMENT",
-    locationName: "Uttara Sector 4 (Road 11)",
-    neighborhood: "Uttara",
-    coordinates: { latitude: 23.8688, longitude: 90.3982 },
-    bhkConfig: "2 BHK • 2 Bath • Elevator",
-    monthlyRentBdt: 34000,
-    isVerifiedLessor: true,
-    transitSummary: "320m from Uttara North MRT-6 Metro",
-    nearestTransit: {
-      hubId: "hub-mrt6-uttara",
-      hubName: "Uttara North Metro Station",
-      distanceKm: 0.32,
-      walkingMinutes: 4,
-      bufferCategory: "500m",
-    },
-    coverImage: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688",
-    galleryImages: [],
-    amenities: ["MRT-6 Metro Walk", "DESCO Prepaid", "Titas Gas Line", "Lift"],
-    utilities: {
-      baseRentBdt: 34000,
-      serviceChargeBdt: 4500,
-      electricityEstimateBdt: 2500,
-      gasEstimateBdt: 1080,
-      waterEstimateBdt: 950,
-      internetBdt: 1200,
-      totalMonthlyEstimatedBdt: 44230,
-      securityDepositMonths: 2,
-      securityDepositTotalBdt: 68000,
-      moveInCapitalRequiredBdt: 106500,
-    },
-    availableFrom: "Immediate",
-    roommateSynergyTags: ["Metro Commute", "DESCO Smart Meter"],
-  },
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+interface DiscoverScreenProps {
+  initialFilter?: string;
+  onNavigatePortal?: (portal: PortalKey) => void;
+}
+
+const TRANSIT_HUBS = [
+  { id: "all", label: "All Dhaka Hubs" },
+  { id: "Dhanmondi", label: "🏛️ Dhanmondi / DU" },
+  { id: "Bashundhara", label: "🎓 NSU / Bashundhara" },
+  { id: "Gulshan", label: "🏙️ Gulshan-2" },
+  { id: "Banani", label: "✨ Banani 11" },
+  { id: "Mirpur", label: "🛡️ Mirpur DOHS" },
+  { id: "Uttara", label: "🚆 Uttara MRT-6" },
 ];
 
-export const DiscoverScreen: React.FC = () => {
+export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
+  initialFilter,
+  onNavigatePortal,
+}) => {
   const [mode, setMode] = useState<PropertyMode>("ENTIRE_APARTMENT");
-  const [selectedUtilityProp, setSelectedUtilityProp] = useState<PropertyListing | null>(null);
+  const [viewLayout, setViewLayout] = useState<"grid" | "map">("grid");
+  const [hubFilter, setHubFilter] = useState<string>(initialFilter || "all");
+  const [sortBy, setSortBy] = useState<"recommended" | "price_asc" | "price_desc">("recommended");
+  const [shortlistedIds, setShortlistedIds] = useState<string[]>([]);
+  const [selectedMapProp, setSelectedMapProp] = useState<WebPropertyListing | null>(null);
+  const [selectedUtilityProp, setSelectedUtilityProp] = useState<WebPropertyListing | null>(null);
 
-  const filtered = MOCK_LISTINGS.filter((item) => item.mode === mode);
+  const webMode = mode === "ENTIRE_APARTMENT" ? "entire_apartment" : "shared_room";
+
+  const filtered = useMemo(() => {
+    return WEB_LISTINGS.filter((item) => {
+      if (item.mode !== webMode) return false;
+      if (hubFilter !== "all" && hubFilter.trim() !== "") {
+        const q = hubFilter.toLowerCase();
+        const matches =
+          item.thana.toLowerCase().includes(q) ||
+          item.blockSector.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          item.nearestLandmark.name.toLowerCase().includes(q);
+        if (!matches) return false;
+      }
+      return true;
+    }).sort((a, b) => {
+      if (sortBy === "price_asc") return a.costBreakdown.baseRent - b.costBreakdown.baseRent;
+      if (sortBy === "price_desc") return b.costBreakdown.baseRent - a.costBreakdown.baseRent;
+      return 0;
+    });
+  }, [webMode, hubFilter, sortBy]);
+
+  const toggleShortlist = (id: string) => {
+    setShortlistedIds((prev) =>
+      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]
+    );
+  };
+
+  const handleModeChange = (next: PropertyMode) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setMode(next);
+    setSelectedMapProp(null);
+  };
+
+  const handleLayoutToggle = (next: "grid" | "map") => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setViewLayout(next);
+  };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Header Bar matching Web Editorial styling */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.brandTitle}>RentPulse</Text>
-          <Text style={styles.brandSubtitle}>Dhaka Spatial Rental Discovery</Text>
-        </View>
-        <GlassBadge label="Verified Portfolios" variant="forest" size="sm" />
-      </View>
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <ScreenHeader
+          eyebrow={
+            mode === "ENTIRE_APARTMENT"
+              ? "EXCLUSIVE FLAT LEASES • ZERO HIDDEN SURCHARGES"
+              : "COHABITATION & SEATS • TRANSIT MATCHED"
+          }
+          title={
+            mode === "ENTIRE_APARTMENT"
+              ? "Curated Dhaka Residences"
+              : "Shared Flats & Seats"
+          }
+          subtitle={
+            mode === "ENTIRE_APARTMENT"
+              ? "Verified family apartments across Dhanmondi, Gulshan, and Mirpur DOHS with unbundled utility disclosure."
+              : "Student & young professional cohabitation seats near NSU, IUB, Banani & MRT-6."
+          }
+          badgeLabel="Verified Deeds"
+        />
 
-      {/* Dual Mode Switcher */}
-      <DualModeSwitcher currentMode={mode} onModeChange={setMode} />
+        {/* Dual Mode Switcher */}
+        <DualModeSwitcher currentMode={mode} onModeChange={handleModeChange} />
 
-      {/* Transit Centroid Quick Filter */}
-      <View style={styles.transitRow}>
-        <ScrollView horizontal showsHorizontalScrollIndicator={false}>
-          <View style={styles.transitChips}>
-            <GlassBadge label="🚆 MRT-6 Metro (500m)" variant="forest" style={styles.chip} />
-            <GlassBadge label="🎓 NSU / IUB Hub" variant="neutral" style={styles.chip} />
-            <GlassBadge label="🏛️ DU / Dhanmondi" variant="neutral" style={styles.chip} />
-            <GlassBadge label="📍 Mirpur-10 Hub" variant="neutral" style={styles.chip} />
+        {/* View Toggle (List vs Spatial Map) & Sort Selector */}
+        <View style={styles.toolbarRow}>
+          <View style={styles.viewToggle}>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleLayoutToggle("grid")}
+              style={[styles.toggleBtn, viewLayout === "grid" && styles.toggleBtnActive]}
+            >
+              <Text style={[styles.toggleText, viewLayout === "grid" && styles.toggleTextActive]}>
+                ☷ List
+              </Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              activeOpacity={0.85}
+              onPress={() => handleLayoutToggle("map")}
+              style={[styles.toggleBtn, viewLayout === "map" && styles.toggleBtnActive]}
+            >
+              <Text style={[styles.toggleText, viewLayout === "map" && styles.toggleTextActive]}>
+                🗺️ Dhaka Map
+              </Text>
+            </TouchableOpacity>
           </View>
-        </ScrollView>
-      </View>
 
-      {/* Listing Feed */}
-      <View style={styles.feed}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => {
+              LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+              setSortBy((prev) =>
+                prev === "recommended"
+                  ? "price_asc"
+                  : prev === "price_asc"
+                  ? "price_desc"
+                  : "recommended"
+              );
+            }}
+            style={styles.sortPill}
+          >
+            <Text style={styles.sortText}>
+              ⇅{" "}
+              {sortBy === "recommended"
+                ? "Recommended"
+                : sortBy === "price_asc"
+                ? "Rent: Low → High"
+                : "Rent: High → Low"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+
+        {/* Transit & Neighborhood Filter Chips */}
+        <ScrollView
+          horizontal
+          showsHorizontalScrollIndicator={false}
+          style={styles.transitRow}
+          contentContainerStyle={styles.transitChips}
+        >
+          {TRANSIT_HUBS.map((hub) => {
+            const active = hubFilter.toLowerCase() === hub.id.toLowerCase();
+            return (
+              <TouchableOpacity
+                key={hub.id}
+                activeOpacity={0.82}
+                onPress={() => {
+                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                  setHubFilter(hub.id);
+                }}
+              >
+                <GlassBadge
+                  label={hub.label}
+                  variant={active ? "forest" : "neutral"}
+                />
+              </TouchableOpacity>
+            );
+          })}
+        </ScrollView>
+
         <Text style={styles.feedCount}>
-          Showing {filtered.length} verified listings in Dhaka
+          Showing {filtered.length} verified residence{filtered.length === 1 ? "" : "s"} in Dhaka
         </Text>
 
-        {filtered.map((prop) => (
-          <EditorialCard key={prop.id} style={styles.card}>
-            {/* Top Badges */}
-            <View style={styles.cardBadges}>
-              {prop.isVerifiedLessor && (
-                <GlassBadge label="✓ VERIFIED LESSOR" variant="forest" size="sm" />
-              )}
-              <GlassBadge
-                label={`📍 ${prop.nearestTransit.walkingMinutes}m walk (${prop.nearestTransit.bufferCategory})`}
-                variant="neutral"
-                size="sm"
-              />
-            </View>
+        {/* Map View */}
+        {viewLayout === "map" && (
+          <DhakaMapMobile
+            properties={filtered}
+            selectedProperty={selectedMapProp}
+            onSelectProperty={setSelectedMapProp}
+            onOpenBreakdown={setSelectedUtilityProp}
+            onScheduleVisit={() => onNavigatePortal?.("SCHEDULE")}
+          />
+        )}
 
-            {/* 16:10 Aspect Ratio Image Container */}
-            <View style={styles.imageBox}>
-              <Text style={styles.imageOverlayTag}>16:10 EDITORIAL</Text>
-              <Text style={styles.imageMockText}>📷 {prop.neighborhood}</Text>
-            </View>
-
-            {/* Listing Title & Location */}
-            <Text style={styles.cardTitle}>{prop.title}</Text>
-            <Text style={styles.cardLocation}>📍 {prop.locationName}</Text>
-            <Text style={styles.cardConfig}>
-              {prop.bhkConfig || prop.seatType}
+        {/* Empty State */}
+        {filtered.length === 0 ? (
+          <EditorialCard style={styles.emptyCard}>
+            <Text style={styles.emptyTitle}>No matching properties found</Text>
+            <Text style={styles.emptySub}>
+              Try clearing your neighborhood filter to browse all verified Dhaka listings in this mode.
             </Text>
+            <EditorialButton
+              label="Reset All Filters"
+              variant="outline"
+              size="sm"
+              onPress={() => {
+                LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                setHubFilter("all");
+              }}
+            />
+          </EditorialCard>
+        ) : (
+          filtered.map((prop) => {
+            const isShared = prop.mode === "shared_room";
+            return (
+              <EditorialCard key={prop.id} style={styles.card}>
+                <ImagePeekCarouselMobile
+                  images={prop.images}
+                  title={prop.title}
+                  isVerifiedLessor={prop.isVerifiedLessor}
+                  isShared={isShared}
+                  synergyScore={prop.roommateSynergy?.compatibilityScore}
+                  seatOccupancy={
+                    prop.roommateSynergy
+                      ? `${prop.roommateSynergy.currentOccupantsCount} of ${prop.roommateSynergy.totalSeatsCount} Seats Taken`
+                      : undefined
+                  }
+                  isShortlisted={shortlistedIds.includes(prop.id)}
+                  onToggleShortlist={() => toggleShortlist(prop.id)}
+                />
 
-            {/* Price Row */}
-            <View style={styles.priceRow}>
-              <View>
-                <Text style={styles.priceNumber}>
-                  ৳ {prop.monthlyRentBdt.toLocaleString()}
-                  <Text style={styles.priceSuffix}> / month</Text>
+                <View style={styles.locRow}>
+                  <Text style={styles.cardLocation} numberOfLines={1}>
+                    📍 {prop.blockSector}, {prop.thana}
+                  </Text>
+                  <View style={styles.commuteBadge}>
+                    <Text style={styles.commuteText}>
+                      {prop.nearestLandmark.commuteMinutes}m to {prop.nearestLandmark.name}
+                    </Text>
+                  </View>
+                </View>
+
+                <Text style={styles.cardTitle}>{prop.title}</Text>
+                <Text style={styles.cardConfig}>
+                  🛏️ {prop.bedRooms} {isShared ? "Seat" : "Beds"} • 🛁 {prop.bathRooms} Baths • 📐 {prop.carpetAreaSqft} sqft • Fl. {prop.floorLevel}
                 </Text>
-                <Text style={styles.priceMuted}>
-                  Est. All-In: ৳{prop.utilities.totalMonthlyEstimatedBdt.toLocaleString()}
+
+                {/* Pricing & Actions matching PropertyCard.tsx */}
+                <View style={styles.priceRow}>
+                  <View>
+                    <Text style={styles.priceNumber}>
+                      ৳{prop.costBreakdown.baseRent.toLocaleString()}
+                      <Text style={styles.priceSuffix}> / mo</Text>
+                    </Text>
+                    <Text style={styles.priceMuted}>
+                      ~৳{prop.costBreakdown.estimatedGrossMonthlyCost.toLocaleString()} est. all-in outlay
+                    </Text>
+                  </View>
+
+                  <View style={styles.btnPair}>
+                    <EditorialButton
+                      label="Breakdown"
+                      size="sm"
+                      variant="outline"
+                      onPress={() => setSelectedUtilityProp(prop)}
+                    />
+                    <EditorialButton
+                      label="Visit"
+                      size="sm"
+                      variant="primary"
+                      onPress={() => onNavigatePortal?.("SCHEDULE")}
+                    />
+                  </View>
+                </View>
+
+                <View style={styles.amenitiesRow}>
+                  {prop.amenities.map((amenity, idx) => (
+                    <View key={idx} style={styles.amenityTag}>
+                      <Text style={styles.amenityText}>• {amenity}</Text>
+                    </View>
+                  ))}
+                </View>
+              </EditorialCard>
+            );
+          })
+        )}
+      </ScrollView>
+
+      {/* Animated Cost Breakdown Drawer (mirrors CostBreakdownDrawer.tsx) */}
+      <AnimatedModalSheet
+        visible={Boolean(selectedUtilityProp)}
+        onClose={() => setSelectedUtilityProp(null)}
+      >
+        {selectedUtilityProp && (
+          <ScrollView showsVerticalScrollIndicator={false}>
+            <View style={styles.modalHeader}>
+              <View style={{ flex: 1, paddingRight: 10 }}>
+                <GlassBadge label="Transparent Itemized Breakdown" variant="forest" size="sm" />
+                <Text style={styles.modalTitle}>{selectedUtilityProp.title}</Text>
+                <Text style={styles.modalSubtitle}>
+                  {selectedUtilityProp.unitNumber} • {selectedUtilityProp.roadNumber}, {selectedUtilityProp.blockSector}
                 </Text>
               </View>
+              <TouchableOpacity
+                onPress={() => setSelectedUtilityProp(null)}
+                style={styles.closeBtn}
+              >
+                <Text style={styles.closeBtnText}>✕</Text>
+              </TouchableOpacity>
+            </View>
 
+            <View style={styles.costTable}>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Base Rental (Exclusive)</Text>
+                <Text style={styles.costValue}>৳{selectedUtilityProp.costBreakdown.baseRent.toLocaleString()}</Text>
+              </View>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Building Service Charge</Text>
+                <Text style={styles.costValue}>৳{selectedUtilityProp.costBreakdown.serviceCharge.toLocaleString()}</Text>
+              </View>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Electricity Billing</Text>
+                <Text style={styles.costValue}>{selectedUtilityProp.costBreakdown.electricityBilling}</Text>
+              </View>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Titas Pipeline Gas</Text>
+                <Text style={styles.costValue}>৳{selectedUtilityProp.costBreakdown.gasFee.toLocaleString()}</Text>
+              </View>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Dhaka WASA Water & Waste</Text>
+                <Text style={styles.costValue}>
+                  ৳{(selectedUtilityProp.costBreakdown.wasaWaterFee + selectedUtilityProp.costBreakdown.wasteCollectionFee).toLocaleString()}
+                </Text>
+              </View>
+              <View style={styles.costRow}>
+                <Text style={styles.costLabel}>Optical Fiber Broadband</Text>
+                <Text style={styles.costValue}>৳{selectedUtilityProp.costBreakdown.broadbandInternetFee.toLocaleString()}</Text>
+              </View>
+
+              <View style={[styles.costRow, styles.costTotalRow]}>
+                <Text style={styles.costTotalLabel}>Estimated Gross Monthly Outlay</Text>
+                <Text style={styles.costTotalValue}>
+                  ৳{selectedUtilityProp.costBreakdown.estimatedGrossMonthlyCost.toLocaleString()}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.capitalBox}>
+              <Text style={styles.capitalLabel}>REQUIRED MOVE-IN CAPITAL (DEPOSIT + ADVANCE)</Text>
+              <Text style={styles.capitalValue}>
+                ৳
+                {(
+                  selectedUtilityProp.costBreakdown.baseRent *
+                  (selectedUtilityProp.costBreakdown.securityDepositMonths +
+                    selectedUtilityProp.costBreakdown.advanceRentMonths)
+                ).toLocaleString()}
+              </Text>
+              <Text style={styles.capitalMuted}>
+                Includes {selectedUtilityProp.costBreakdown.securityDepositMonths} mo refundable security deposit +{" "}
+                {selectedUtilityProp.costBreakdown.advanceRentMonths} mo initial rent.
+              </Text>
+            </View>
+
+            <View style={styles.modalActions}>
               <EditorialButton
-                label="View Utilities"
-                size="sm"
+                label="Schedule Inspection Visit"
+                size="md"
+                variant="primary"
+                onPress={() => {
+                  setSelectedUtilityProp(null);
+                  onNavigatePortal?.("SCHEDULE");
+                }}
+                style={{ flex: 1 }}
+              />
+              <EditorialButton
+                label="Close"
+                size="md"
                 variant="outline"
-                onPress={() => setSelectedUtilityProp(prop)}
+                onPress={() => setSelectedUtilityProp(null)}
               />
             </View>
-
-            {/* Amenities Pills */}
-            <View style={styles.amenitiesRow}>
-              {prop.amenities.map((amenity, idx) => (
-                <View key={idx} style={styles.amenityTag}>
-                  <Text style={styles.amenityText}>• {amenity}</Text>
-                </View>
-              ))}
-            </View>
-          </EditorialCard>
-        ))}
-      </View>
-
-      {/* Unbundled Utility Transparency Modal Drawer */}
-      <Modal
-        visible={!!selectedUtilityProp}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setSelectedUtilityProp(null)}
-      >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            {selectedUtilityProp && (
-              <>
-                <View style={styles.modalHeader}>
-                  <View>
-                    <Text style={styles.modalTitle}>
-                      Unbundled Utility Breakdown
-                    </Text>
-                    <Text style={styles.modalSubtitle}>
-                      {selectedUtilityProp.title}
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => setSelectedUtilityProp(null)}
-                    style={styles.closeBtn}
-                  >
-                    <Text style={styles.closeBtnText}>✕</Text>
-                  </TouchableOpacity>
-                </View>
-
-                {/* Line Item Breakdown Table */}
-                <View style={styles.costTable}>
-                  <View style={styles.costRow}>
-                    <Text style={styles.costLabel}>Base Rent (Lessor Net)</Text>
-                    <Text style={styles.costValue}>
-                      ৳ {selectedUtilityProp.utilities.baseRentBdt.toLocaleString()}
-                    </Text>
-                  </View>
-                  <View style={styles.costRow}>
-                    <Text style={styles.costLabel}>Building Service Charge</Text>
-                    <Text style={styles.costValue}>
-                      ৳ {selectedUtilityProp.utilities.serviceChargeBdt.toLocaleString()}
-                    </Text>
-                  </View>
-                  <View style={styles.costRow}>
-                    <Text style={styles.costLabel}>DESCO Electricity (Est.)</Text>
-                    <Text style={styles.costValue}>
-                      ৳ {selectedUtilityProp.utilities.electricityEstimateBdt.toLocaleString()}
-                    </Text>
-                  </View>
-                  <View style={styles.costRow}>
-                    <Text style={styles.costLabel}>Titas Gas Supply (Govt Line)</Text>
-                    <Text style={styles.costValue}>
-                      ৳ {selectedUtilityProp.utilities.gasEstimateBdt.toLocaleString()}
-                    </Text>
-                  </View>
-                  <View style={styles.costRow}>
-                    <Text style={styles.costLabel}>WASA Water & Sewerage</Text>
-                    <Text style={styles.costValue}>
-                      ৳ {selectedUtilityProp.utilities.waterEstimateBdt.toLocaleString()}
-                    </Text>
-                  </View>
-                  <View style={styles.costRow}>
-                    <Text style={styles.costLabel}>High-Speed Optical Fiber</Text>
-                    <Text style={styles.costValue}>
-                      ৳ {selectedUtilityProp.utilities.internetBdt.toLocaleString()}
-                    </Text>
-                  </View>
-
-                  <View style={[styles.costRow, styles.costTotalRow]}>
-                    <Text style={styles.costTotalLabel}>
-                      Estimated All-In Monthly
-                    </Text>
-                    <Text style={styles.costTotalValue}>
-                      ৳ {selectedUtilityProp.utilities.totalMonthlyEstimatedBdt.toLocaleString()}
-                    </Text>
-                  </View>
-                </View>
-
-                {/* Move-in Capital Required Box */}
-                <View style={styles.capitalBox}>
-                  <Text style={styles.capitalLabel}>
-                    REQUIRED MOVE-IN CAPITAL
-                  </Text>
-                  <Text style={styles.capitalValue}>
-                    ৳ {selectedUtilityProp.utilities.moveInCapitalRequiredBdt.toLocaleString()}
-                  </Text>
-                  <Text style={styles.capitalMuted}>
-                    Includes {selectedUtilityProp.utilities.securityDepositMonths} months security deposit (৳
-                    {selectedUtilityProp.utilities.securityDepositTotalBdt.toLocaleString()}) + 1st month base rent & service charge.
-                  </Text>
-                </View>
-
-                {/* Actions */}
-                <View style={styles.modalActions}>
-                  <EditorialButton
-                    label="Schedule Viewing"
-                    size="md"
-                    variant="primary"
-                    onPress={() => setSelectedUtilityProp(null)}
-                    style={{ flex: 1 }}
-                  />
-                  <EditorialButton
-                    label="Close"
-                    size="md"
-                    variant="outline"
-                    onPress={() => setSelectedUtilityProp(null)}
-                  />
-                </View>
-              </>
-            )}
-          </View>
-        </View>
-      </Modal>
-    </ScrollView>
+          </ScrollView>
+        )}
+      </AnimatedModalSheet>
+    </View>
   );
 };
 
@@ -348,39 +414,62 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.canvas,
   },
   content: {
-    padding: THEME.spacing.lg,
-    paddingBottom: 40,
+    paddingHorizontal: THEME.spacing.lg,
+    paddingTop: THEME.spacing.md,
+    paddingBottom: 42,
   },
-  header: {
+  toolbarRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: THEME.spacing.sm,
+    marginBottom: 12,
+    gap: 8,
   },
-  brandTitle: {
-    fontSize: 26,
-    fontWeight: "800",
-    color: THEME.colors.inkPrimary,
-    letterSpacing: -0.5,
+  viewToggle: {
+    flexDirection: "row",
+    backgroundColor: THEME.colors.mutedSand,
+    padding: 3,
+    borderRadius: THEME.radii.pill,
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
   },
-  brandSubtitle: {
-    fontSize: 12,
+  toggleBtn: {
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: THEME.radii.pill,
+  },
+  toggleBtnActive: {
+    backgroundColor: THEME.colors.surface,
+    ...THEME.shadows.subtle,
+  },
+  toggleText: {
+    fontSize: 11.5,
+    fontWeight: "600",
     color: THEME.colors.inkSecondary,
-    fontWeight: "500",
-    marginTop: 2,
+  },
+  toggleTextActive: {
+    color: THEME.colors.inkPrimary,
+    fontWeight: "700",
+  },
+  sortPill: {
+    paddingHorizontal: 12,
+    paddingVertical: 7,
+    borderRadius: THEME.radii.pill,
+    backgroundColor: THEME.colors.surface,
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+  },
+  sortText: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    color: THEME.colors.inkPrimary,
   },
   transitRow: {
     marginBottom: THEME.spacing.md,
   },
   transitChips: {
-    flexDirection: "row",
     gap: 8,
-  },
-  chip: {
-    marginRight: 6,
-  },
-  feed: {
-    marginTop: THEME.spacing.xs,
+    paddingVertical: 2,
   },
   feedCount: {
     fontSize: 12,
@@ -388,54 +477,56 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: THEME.spacing.md,
   },
-  card: {
-    marginBottom: 16,
-  },
-  cardBadges: {
-    flexDirection: "row",
-    gap: 8,
-    marginBottom: 10,
-  },
-  imageBox: {
-    height: 180,
-    backgroundColor: THEME.colors.mutedSand,
-    borderRadius: THEME.radii.lg,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
+  emptyCard: {
     alignItems: "center",
-    justifyContent: "center",
-    position: "relative",
-    marginBottom: 14,
-    overflow: "hidden",
+    paddingVertical: 28,
+    gap: 8,
   },
-  imageOverlayTag: {
-    position: "absolute",
-    top: 10,
-    left: 10,
-    backgroundColor: "rgba(255, 255, 255, 0.9)",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: THEME.radii.pill,
-    fontSize: 9.5,
-    fontWeight: "700",
-    color: THEME.colors.forest,
-  },
-  imageMockText: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: THEME.colors.inkSecondary,
-  },
-  cardTitle: {
+  emptyTitle: {
+    fontFamily: THEME.fonts.display,
     fontSize: 17,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.3,
+  },
+  emptySub: {
+    fontSize: 12,
+    color: THEME.colors.inkSecondary,
+    textAlign: "center",
+    marginBottom: 6,
+  },
+  card: {
+    marginBottom: 16,
+  },
+  locRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    gap: 8,
     marginBottom: 4,
   },
   cardLocation: {
-    fontSize: 12.5,
+    fontSize: 11.5,
+    color: THEME.colors.inkSecondary,
+    fontWeight: "500",
+    flex: 1,
+  },
+  commuteBadge: {
+    backgroundColor: THEME.colors.forestLight,
+    paddingHorizontal: 8,
+    paddingVertical: 3,
+    borderRadius: THEME.radii.pill,
+  },
+  commuteText: {
+    fontSize: 10,
+    fontWeight: "700",
     color: THEME.colors.forest,
-    fontWeight: "600",
+  },
+  cardTitle: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 17.5,
+    fontWeight: "700",
+    color: THEME.colors.inkPrimary,
+    letterSpacing: -0.2,
     marginBottom: 4,
   },
   cardConfig: {
@@ -446,27 +537,34 @@ const styles = StyleSheet.create({
   priceRow: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
+    alignItems: "flex-end",
     borderTopWidth: 1,
     borderTopColor: THEME.colors.hairline,
     paddingTop: 12,
     marginBottom: 12,
+    gap: 8,
   },
   priceNumber: {
-    fontSize: 18,
+    fontSize: 18.5,
     fontWeight: "800",
-    color: THEME.colors.forest,
+    color: THEME.colors.inkPrimary,
+    fontVariant: ["tabular-nums"],
   },
   priceSuffix: {
     fontSize: 12,
     fontWeight: "500",
-    color: THEME.colors.inkSecondary,
+    color: THEME.colors.inkTertiary,
   },
   priceMuted: {
     fontSize: 11,
-    color: THEME.colors.inkSecondary,
-    fontWeight: "500",
+    color: THEME.colors.forest,
+    fontWeight: "600",
     marginTop: 2,
+    fontVariant: ["tabular-nums"],
+  },
+  btnPair: {
+    flexDirection: "row",
+    gap: 6,
   },
   amenitiesRow: {
     flexDirection: "row",
@@ -484,21 +582,6 @@ const styles = StyleSheet.create({
     color: THEME.colors.inkPrimary,
     fontWeight: "500",
   },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(28, 26, 23, 0.45)",
-    justifyContent: "flex-end",
-  },
-  modalContent: {
-    backgroundColor: THEME.colors.surface,
-    borderTopLeftRadius: THEME.radii.xxl,
-    borderTopRightRadius: THEME.radii.xxl,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
-    padding: THEME.spacing.xl,
-    maxHeight: "85%",
-    ...THEME.shadows.drawer,
-  },
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
@@ -506,10 +589,16 @@ const styles = StyleSheet.create({
     marginBottom: 14,
   },
   modalTitle: {
-    fontSize: 17,
+    fontFamily: THEME.fonts.display,
+    fontSize: 18,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.3,
+    marginTop: 6,
+  },
+  modalSubtitle: {
+    fontSize: 12,
+    color: THEME.colors.inkSecondary,
+    marginTop: 2,
   },
   closeBtn: {
     padding: 6,
@@ -518,11 +607,6 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     color: THEME.colors.inkSecondary,
-  },
-  modalSubtitle: {
-    fontSize: 12,
-    color: THEME.colors.inkSecondary,
-    marginTop: 2,
   },
   costTable: {
     backgroundColor: THEME.colors.surfaceSubtle,
@@ -545,6 +629,7 @@ const styles = StyleSheet.create({
     fontSize: 12.5,
     fontWeight: "600",
     color: THEME.colors.inkPrimary,
+    fontVariant: ["tabular-nums"],
   },
   costTotalRow: {
     borderTopWidth: 1,
@@ -558,29 +643,31 @@ const styles = StyleSheet.create({
     color: THEME.colors.inkPrimary,
   },
   costTotalValue: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: "800",
     color: THEME.colors.forest,
+    fontVariant: ["tabular-nums"],
   },
   capitalBox: {
     backgroundColor: THEME.colors.forestLight,
     borderWidth: 1,
-    borderColor: "rgba(44, 74, 62, 0.15)",
+    borderColor: "rgba(44, 74, 62, 0.16)",
     borderRadius: THEME.radii.lg,
     padding: THEME.spacing.md,
     marginTop: 14,
   },
   capitalLabel: {
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: "700",
     color: THEME.colors.forest,
-    letterSpacing: 0.5,
+    letterSpacing: 0.6,
   },
   capitalValue: {
-    fontSize: 18,
+    fontSize: 19,
     fontWeight: "800",
     color: THEME.colors.forest,
     marginVertical: 3,
+    fontVariant: ["tabular-nums"],
   },
   capitalMuted: {
     fontSize: 11,

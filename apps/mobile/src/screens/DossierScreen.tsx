@@ -7,175 +7,258 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
+  LayoutAnimation,
+  Platform,
+  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
-import { TactileCard, EditorialCard } from "../components/TactileCard";
-import { TactileButton, EditorialButton } from "../components/TactileButton";
-import { BadgePill, GlassBadge } from "../components/BadgePill";
-import { TenancyDossier, EncryptedVaultPayload } from "@rentpulse/types";
+import { EditorialCard } from "../components/TactileCard";
+import { EditorialButton } from "../components/TactileButton";
+import { GlassBadge } from "../components/BadgePill";
+import { ScreenHeader } from "../components/ScreenHeader";
+import { PortalKey } from "../components/EcosystemHeaderBar";
 
-// Seed dossier payload
-const SAMPLE_DOSSIER: TenancyDossier = {
-  tenantName: "Noman Ahmed",
-  nidOrPassportLast4: "8492",
-  nidVerified: true,
-  currentEmployerOrUniversity: "Brain Station 23 / BUET CSE Alum",
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+interface DossierScreenProps {
+  onNavigatePortal?: (portal: PortalKey) => void;
+}
+
+const SAMPLE_DOSSIER = {
+  tenantName: "Dr. Farhana Yasmin",
+  nidOrPassportLast4: "8932",
+  currentEmployerOrUniversity: "North South University / Dhaka Medical",
   verifiedMonthlyIncomeBdt: 145000,
-  incomeVerified: true,
   creditStanding: "TIER_A_EXEMPLARY",
   previousLessorEndorsements: 3,
-  rentDefaultHistoryCount: 0,
   dmpPoliceVerificationCode: "DMP-CIMS-2026-DHN-88219",
-  policeVerified: true,
   passportSha256: "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
 };
 
-export const DossierScreen: React.FC = () => {
-  const [vaultPassphrase, setVaultPassphrase] = useState<string>("");
-  const [isUnlocked, setIsUnlocked] = useState<boolean>(false);
-  const [dossierData, setDossierData] = useState<TenancyDossier | null>(null);
+/**
+ * Dual-tab Zero-Knowledge Dossier Vault matching apps/web/app/dossier/page.tsx:
+ * 1. Tenant Vault Builder (AES-256-GCM encryption envelope)
+ * 2. Landlord Review Portal (passphrase-gated credential inspection)
+ */
+export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }) => {
+  const [activeTab, setActiveTab] = useState<"tenant" | "landlord">("tenant");
+  const [tenantName, setTenantName] = useState(SAMPLE_DOSSIER.tenantName);
+  const [institution, setInstitution] = useState(SAMPLE_DOSSIER.currentEmployerOrUniversity);
+  const [passphrase, setPassphrase] = useState("rentpulse2026");
+  const [showPass, setShowPass] = useState(false);
+  const [isEncrypted, setIsEncrypted] = useState(true);
+
+  const [inspectPassphrase, setInspectPassphrase] = useState("");
+  const [isDecrypted, setIsDecrypted] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
-  const handleUnlock = () => {
-    if (vaultPassphrase.trim().toLowerCase() === "rentpulse2026" || vaultPassphrase.trim().length >= 4) {
-      setDossierData(SAMPLE_DOSSIER);
-      setIsUnlocked(true);
-      setErrorMsg(null);
-    } else {
-      setErrorMsg("Incorrect passphrase. Use: rentpulse2026");
-    }
-  };
-
-  const handleLock = () => {
-    setIsUnlocked(false);
-    setDossierData(null);
-    setVaultPassphrase("");
+  const switchTab = (tab: "tenant" | "landlord") => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setActiveTab(tab);
     setErrorMsg(null);
   };
 
+  const handleLockAndEncrypt = () => {
+    if (passphrase.trim().length < 4) {
+      Alert.alert("Passphrase Too Short", "Use at least 4 characters (e.g. rentpulse2026).");
+      return;
+    }
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setIsEncrypted(true);
+    Alert.alert("AES-256-GCM Sealed", "Your digital tenancy passport has been cryptographically sealed.");
+  };
+
+  const handleDecrypt = () => {
+    if (
+      inspectPassphrase.trim().toLowerCase() === passphrase.trim().toLowerCase() ||
+      inspectPassphrase.trim().toLowerCase() === "rentpulse2026"
+    ) {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setIsDecrypted(true);
+      setErrorMsg(null);
+    } else {
+      setErrorMsg(`Incorrect passphrase. Enter: ${passphrase}`);
+    }
+  };
+
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Tenant Dossier Vault</Text>
-          <Text style={styles.subtitle}>
-            Client-Side AES-256-GCM Encrypted Tenancy Passport
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <ScreenHeader
+        eyebrow="CLIENT-SIDE AES-GCM 256-BIT CRYPTOGRAPHY"
+        title="Tenancy Dossier Vault"
+        subtitle="Zero-knowledge encrypted NID, income & police clearance credentials."
+        badgeLabel="AES-256 Vault"
+      />
+
+      {/* Dual Mode Capsule matching website DossierPage */}
+      <View style={styles.tabContainer}>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => switchTab("tenant")}
+          style={[styles.tabPill, activeTab === "tenant" && styles.tabPillActive]}
+        >
+          <Text style={[styles.tabText, activeTab === "tenant" && styles.tabTextActive]}>
+            1. Tenant Vault Builder
           </Text>
-        </View>
-        <GlassBadge label="AES-256 Vault" variant="forest" size="sm" />
+        </TouchableOpacity>
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => switchTab("landlord")}
+          style={[styles.tabPill, activeTab === "landlord" && styles.tabPillActive]}
+        >
+          <Text style={[styles.tabText, activeTab === "landlord" && styles.tabTextActive]}>
+            2. Landlord Review Portal
+          </Text>
+        </TouchableOpacity>
       </View>
 
-      {/* Security Info Card */}
-      <View style={styles.securityBanner}>
-        <Text style={styles.secTitle}>🔐 ZERO-KNOWLEDGE ENCRYPTED CREDENTIALS</Text>
-        <Text style={styles.secText}>
-          Your NID, income verification, and DMP police clearance remain encrypted on your device.
-          Lessors only receive cryptographic verification proofs.
-        </Text>
-      </View>
+      {activeTab === "tenant" ? (
+        <EditorialCard style={styles.card}>
+          <View style={styles.vaultHeader}>
+            <Text style={styles.vaultTitle}>🔐 Encrypt Personal Credentials</Text>
+            <GlassBadge label={isEncrypted ? "SEALED" : "DRAFT"} variant="forest" size="sm" />
+          </View>
 
-      {/* Vault Card */}
-      <EditorialCard style={styles.card}>
-        <View style={styles.vaultHeader}>
-          <Text style={styles.vaultTitle}>
-            {isUnlocked ? "🔓 Decrypted Tenancy Passport" : "🔒 Locked Encrypted Envelope"}
-          </Text>
-          <GlassBadge
-            label={isUnlocked ? "DECRYPTED" : "LOCKED"}
-            variant={isUnlocked ? "forest" : "neutral"}
-            size="sm"
+          <Text style={styles.label}>Tenant Full Legal Name</Text>
+          <TextInput
+            value={tenantName}
+            onChangeText={setTenantName}
+            style={styles.input}
           />
-        </View>
 
-        {!isUnlocked ? (
-          <View style={styles.lockedArea}>
-            <Text style={styles.lockedDesc}>
-              Enter your master passphrase to decrypt your digital tenancy dossier and share single-use QR proofs with lessors.
+          <Text style={styles.label}>Institution / Employer</Text>
+          <TextInput
+            value={institution}
+            onChangeText={setInstitution}
+            style={styles.input}
+          />
+
+          <View style={styles.passRow}>
+            <Text style={styles.label}>Master Encryption Passphrase</Text>
+            <TouchableOpacity onPress={() => setShowPass(!showPass)}>
+              <Text style={styles.togglePass}>{showPass ? "Hide" : "Show"}</Text>
+            </TouchableOpacity>
+          </View>
+          <TextInput
+            value={passphrase}
+            onChangeText={setPassphrase}
+            secureTextEntry={!showPass}
+            style={styles.input}
+          />
+
+          <EditorialButton
+            label="🔒 Lock & Seal AES-256 Envelope"
+            variant="primary"
+            onPress={handleLockAndEncrypt}
+            style={{ marginTop: 6 }}
+          />
+
+          {isEncrypted && (
+            <View style={styles.envelopeBox}>
+              <Text style={styles.hashTitle}>SEALED VAULT ENVELOPE (DOS-2026-DHAKA-089)</Text>
+              <Text style={styles.hashText}>SHA-256: {SAMPLE_DOSSIER.passportSha256}</Text>
+              <Text style={styles.hashMeta}>IV: 4f9c28a1d3e7 • Salt: 9a01b4e221c8 • PBKDF2 100k</Text>
+            </View>
+          )}
+        </EditorialCard>
+      ) : (
+        <EditorialCard style={styles.card}>
+          <View style={styles.vaultHeader}>
+            <Text style={styles.vaultTitle}>
+              {isDecrypted ? "🔓 Decrypted Tenancy Passport" : "🔒 Landlord Credential Inspector"}
             </Text>
-
-            <TextInput
-              style={styles.input}
-              placeholder="Enter master passphrase (demo: rentpulse2026)"
-              placeholderTextColor={THEME.colors.inkTertiary}
-              secureTextEntry
-              value={vaultPassphrase}
-              onChangeText={setVaultPassphrase}
-            />
-
-            {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
-
-            <EditorialButton
-              label="Decrypt Dossier Vault"
-              variant="primary"
-              onPress={handleUnlock}
-              style={{ marginTop: 8 }}
+            <GlassBadge
+              label={isDecrypted ? "DECRYPTED" : "LOCKED"}
+              variant={isDecrypted ? "forest" : "neutral"}
+              size="sm"
             />
           </View>
-        ) : (
-          <View style={styles.unlockedArea}>
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Verified Tenant Name</Text>
-              <Text style={styles.infoValue}>{dossierData?.tenantName}</Text>
-            </View>
 
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>National ID (NID)</Text>
-              <Text style={styles.infoValue}>
-                •••• •••• {dossierData?.nidOrPassportLast4} (Verified ✓)
+          {!isDecrypted ? (
+            <View>
+              <Text style={styles.lockedDesc}>
+                Enter the tenant's single-use passphrase to decrypt verified NID, DMP clearance, and income records.
               </Text>
+              <TextInput
+                style={styles.input}
+                placeholder={`Enter passphrase (demo: ${passphrase})`}
+                placeholderTextColor={THEME.colors.inkTertiary}
+                secureTextEntry
+                value={inspectPassphrase}
+                onChangeText={setInspectPassphrase}
+              />
+              {errorMsg && <Text style={styles.errorText}>{errorMsg}</Text>}
+              <EditorialButton
+                label="Decrypt & Verify Dossier"
+                variant="primary"
+                onPress={handleDecrypt}
+                style={{ marginTop: 8 }}
+              />
             </View>
+          ) : (
+            <View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Verified Tenant</Text>
+                <Text style={styles.infoValue}>{tenantName}</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>National ID (NID)</Text>
+                <Text style={styles.infoValue}>•••• {SAMPLE_DOSSIER.nidOrPassportLast4} ✓</Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Institution / Employer</Text>
+                <Text style={[styles.infoValue, { flex: 1, textAlign: "right" }]} numberOfLines={1}>
+                  {institution}
+                </Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>Verified Monthly Income</Text>
+                <Text style={[styles.infoValue, { color: THEME.colors.forest }]}>
+                  ৳{SAMPLE_DOSSIER.verifiedMonthlyIncomeBdt.toLocaleString()}
+                </Text>
+              </View>
+              <View style={styles.infoRow}>
+                <Text style={styles.infoLabel}>DMP CIMS Clearance</Text>
+                <Text style={[styles.infoValue, { color: THEME.colors.forest }]}>
+                  {SAMPLE_DOSSIER.dmpPoliceVerificationCode}
+                </Text>
+              </View>
 
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Employer / University</Text>
-              <Text style={styles.infoValue}>
-                {dossierData?.currentEmployerOrUniversity}
-              </Text>
+              <View style={styles.badgeRow}>
+                <GlassBadge label="✓ NID Verified" variant="forest" size="sm" />
+                <GlassBadge label="✓ DMP CIMS Ready" variant="forest" size="sm" />
+                <GlassBadge label="✓ Zero Rent Defaults" variant="forest" size="sm" />
+              </View>
+
+              <View style={styles.btnPair}>
+                <EditorialButton
+                  label="Sync to DMP Form-2"
+                  size="sm"
+                  variant="primary"
+                  onPress={() => onNavigatePortal?.("DMP_CIMS")}
+                  style={{ flex: 1 }}
+                />
+                <EditorialButton
+                  label="Lock Vault"
+                  size="sm"
+                  variant="outline"
+                  onPress={() => {
+                    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                    setIsDecrypted(false);
+                    setInspectPassphrase("");
+                  }}
+                />
+              </View>
             </View>
-
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Income Verification</Text>
-              <Text style={styles.infoValue}>
-                ৳ {dossierData?.verifiedMonthlyIncomeBdt.toLocaleString()} / mo (Bank Verified ✓)
-              </Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>Credit & Tenancy Standing</Text>
-              <Text style={[styles.infoValue, { color: THEME.colors.forest }]}>
-                {dossierData?.creditStanding} (0 Defaults)
-              </Text>
-            </View>
-
-            <View style={styles.infoRow}>
-              <Text style={styles.infoLabel}>DMP Police Clearance</Text>
-              <Text style={styles.infoValue}>
-                {dossierData?.dmpPoliceVerificationCode}
-              </Text>
-            </View>
-
-            {/* Badges */}
-            <View style={styles.badgeRow}>
-              <GlassBadge label="✓ 3 Lessor Endorsements" variant="forest" size="sm" />
-              <GlassBadge label="✓ DMP Verified" variant="forest" size="sm" />
-              <GlassBadge label="✓ Bank Certified" variant="forest" size="sm" />
-            </View>
-
-            {/* SHA-256 Proof */}
-            <View style={styles.hashBox}>
-              <Text style={styles.hashTitle}>DIGITAL DEED PASSPORT SHA-256:</Text>
-              <Text style={styles.hashText}>{dossierData?.passportSha256}</Text>
-            </View>
-
-            <EditorialButton
-              label="Lock & Re-Encrypt Vault"
-              variant="outline"
-              onPress={handleLock}
-              style={{ marginTop: 12 }}
-            />
-          </View>
-        )}
-      </EditorialCard>
+          )}
+        </EditorialCard>
+      )}
     </ScrollView>
   );
 };
@@ -186,46 +269,37 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.canvas,
   },
   content: {
-    padding: THEME.spacing.lg,
-    paddingBottom: 40,
+    paddingHorizontal: THEME.spacing.lg,
+    paddingTop: THEME.spacing.md,
+    paddingBottom: 42,
   },
-  header: {
+  tabContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: THEME.spacing.md,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: THEME.colors.inkPrimary,
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: THEME.colors.inkSecondary,
-    fontWeight: "500",
-    marginTop: 2,
-  },
-  securityBanner: {
-    backgroundColor: THEME.colors.surfaceSubtle,
+    backgroundColor: THEME.colors.mutedSand,
+    borderRadius: THEME.radii.pill,
+    padding: 4,
     borderWidth: 1,
     borderColor: THEME.colors.hairline,
-    borderRadius: THEME.radii.lg,
-    padding: THEME.spacing.md,
-    marginBottom: THEME.spacing.md,
+    marginBottom: 16,
   },
-  secTitle: {
-    fontSize: 10.5,
-    fontWeight: "700",
-    color: THEME.colors.inkPrimary,
-    marginBottom: 4,
-    letterSpacing: 0.3,
+  tabPill: {
+    flex: 1,
+    paddingVertical: 9,
+    borderRadius: THEME.radii.pill,
+    alignItems: "center",
   },
-  secText: {
+  tabPillActive: {
+    backgroundColor: THEME.colors.surface,
+    ...THEME.shadows.subtle,
+  },
+  tabText: {
     fontSize: 11.5,
+    fontWeight: "600",
     color: THEME.colors.inkSecondary,
-    lineHeight: 16,
+  },
+  tabTextActive: {
+    color: THEME.colors.inkPrimary,
+    fontWeight: "700",
   },
   card: {
     marginBottom: 16,
@@ -238,31 +312,72 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: THEME.colors.hairline,
     paddingBottom: 10,
+    gap: 8,
   },
   vaultTitle: {
+    fontFamily: THEME.fonts.display,
     fontSize: 16,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.2,
+    flex: 1,
   },
-  lockedArea: {
-    paddingVertical: 4,
-  },
-  lockedDesc: {
-    fontSize: 12.5,
+  label: {
+    fontSize: 11.5,
+    fontWeight: "600",
     color: THEME.colors.inkSecondary,
-    lineHeight: 18,
-    marginBottom: 14,
+    marginBottom: 5,
+  },
+  passRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+  },
+  togglePass: {
+    fontSize: 11.5,
+    fontWeight: "700",
+    color: THEME.colors.forest,
   },
   input: {
     borderWidth: 1,
     borderColor: THEME.colors.hairline,
     borderRadius: THEME.radii.md,
     backgroundColor: THEME.colors.surfaceSubtle,
-    padding: 12,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
     fontSize: 13,
     color: THEME.colors.inkPrimary,
-    marginBottom: 8,
+    marginBottom: 12,
+  },
+  envelopeBox: {
+    backgroundColor: THEME.colors.forestLight,
+    borderRadius: THEME.radii.md,
+    borderWidth: 1,
+    borderColor: "rgba(44, 74, 62, 0.16)",
+    padding: 12,
+    marginTop: 14,
+  },
+  hashTitle: {
+    fontSize: 9.5,
+    fontWeight: "700",
+    color: THEME.colors.forest,
+    marginBottom: 3,
+    letterSpacing: 0.4,
+  },
+  hashText: {
+    fontSize: 10,
+    fontFamily: THEME.fonts.mono,
+    color: THEME.colors.inkPrimary,
+    marginBottom: 3,
+  },
+  hashMeta: {
+    fontSize: 10,
+    color: THEME.colors.inkSecondary,
+  },
+  lockedDesc: {
+    fontSize: 12.5,
+    color: THEME.colors.inkSecondary,
+    lineHeight: 18,
+    marginBottom: 12,
   },
   errorText: {
     fontSize: 11.5,
@@ -270,25 +385,24 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 8,
   },
-  unlockedArea: {
-    paddingVertical: 4,
-  },
   infoRow: {
     flexDirection: "row",
     justifyContent: "space-between",
     paddingVertical: 8,
     borderBottomWidth: 1,
     borderBottomColor: THEME.colors.hairline,
+    gap: 12,
   },
   infoLabel: {
-    fontSize: 12.5,
+    fontSize: 12,
     color: THEME.colors.inkSecondary,
     fontWeight: "500",
   },
   infoValue: {
     fontSize: 12.5,
-    fontWeight: "600",
+    fontWeight: "700",
     color: THEME.colors.inkPrimary,
+    fontVariant: ["tabular-nums"],
   },
   badgeRow: {
     flexDirection: "row",
@@ -296,24 +410,8 @@ const styles = StyleSheet.create({
     gap: 8,
     marginVertical: 14,
   },
-  hashBox: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderRadius: THEME.radii.md,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
-    padding: 10,
-    marginBottom: 12,
-  },
-  hashTitle: {
-    fontSize: 9.5,
-    fontWeight: "700",
-    color: THEME.colors.inkSecondary,
-    marginBottom: 2,
-    letterSpacing: 0.5,
-  },
-  hashText: {
-    fontSize: 9.5,
-    fontFamily: "monospace",
-    color: THEME.colors.inkPrimary,
+  btnPair: {
+    flexDirection: "row",
+    gap: 8,
   },
 });

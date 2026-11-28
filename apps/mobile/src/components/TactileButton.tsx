@@ -1,20 +1,30 @@
-import React, { useState } from "react";
+import React, { useRef } from "react";
 import {
   TouchableOpacity,
+  Animated,
   Text,
   StyleSheet,
   ViewStyle,
   TextStyle,
+  StyleProp,
 } from "react-native";
 import { THEME } from "../constants/theme";
 
 interface EditorialButtonProps {
   label: string;
   onPress: () => void;
-  variant?: "primary" | "secondary" | "forest" | "terracotta" | "mint" | "outline" | "ghost";
+  variant?:
+    | "primary"
+    | "secondary"
+    | "forest"
+    | "terracotta"
+    | "mint"
+    | "blue"
+    | "outline"
+    | "ghost";
   size?: "sm" | "md" | "lg";
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   disabled?: boolean;
   icon?: React.ReactNode;
 }
@@ -29,7 +39,25 @@ export const TactileButton: React.FC<EditorialButtonProps> = ({
   disabled = false,
   icon,
 }) => {
-  const [isPressed, setIsPressed] = useState(false);
+  const scaleAnim = useRef(new Animated.Value(1)).current;
+
+  const handlePressIn = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 0.96,
+      useNativeDriver: true,
+      speed: 45,
+      bounciness: 4,
+    }).start();
+  };
+
+  const handlePressOut = () => {
+    Animated.spring(scaleAnim, {
+      toValue: 1,
+      useNativeDriver: true,
+      speed: 35,
+      bounciness: 6,
+    }).start();
+  };
 
   const getBackgroundColor = () => {
     if (disabled) return THEME.colors.mutedSand;
@@ -37,6 +65,8 @@ export const TactileButton: React.FC<EditorialButtonProps> = ({
       case "primary":
       case "forest":
         return THEME.colors.forest;
+      case "blue":
+        return THEME.colors.electricBlue;
       case "terracotta":
         return THEME.colors.terracotta;
       case "mint":
@@ -57,6 +87,7 @@ export const TactileButton: React.FC<EditorialButtonProps> = ({
       case "primary":
       case "forest":
       case "terracotta":
+      case "blue":
         return "#FFFFFF";
       case "mint":
         return THEME.colors.forest;
@@ -75,7 +106,7 @@ export const TactileButton: React.FC<EditorialButtonProps> = ({
       case "outline":
         return THEME.colors.hairline;
       case "mint":
-        return "rgba(44, 74, 62, 0.15)";
+        return "rgba(44, 74, 62, 0.16)";
       default:
         return "transparent";
     }
@@ -86,7 +117,7 @@ export const TactileButton: React.FC<EditorialButtonProps> = ({
       case "sm":
         return { paddingVertical: 8, paddingHorizontal: 14, fontSize: 12 };
       case "lg":
-        return { paddingVertical: 14, paddingHorizontal: 24, fontSize: 15 };
+        return { paddingVertical: 14, paddingHorizontal: 24, fontSize: 14.5 };
       case "md":
       default:
         return { paddingVertical: 11, paddingHorizontal: 18, fontSize: 13.5 };
@@ -94,43 +125,48 @@ export const TactileButton: React.FC<EditorialButtonProps> = ({
   };
 
   const paddingInfo = getPadding();
-  const hasShadow = (variant === "primary" || variant === "forest") && !disabled;
+  const hasShadow =
+    (variant === "primary" || variant === "forest" || variant === "blue") &&
+    !disabled;
 
   return (
-    <TouchableOpacity
-      activeOpacity={0.88}
-      onPress={onPress}
-      onPressIn={() => setIsPressed(true)}
-      onPressOut={() => setIsPressed(false)}
-      disabled={disabled}
-      style={[
-        styles.base,
-        {
-          backgroundColor: getBackgroundColor(),
-          borderColor: getBorderColor(),
-          borderWidth: variant === "secondary" || variant === "outline" || variant === "mint" ? 1 : 0,
-          paddingVertical: paddingInfo.paddingVertical,
-          paddingHorizontal: paddingInfo.paddingHorizontal,
-          transform: isPressed ? [{ scale: 0.98 }] : [{ scale: 1 }],
-        },
-        hasShadow && styles.ambientShadow,
-        style,
-      ]}
-    >
-      {icon}
-      <Text
+    <Animated.View style={[{ transform: [{ scale: scaleAnim }] }, style]}>
+      <TouchableOpacity
+        activeOpacity={0.9}
+        onPress={onPress}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        disabled={disabled}
         style={[
-          styles.label,
+          styles.base,
           {
-            color: getTextColor(),
-            fontSize: paddingInfo.fontSize,
+            backgroundColor: getBackgroundColor(),
+            borderColor: getBorderColor(),
+            borderWidth:
+              variant === "secondary" || variant === "outline" || variant === "mint"
+                ? 1
+                : 0,
+            paddingVertical: paddingInfo.paddingVertical,
+            paddingHorizontal: paddingInfo.paddingHorizontal,
           },
-          textStyle,
+          hasShadow && styles.ambientShadow,
         ]}
       >
-        {label}
-      </Text>
-    </TouchableOpacity>
+        {icon}
+        <Text
+          style={[
+            styles.label,
+            {
+              color: getTextColor(),
+              fontSize: paddingInfo.fontSize,
+            },
+            textStyle,
+          ]}
+        >
+          {label}
+        </Text>
+      </TouchableOpacity>
+    </Animated.View>
   );
 };
 

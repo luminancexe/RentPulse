@@ -1,22 +1,49 @@
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  Modal,
+  TextInput,
   Alert,
+  LayoutAnimation,
+  Platform,
+  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
-import { TactileCard, EditorialCard } from "../components/TactileCard";
-import { TactileButton, EditorialButton } from "../components/TactileButton";
-import { BadgePill, GlassBadge } from "../components/BadgePill";
-import { MonthlyRentLedgerItem } from "@rentpulse/types";
+import { EditorialCard } from "../components/TactileCard";
+import { EditorialButton } from "../components/TactileButton";
+import { GlassBadge } from "../components/BadgePill";
+import { ScreenHeader } from "../components/ScreenHeader";
+import { AnimatedModalSheet } from "../components/AnimatedModalSheet";
 
-// Seed ledger entries matching Phase 5 dataset (BKASH & VISA rails with বাড়ি ভাড়ার রশিদ)
-const MOCK_LEDGER_ITEMS: MonthlyRentLedgerItem[] = [
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+interface MobileLedgerItem {
+  id: string;
+  monthLabel: string;
+  dueDate: string;
+  baseRentBdt: number;
+  serviceChargeBdt: number;
+  descoElectricityBdt: number;
+  titasGasBdt: number;
+  wasaWaterBdt: number;
+  fiberInternetBdt: number;
+  totalPayableBdt: number;
+  status: "PAID" | "PENDING";
+  paymentMethod?: string;
+  transactionId?: string;
+  receiptNumber?: string;
+  paidAt?: string;
+}
+
+// Seed ledger entries matching web & Phase 5 dataset (BKASH & VISA rails with বাড়ি ভাড়ার রশিদ)
+const INITIAL_LEDGER_ITEMS: MobileLedgerItem[] = [
   {
+    id: "led-1",
     monthLabel: "November 2026",
     dueDate: "2026-11-05",
     baseRentBdt: 48000,
@@ -29,9 +56,11 @@ const MOCK_LEDGER_ITEMS: MonthlyRentLedgerItem[] = [
     status: "PAID",
     paymentMethod: "BKASH_ESCROW (BKASH / VISA)",
     transactionId: "TXN-BKS-8839210",
+    receiptNumber: "RP-RCPT-814902",
     paidAt: "2026-11-03T16:20:00+06:00",
   },
   {
+    id: "led-2",
     monthLabel: "December 2026",
     dueDate: "2026-12-05",
     baseRentBdt: 48000,
@@ -46,209 +75,318 @@ const MOCK_LEDGER_ITEMS: MonthlyRentLedgerItem[] = [
 ];
 
 export const LedgerScreen: React.FC = () => {
-  const [entries, setEntries] = useState<MonthlyRentLedgerItem[]>(MOCK_LEDGER_ITEMS);
-  const [payingEntry, setPayingEntry] = useState<MonthlyRentLedgerItem | null>(null);
+  const [entries, setEntries] = useState<MobileLedgerItem[]>(INITIAL_LEDGER_ITEMS);
+  const [payingEntry, setPayingEntry] = useState<MobileLedgerItem | null>(null);
+  const [receiptEntry, setReceiptEntry] = useState<MobileLedgerItem | null>(null);
+  const [rail, setRail] = useState<"card" | "mfs">("card");
+  const [mfsMethod, setMfsMethod] = useState<"bKash" | "Nagad">("bKash");
+  const [walletNo, setWalletNo] = useState("01711234567");
+  const [cardNumber, setCardNumber] = useState("4242 4242 4242 4242");
 
-  const handlePaySuccess = (method: string) => {
+  const totals = useMemo(() => {
+    const settled = entries.filter((e) => e.status === "PAID").reduce((s, e) => s + e.totalPayableBdt, 0);
+    const due = entries.filter((e) => e.status === "PENDING").reduce((s, e) => s + e.totalPayableBdt, 0);
+    return { escrowDeposit: 84000, settled, due };
+  }, [entries]);
+
+  const handlePayNow = () => {
     if (!payingEntry) return;
+    if (rail === "mfs" && (!walletNo.startsWith("01") || walletNo.replace(/\D/g, "").length !== 11)) {
+      Alert.alert("Invalid Wallet Number", "Enter an 11-digit BD mobile number starting with 01.");
+      return;
+    }
 
-    const updated = entries.map((e) => {
-      if (e.monthLabel === payingEntry.monthLabel) {
-        return {
-          ...e,
-          status: "PAID" as const,
-          paymentMethod: method,
-          transactionId: `TXN-${method.toUpperCase()}-${Math.floor(1000000 + Math.random() * 9000000)}`,
-          paidAt: new Date().toISOString(),
-        };
-      }
-      return e;
-    });
+    const cleanCard = cardNumber.replace(/\D/g, "");
+    const methodLabel =
+      rail === "card"
+        ? `VISA •••• ${cleanCard.slice(-4) || "4242"}`
+        : `${mfsMethod.toUpperCase()} (${walletNo})`;
+    const trxId =
+      rail === "card"
+        ? `TX-VISA-${Math.floor(1000000 + Math.random() * 8999999)}`
+        : `BK-${Math.floor(1000000 + Math.random() * 8999999)}`;
+    const receiptNumber = `RP-RCPT-${Math.floor(100000 + Math.random() * 899999)}`;
+    const paidAt = new Date().toISOString();
+
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    const updated = entries.map((e) =>
+      e.id === payingEntry.id
+        ? {
+            ...e,
+            status: "PAID" as const,
+            paymentMethod: methodLabel,
+            transactionId: trxId,
+            receiptNumber,
+            paidAt,
+          }
+        : e
+    );
 
     setEntries(updated);
+    const completed = updated.find((e) => e.id === payingEntry.id) || null;
     setPayingEntry(null);
-    Alert.alert(
-      "Payment Confirmed",
-      `৳ ${payingEntry.totalPayableBdt.toLocaleString()} successfully paid via ${method} with unbundled utility escrow receipt generated.`
-    );
+    setReceiptEntry(completed);
   };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Rent & Utility Ledger</Text>
-          <Text style={styles.subtitle}>
-            Unbundled Monthly Liability & Escrow Payments
-          </Text>
-        </View>
-        <GlassBadge label="Verified Escrow" variant="forest" size="sm" />
-      </View>
-
-      {/* Summary Banner */}
-      <View style={styles.summaryCard}>
-        <Text style={styles.sumTitle}>💳 TENANCY PAYMENT INTEGRITY</Text>
-        <Text style={styles.sumText}>
-          Itemized tracking for Base Rent, DESCO Electricity, Titas Gas, WASA Water, Internet, and Building Service Charge.
-        </Text>
-      </View>
-
-      {/* Ledger Cards */}
-      {entries.map((item, idx) => {
-        const isPaid = item.status === "PAID";
-
-        return (
-          <EditorialCard key={idx} style={styles.ledgerCard}>
-            <View style={styles.cardTop}>
-              <Text style={styles.monthName}>{item.monthLabel}</Text>
-              <GlassBadge
-                label={isPaid ? "✓ PAID & SETTLED" : "⏳ DUE FOR PAYMENT"}
-                variant={isPaid ? "forest" : "peach"}
-                size="sm"
-              />
-            </View>
-
-            <Text style={styles.dueText}>
-              Payment Due: {item.dueDate}
-            </Text>
-
-            {/* Utility Table */}
-            <View style={styles.costTable}>
-              <View style={styles.costRow}>
-                <Text style={styles.costLabel}>Base Rent (Lessor Net)</Text>
-                <Text style={styles.costValue}>৳ {item.baseRentBdt.toLocaleString()}</Text>
-              </View>
-              <View style={styles.costRow}>
-                <Text style={styles.costLabel}>Building Service Charge</Text>
-                <Text style={styles.costValue}>৳ {item.serviceChargeBdt.toLocaleString()}</Text>
-              </View>
-              <View style={styles.costRow}>
-                <Text style={styles.costLabel}>DESCO Electricity (Prepaid)</Text>
-                <Text style={styles.costValue}>৳ {item.descoElectricityBdt.toLocaleString()}</Text>
-              </View>
-              <View style={styles.costRow}>
-                <Text style={styles.costLabel}>Titas Gas Supply</Text>
-                <Text style={styles.costValue}>৳ {item.titasGasBdt.toLocaleString()}</Text>
-              </View>
-              <View style={styles.costRow}>
-                <Text style={styles.costLabel}>WASA Water & Sewerage</Text>
-                <Text style={styles.costValue}>৳ {item.wasaWaterBdt.toLocaleString()}</Text>
-              </View>
-              <View style={styles.costRow}>
-                <Text style={styles.costLabel}>High-Speed Optical Fiber</Text>
-                <Text style={styles.costValue}>৳ {item.fiberInternetBdt.toLocaleString()}</Text>
-              </View>
-
-              <View style={[styles.costRow, styles.costTotalRow]}>
-                <Text style={styles.costTotalLabel}>Total Monthly Liability</Text>
-                <Text style={styles.costTotalValue}>
-                  ৳ {item.totalPayableBdt.toLocaleString()}
-                </Text>
-              </View>
-            </View>
-
-            {/* Status Footer */}
-            {isPaid ? (
-              <View style={styles.paidInfo}>
-                <Text style={styles.paidMethod}>
-                  Settled via {item.paymentMethod} • Txn: {item.transactionId}
-                </Text>
-                <Text style={styles.paidTime}>
-                  Paid: {item.paidAt ? new Date(item.paidAt).toLocaleString("en-US") : ""}
-                </Text>
-              </View>
-            ) : (
-              <EditorialButton
-                label="Pay Rent & Utilities Now"
-                variant="primary"
-                onPress={() => setPayingEntry(item)}
-                style={{ marginTop: 12 }}
-              />
-            )}
-          </EditorialCard>
-        );
-      })}
-
-      {/* Payment Checkout Modal */}
-      <Modal
-        visible={!!payingEntry}
-        animationType="slide"
-        transparent={true}
-        onRequestClose={() => setPayingEntry(null)}
+    <View style={styles.screen}>
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
       >
-        <View style={styles.modalOverlay}>
-          <View style={styles.modalContent}>
-            {payingEntry && (
-              <>
-                <View style={styles.modalHeader}>
-                  <View>
-                    <Text style={styles.modalTitle}>Checkout Escrow</Text>
-                    <Text style={styles.modalSubtitle}>
-                      {payingEntry.monthLabel} Liability
-                    </Text>
-                  </View>
-                  <TouchableOpacity
-                    onPress={() => setPayingEntry(null)}
-                    style={styles.closeBtn}
-                  >
-                    <Text style={styles.closeBtnText}>✕</Text>
-                  </TouchableOpacity>
+        <ScreenHeader
+          eyebrow="DOUBLE-ENTRY LEDGER • CARDS & MFS GATEWAY"
+          title="Rent & Utility Ledger"
+          subtitle="Pay rent & utilities via Visa/Mastercard or bKash/Nagad with instant statutory receipts."
+          badgeLabel="Verified Escrow"
+        />
+
+        {/* Website-Matched Financial KPI Summary */}
+        <EditorialCard style={styles.kpiCard}>
+          <View style={styles.kpiRow}>
+            <View style={styles.kpiCol}>
+              <Text style={styles.kpiLabel}>ESCROW DEPOSIT</Text>
+              <Text style={styles.kpiVal}>৳{totals.escrowDeposit.toLocaleString()}</Text>
+            </View>
+            <View style={styles.kpiDiv} />
+            <View style={styles.kpiCol}>
+              <Text style={styles.kpiLabel}>SETTLED PAID</Text>
+              <Text style={[styles.kpiVal, { color: THEME.colors.forest }]}>
+                ৳{totals.settled.toLocaleString()}
+              </Text>
+            </View>
+            <View style={styles.kpiDiv} />
+            <View style={styles.kpiCol}>
+              <Text style={styles.kpiLabel}>DUE BALANCE</Text>
+              <Text
+                style={[
+                  styles.kpiVal,
+                  { color: totals.due > 0 ? THEME.colors.terracotta : THEME.colors.forest },
+                ]}
+              >
+                ৳{totals.due.toLocaleString()}
+              </Text>
+            </View>
+          </View>
+        </EditorialCard>
+
+        {entries.map((item) => {
+          const isPaid = item.status === "PAID";
+          return (
+            <EditorialCard key={item.id} style={styles.ledgerCard}>
+              <View style={styles.cardTop}>
+                <Text style={styles.monthName}>{item.monthLabel}</Text>
+                <GlassBadge
+                  label={isPaid ? "✓ PAID & SETTLED" : "⏳ DUE FOR PAYMENT"}
+                  variant={isPaid ? "forest" : "peach"}
+                  size="sm"
+                />
+              </View>
+
+              <Text style={styles.dueText}>Payment Due: {item.dueDate}</Text>
+
+              <View style={styles.costTable}>
+                <View style={styles.costRow}>
+                  <Text style={styles.costLabel}>Base Rent (Lessor Net)</Text>
+                  <Text style={styles.costValue}>৳{item.baseRentBdt.toLocaleString()}</Text>
+                </View>
+                <View style={styles.costRow}>
+                  <Text style={styles.costLabel}>Building Service Charge</Text>
+                  <Text style={styles.costValue}>৳{item.serviceChargeBdt.toLocaleString()}</Text>
+                </View>
+                <View style={styles.costRow}>
+                  <Text style={styles.costLabel}>DESCO Electricity (Prepaid)</Text>
+                  <Text style={styles.costValue}>৳{item.descoElectricityBdt.toLocaleString()}</Text>
+                </View>
+                <View style={styles.costRow}>
+                  <Text style={styles.costLabel}>Titas Gas Supply</Text>
+                  <Text style={styles.costValue}>৳{item.titasGasBdt.toLocaleString()}</Text>
+                </View>
+                <View style={styles.costRow}>
+                  <Text style={styles.costLabel}>WASA Water & Fiber</Text>
+                  <Text style={styles.costValue}>
+                    ৳{(item.wasaWaterBdt + item.fiberInternetBdt).toLocaleString()}
+                  </Text>
                 </View>
 
-                {/* Amount Box */}
-                <View style={styles.amountBox}>
-                  <Text style={styles.amountLabel}>Total Payable Amount:</Text>
-                  <Text style={styles.amountValue}>
-                    ৳ {payingEntry.totalPayableBdt.toLocaleString()}
-                  </Text>
+                <View style={[styles.costRow, styles.costTotalRow]}>
+                  <Text style={styles.costTotalLabel}>Total Monthly Liability</Text>
+                  <Text style={styles.costTotalValue}>৳{item.totalPayableBdt.toLocaleString()}</Text>
                 </View>
+              </View>
 
-                {/* Payment Option Buttons */}
-                <Text style={styles.selectText}>Choose Payment Rail:</Text>
-
-                <TouchableOpacity
-                  activeOpacity={0.88}
-                  style={[styles.payOption, { borderColor: "#E2136E" }]}
-                  onPress={() => handlePaySuccess("bKash Escrow")}
-                >
-                  <Text style={[styles.payOptionText, { color: "#E2136E" }]}>
-                    🌸 bKash Digital Escrow
+              {isPaid ? (
+                <View style={styles.paidBox}>
+                  <Text style={styles.paidMethod}>
+                    Settled via {item.paymentMethod} • TrxID: {item.transactionId}
                   </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.88}
-                  style={[styles.payOption, { borderColor: "#F7941D" }]}
-                  onPress={() => handlePaySuccess("Nagad Escrow")}
-                >
-                  <Text style={[styles.payOptionText, { color: "#F7941D" }]}>
-                    🟠 Nagad Digital Escrow
-                  </Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity
-                  activeOpacity={0.88}
-                  style={[styles.payOption, { borderColor: THEME.colors.forest }]}
-                  onPress={() => handlePaySuccess("Visa / Mastercard")}
-                >
-                  <Text style={[styles.payOptionText, { color: THEME.colors.forest }]}>
-                    💳 Visa / Mastercard / Amex
-                  </Text>
-                </TouchableOpacity>
-
+                  <EditorialButton
+                    label="🧾 View Statutory Rent Receipt (বাড়ি ভাড়ার রশিদ)"
+                    size="sm"
+                    variant="outline"
+                    onPress={() => setReceiptEntry(item)}
+                    style={{ marginTop: 8 }}
+                  />
+                </View>
+              ) : (
                 <EditorialButton
-                  label="Cancel"
-                  variant="outline"
-                  onPress={() => setPayingEntry(null)}
+                  label="💳 Authorize Payment (Card / MFS)"
+                  variant="primary"
+                  onPress={() => setPayingEntry(item)}
                   style={{ marginTop: 12 }}
                 />
-              </>
+              )}
+            </EditorialCard>
+          );
+        })}
+      </ScrollView>
+
+      {/* Animated Multi-Rail Checkout Bottom Sheet */}
+      <AnimatedModalSheet
+        visible={Boolean(payingEntry)}
+        onClose={() => setPayingEntry(null)}
+      >
+        {payingEntry && (
+          <View>
+            <View style={styles.modalHeader}>
+              <View>
+                <Text style={styles.modalTitle}>Checkout Escrow</Text>
+                <Text style={styles.modalSubtitle}>{payingEntry.monthLabel} Liability</Text>
+              </View>
+              <TouchableOpacity onPress={() => setPayingEntry(null)}>
+                <Text style={styles.closeBtnText}>✕</Text>
+              </TouchableOpacity>
+            </View>
+
+            <View style={styles.amountBox}>
+              <Text style={styles.amountLabel}>Total Payable Amount</Text>
+              <Text style={styles.amountValue}>৳{payingEntry.totalPayableBdt.toLocaleString()}</Text>
+            </View>
+
+            {/* Card vs MFS Switcher */}
+            <View style={styles.railTabs}>
+              <TouchableOpacity
+                onPress={() => setRail("card")}
+                style={[styles.railBtn, rail === "card" && styles.railBtnActive]}
+              >
+                <Text style={[styles.railText, rail === "card" && styles.railTextActive]}>
+                  💳 Card (Visa / MC)
+                </Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                onPress={() => setRail("mfs")}
+                style={[styles.railBtn, rail === "mfs" && styles.railBtnActive]}
+              >
+                <Text style={[styles.railText, rail === "mfs" && styles.railTextActive]}>
+                  📱 MFS (bKash / Nagad)
+                </Text>
+              </TouchableOpacity>
+            </View>
+
+            {rail === "card" ? (
+              <View>
+                <Text style={styles.inputLabel}>Card Number (Visa / Mastercard / AMEX)</Text>
+                <TextInput
+                  value={cardNumber}
+                  onChangeText={setCardNumber}
+                  keyboardType="numeric"
+                  style={styles.input}
+                />
+              </View>
+            ) : (
+              <View>
+                <View style={styles.mfsChips}>
+                  {(["bKash", "Nagad"] as const).map((m) => (
+                    <TouchableOpacity
+                      key={m}
+                      onPress={() => setMfsMethod(m)}
+                      style={[styles.mfsChip, mfsMethod === m && styles.mfsChipActive]}
+                    >
+                      <Text
+                        style={[styles.mfsChipText, mfsMethod === m && styles.mfsChipTextActive]}
+                      >
+                        {m}
+                      </Text>
+                    </TouchableOpacity>
+                  ))}
+                </View>
+                <Text style={styles.inputLabel}>{mfsMethod} Wallet Number</Text>
+                <TextInput
+                  value={walletNo}
+                  onChangeText={setWalletNo}
+                  keyboardType="phone-pad"
+                  style={styles.input}
+                />
+              </View>
             )}
+
+            <View style={styles.modalActions}>
+              <EditorialButton
+                label={`Authorize ৳${payingEntry.totalPayableBdt.toLocaleString()}`}
+                variant="primary"
+                onPress={handlePayNow}
+                style={{ flex: 1 }}
+              />
+              <EditorialButton
+                label="Cancel"
+                variant="outline"
+                onPress={() => setPayingEntry(null)}
+              />
+            </View>
           </View>
-        </View>
-      </Modal>
-    </ScrollView>
+        )}
+      </AnimatedModalSheet>
+
+      {/* Animated Statutory Money Receipt Modal */}
+      <AnimatedModalSheet
+        visible={Boolean(receiptEntry)}
+        onClose={() => setReceiptEntry(null)}
+      >
+        {receiptEntry && (
+          <View>
+            <View style={styles.receiptHead}>
+              <Text style={styles.receiptBangla}>বাড়ি ভাড়ার মানি রিসিট (বাড়ি ভাড়ার রশিদ)</Text>
+              <Text style={styles.receiptSub}>Official Residential Tenancy Money Receipt</Text>
+              <Text style={styles.receiptNo}>
+                {receiptEntry.receiptNumber || "RP-RCPT-814902"} • {receiptEntry.transactionId}
+              </Text>
+            </View>
+
+            <View style={styles.receiptGrid}>
+              <View style={styles.rRow}>
+                <Text style={styles.rKey}>Tenant (ভাড়াটিয়া)</Text>
+                <Text style={styles.rVal}>Dr. Farhana Yasmin</Text>
+              </View>
+              <View style={styles.rRow}>
+                <Text style={styles.rKey}>Lessor (বাড়িওয়ালা)</Text>
+                <Text style={styles.rVal}>Alhaj Rafiqul Islam</Text>
+              </View>
+              <View style={styles.rRow}>
+                <Text style={styles.rKey}>Cycle</Text>
+                <Text style={styles.rVal}>{receiptEntry.monthLabel}</Text>
+              </View>
+              <View style={styles.rRow}>
+                <Text style={styles.rKey}>Amount Settled</Text>
+                <Text style={[styles.rVal, { color: THEME.colors.forest, fontWeight: "800" }]}>
+                  ৳{receiptEntry.totalPayableBdt.toLocaleString()}
+                </Text>
+              </View>
+              <View style={styles.rRow}>
+                <Text style={styles.rKey}>Gateway</Text>
+                <Text style={styles.rVal}>{receiptEntry.paymentMethod}</Text>
+              </View>
+            </View>
+
+            <EditorialButton
+              label="Done & Close Receipt"
+              variant="primary"
+              onPress={() => setReceiptEntry(null)}
+            />
+          </View>
+        )}
+      </AnimatedModalSheet>
+    </View>
   );
 };
 
@@ -258,46 +396,39 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.canvas,
   },
   content: {
-    padding: THEME.spacing.lg,
-    paddingBottom: 40,
+    paddingHorizontal: THEME.spacing.lg,
+    paddingTop: THEME.spacing.md,
+    paddingBottom: 42,
   },
-  header: {
+  kpiCard: {
+    marginBottom: 14,
+  },
+  kpiRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: THEME.spacing.md,
   },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: THEME.colors.inkPrimary,
-    letterSpacing: -0.5,
+  kpiCol: {
+    flex: 1,
+    alignItems: "center",
   },
-  subtitle: {
-    fontSize: 12,
-    color: THEME.colors.inkSecondary,
-    fontWeight: "500",
-    marginTop: 2,
+  kpiLabel: {
+    fontSize: 9.5,
+    fontWeight: "700",
+    color: THEME.colors.inkTertiary,
+    letterSpacing: 0.5,
   },
-  summaryCard: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
-    borderRadius: THEME.radii.lg,
-    padding: THEME.spacing.md,
-    marginBottom: THEME.spacing.md,
-  },
-  sumTitle: {
-    fontSize: 10.5,
+  kpiVal: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 16,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    marginBottom: 4,
-    letterSpacing: 0.3,
+    marginTop: 2,
+    fontVariant: ["tabular-nums"],
   },
-  sumText: {
-    fontSize: 11.5,
-    color: THEME.colors.inkSecondary,
-    lineHeight: 16,
+  kpiDiv: {
+    width: 1,
+    height: 28,
+    backgroundColor: THEME.colors.hairline,
   },
   ledgerCard: {
     marginBottom: 16,
@@ -309,10 +440,10 @@ const styles = StyleSheet.create({
     marginBottom: 4,
   },
   monthName: {
+    fontFamily: THEME.fonts.display,
     fontSize: 17,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.3,
   },
   dueText: {
     fontSize: 12,
@@ -340,6 +471,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: "600",
     color: THEME.colors.inkPrimary,
+    fontVariant: ["tabular-nums"],
   },
   costTotalRow: {
     borderTopWidth: 1,
@@ -353,14 +485,15 @@ const styles = StyleSheet.create({
     color: THEME.colors.inkPrimary,
   },
   costTotalValue: {
-    fontSize: 14.5,
+    fontSize: 15,
     fontWeight: "800",
     color: THEME.colors.forest,
+    fontVariant: ["tabular-nums"],
   },
-  paidInfo: {
+  paidBox: {
     backgroundColor: THEME.colors.forestLight,
     borderWidth: 1,
-    borderColor: "rgba(44, 74, 62, 0.15)",
+    borderColor: "rgba(44, 74, 62, 0.16)",
     borderRadius: THEME.radii.lg,
     padding: 10,
     marginTop: 12,
@@ -369,59 +502,36 @@ const styles = StyleSheet.create({
     fontSize: 11.5,
     fontWeight: "700",
     color: THEME.colors.forest,
-    marginBottom: 2,
-  },
-  paidTime: {
-    fontSize: 10.5,
-    color: THEME.colors.forest,
-    opacity: 0.8,
-  },
-  modalOverlay: {
-    flex: 1,
-    backgroundColor: "rgba(28, 26, 23, 0.45)",
-    justifyContent: "flex-end",
-  },
-  modalContent: {
-    backgroundColor: THEME.colors.surface,
-    borderTopLeftRadius: THEME.radii.xxl,
-    borderTopRightRadius: THEME.radii.xxl,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
-    padding: THEME.spacing.xl,
-    ...THEME.shadows.drawer,
   },
   modalHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "flex-start",
-    marginBottom: 16,
+    marginBottom: 12,
   },
   modalTitle: {
-    fontSize: 18,
+    fontFamily: THEME.fonts.display,
+    fontSize: 18.5,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.3,
   },
   modalSubtitle: {
     fontSize: 12,
     color: THEME.colors.inkSecondary,
-    marginTop: 2,
-  },
-  closeBtn: {
-    padding: 6,
   },
   closeBtnText: {
-    fontSize: 16,
+    fontSize: 17,
     fontWeight: "600",
     color: THEME.colors.inkSecondary,
+    padding: 4,
   },
   amountBox: {
     backgroundColor: THEME.colors.forestLight,
     borderWidth: 1,
-    borderColor: "rgba(44, 74, 62, 0.15)",
+    borderColor: "rgba(44, 74, 62, 0.16)",
     borderRadius: THEME.radii.lg,
-    padding: THEME.spacing.md,
-    marginBottom: 16,
+    padding: 12,
+    marginBottom: 14,
   },
   amountLabel: {
     fontSize: 11,
@@ -432,24 +542,132 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "800",
     color: THEME.colors.forest,
-    marginTop: 4,
+    marginTop: 2,
+    fontVariant: ["tabular-nums"],
   },
-  selectText: {
+  railTabs: {
+    flexDirection: "row",
+    backgroundColor: THEME.colors.mutedSand,
+    padding: 4,
+    borderRadius: THEME.radii.pill,
+    marginBottom: 12,
+  },
+  railBtn: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: THEME.radii.pill,
+    alignItems: "center",
+  },
+  railBtnActive: {
+    backgroundColor: THEME.colors.surface,
+    ...THEME.shadows.subtle,
+  },
+  railText: {
     fontSize: 12,
+    fontWeight: "600",
+    color: THEME.colors.inkSecondary,
+  },
+  railTextActive: {
+    color: THEME.colors.inkPrimary,
+    fontWeight: "700",
+  },
+  mfsChips: {
+    flexDirection: "row",
+    gap: 8,
+    marginBottom: 10,
+  },
+  mfsChip: {
+    flex: 1,
+    paddingVertical: 8,
+    borderRadius: THEME.radii.md,
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+    alignItems: "center",
+    backgroundColor: THEME.colors.surfaceSubtle,
+  },
+  mfsChipActive: {
+    borderColor: THEME.colors.forest,
+    backgroundColor: THEME.colors.forestLight,
+  },
+  mfsChipText: {
+    fontSize: 12.5,
+    fontWeight: "600",
+    color: THEME.colors.inkSecondary,
+  },
+  mfsChipTextActive: {
+    color: THEME.colors.forest,
+    fontWeight: "700",
+  },
+  inputLabel: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    color: THEME.colors.inkSecondary,
+    marginBottom: 4,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+    borderRadius: THEME.radii.md,
+    backgroundColor: THEME.colors.surfaceSubtle,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13.5,
+    fontFamily: THEME.fonts.mono,
+    color: THEME.colors.inkPrimary,
+    marginBottom: 14,
+  },
+  modalActions: {
+    flexDirection: "row",
+    gap: 8,
+  },
+  receiptHead: {
+    alignItems: "center",
+    paddingBottom: 12,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.colors.hairline,
+    marginBottom: 12,
+  },
+  receiptBangla: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 16,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    marginBottom: 10,
   },
-  payOption: {
-    borderWidth: 1,
-    borderRadius: THEME.radii.lg,
-    padding: 14,
-    alignItems: "center",
-    marginBottom: 10,
-    backgroundColor: THEME.colors.surface,
-  },
-  payOptionText: {
-    fontSize: 13.5,
+  receiptSub: {
+    fontSize: 10.5,
     fontWeight: "700",
+    color: THEME.colors.forest,
+    letterSpacing: 0.6,
+    textTransform: "uppercase",
+    marginTop: 2,
+  },
+  receiptNo: {
+    fontSize: 11,
+    fontFamily: THEME.fonts.mono,
+    color: THEME.colors.inkSecondary,
+    marginTop: 4,
+  },
+  receiptGrid: {
+    backgroundColor: THEME.colors.surfaceSubtle,
+    borderRadius: THEME.radii.lg,
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+    padding: 12,
+    gap: 8,
+    marginBottom: 16,
+  },
+  rRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    gap: 10,
+  },
+  rKey: {
+    fontSize: 12,
+    color: THEME.colors.inkSecondary,
+  },
+  rVal: {
+    fontSize: 12.5,
+    fontWeight: "600",
+    color: THEME.colors.inkPrimary,
   },
 });

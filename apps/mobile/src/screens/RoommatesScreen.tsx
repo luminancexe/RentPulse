@@ -1,153 +1,195 @@
-import React, { useState } from "react";
-import { View, Text, ScrollView, StyleSheet } from "react-native";
+import React, { useMemo, useState } from "react";
+import {
+  View,
+  Text,
+  ScrollView,
+  StyleSheet,
+  TouchableOpacity,
+  LayoutAnimation,
+  Platform,
+  UIManager,
+} from "react-native";
 import { THEME } from "../constants/theme";
-import { TactileCard, EditorialCard } from "../components/TactileCard";
-import { TactileButton, EditorialButton } from "../components/TactileButton";
-import { BadgePill, GlassBadge } from "../components/BadgePill";
+import { EditorialCard } from "../components/TactileCard";
+import { EditorialButton } from "../components/TactileButton";
+import { GlassBadge } from "../components/BadgePill";
+import { ScreenHeader } from "../components/ScreenHeader";
 import { RadarChartMobile } from "../components/RadarChartMobile";
-import { RoommateCandidate, RadarVertex } from "@rentpulse/types";
+import {
+  MOBILE_ROOMMATE_CANDIDATES,
+  DEFAULT_MOBILE_USER_VECTOR,
+  CohabitationVector,
+  computeLiveSynergy,
+} from "../data/ecosystemData";
 
-// Seed candidate data matching Phase 4 dataset
-const MOCK_CANDIDATES: Array<{
-  candidate: RoommateCandidate;
-  score: number;
-  tier: "EXCELLENT" | "STRONG" | "BALANCED" | "FRICTION";
-  strengths: string[];
-  watchouts: string[];
-  vertices: RadarVertex[];
-}> = [
-  {
-    candidate: {
-      id: "cand-1",
-      name: "Abrar Fahim",
-      occupationOrCampus: "North South University (NSU) CSE",
-      area: "Bashundhara R/A (Block C)",
-      avatarUrl: "",
-      vector: {
-        sleepChronotype: 4,
-        cleanlinessRigor: 4,
-        studyNoiseTolerance: 2,
-        guestPolicy: 2,
-        dietaryHabits: 2,
-        isSmoker: false,
-      },
-      bio: "Software engineering student focused on backend systems and machine learning research. Clean, quiet study hours.",
-      verifiedStudentOrEmployee: true,
-    },
-    score: 99,
-    tier: "EXCELLENT",
-    strengths: [
-      "Identical night-owl software development schedule",
-      "Mutual strict silent study protocol",
-      "Shared non-smoking household policy",
-    ],
-    watchouts: ["None detected"],
-    vertices: [
-      { axisLabel: "Sleep Chronotype", tenantScore: 4, candidateScore: 4, delta: 0, x: 0, y: 0 },
-      { axisLabel: "Cleanliness Rigor", tenantScore: 4, candidateScore: 4, delta: 0, x: 0, y: 0 },
-      { axisLabel: "Study Noise", tenantScore: 2, candidateScore: 2, delta: 0, x: 0, y: 0 },
-      { axisLabel: "Guest Policy", tenantScore: 2, candidateScore: 2, delta: 0, x: 0, y: 0 },
-      { axisLabel: "Dietary / Smoking", tenantScore: 2, candidateScore: 2, delta: 0, x: 0, y: 0 },
-    ],
-  },
-  {
-    candidate: {
-      id: "cand-2",
-      name: "Arifur Rahman",
-      occupationOrCampus: "Corporate Banker, Standard Chartered",
-      area: "Uttara (Sector 4 / 7)",
-      avatarUrl: "",
-      vector: {
-        sleepChronotype: 2,
-        cleanlinessRigor: 5,
-        studyNoiseTolerance: 2,
-        guestPolicy: 1,
-        dietaryHabits: 2,
-        isSmoker: false,
-      },
-      bio: "Finance professional commuting via MRT-6 Metro. Values immaculate cleanliness and disciplined sleeping habits.",
-      verifiedStudentOrEmployee: true,
-    },
-    score: 90,
-    tier: "EXCELLENT",
-    strengths: [
-      "Surgical cleanliness standards",
-      "Guaranteed quiet weekend resting periods",
-      "Zero conflict on guest restrictions",
-    ],
-    watchouts: ["Slight sleep schedule variance (Early bird vs Night owl)"],
-    vertices: [
-      { axisLabel: "Sleep Chronotype", tenantScore: 4, candidateScore: 2, delta: 2, x: 0, y: 0 },
-      { axisLabel: "Cleanliness Rigor", tenantScore: 4, candidateScore: 5, delta: 1, x: 0, y: 0 },
-      { axisLabel: "Study Noise", tenantScore: 2, candidateScore: 2, delta: 0, x: 0, y: 0 },
-      { axisLabel: "Guest Policy", tenantScore: 2, candidateScore: 1, delta: 1, x: 0, y: 0 },
-      { axisLabel: "Dietary / Smoking", tenantScore: 2, candidateScore: 2, delta: 0, x: 0, y: 0 },
-    ],
-  },
-  {
-    candidate: {
-      id: "cand-3",
-      name: "Tanvir Ahmed",
-      occupationOrCampus: "Digital Marketing Specialist",
-      area: "Gulshan-1 / Niketan",
-      avatarUrl: "",
-      vector: {
-        sleepChronotype: 5,
-        cleanlinessRigor: 2,
-        studyNoiseTolerance: 5,
-        guestPolicy: 5,
-        dietaryHabits: 4,
-        isSmoker: true,
-      },
-      bio: "Marketing professional working with foreign clients. Late meetings, frequent weekend visitors.",
-      verifiedStudentOrEmployee: false,
-    },
-    score: 48,
-    tier: "FRICTION",
-    strengths: ["Lively community builder"],
-    watchouts: [
-      "Incompatible smoking habit vs Non-smoker",
-      "Frequent weekend party visitors",
-      "Noticeable cleanliness delta (Score 2 vs 4)",
-    ],
-    vertices: [
-      { axisLabel: "Sleep Chronotype", tenantScore: 4, candidateScore: 5, delta: 1, x: 0, y: 0 },
-      { axisLabel: "Cleanliness Rigor", tenantScore: 4, candidateScore: 2, delta: 2, x: 0, y: 0 },
-      { axisLabel: "Study Noise", tenantScore: 2, candidateScore: 5, delta: 3, x: 0, y: 0 },
-      { axisLabel: "Guest Policy", tenantScore: 2, candidateScore: 5, delta: 3, x: 0, y: 0 },
-      { axisLabel: "Dietary / Smoking", tenantScore: 2, candidateScore: 4, delta: 2, x: 0, y: 0 },
-    ],
-  },
+if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
+  UIManager.setLayoutAnimationEnabledExperimental(true);
+}
+
+const HUB_FILTERS = [
+  { id: "all", label: "All Dhaka Hubs" },
+  { id: "bashundhara", label: "Bashundhara (NSU)" },
+  { id: "dhanmondi", label: "Dhanmondi (DU)" },
+  { id: "gulshan", label: "Gulshan / Niketan" },
+  { id: "banani", label: "Banani DOHS" },
+  { id: "uttara", label: "Uttara (MRT-6)" },
+];
+
+const QUIZ_AXES: Array<{ key: keyof CohabitationVector; label: string; low: string; high: string }> = [
+  { key: "sleepChronotype", label: "Sleep Chronotype", low: "Early Bird", high: "Night Owl" },
+  { key: "cleanlinessRigor", label: "Cleanliness Rigor", low: "Relaxed", high: "Spotless" },
+  { key: "noiseTolerance", label: "Study & Noise", low: "Silent", high: "Social Audio" },
+  { key: "guestRhythm", label: "Guest Rhythm", low: "Private", high: "Open Host" },
+  { key: "lifestyleMindset", label: "Lifestyle Mindset", low: "Flexible", high: "Strict Rules" },
 ];
 
 export const RoommatesScreen: React.FC = () => {
-  const [activeCandidateId, setActiveCandidateId] = useState<string>("cand-1");
+  const [userVector, setUserVector] = useState<CohabitationVector>(DEFAULT_MOBILE_USER_VECTOR);
+  const [smokeFreeOnly, setSmokeFreeOnly] = useState(false);
+  const [hubFilter, setHubFilter] = useState("all");
+  const [quizOpen, setQuizOpen] = useState(false);
+  const [activeCandidateId, setActiveCandidateId] = useState("cand-1");
+  const [toastMsg, setToastMsg] = useState<string | null>(null);
+
+  const rankedMatches = useMemo(() => {
+    return MOBILE_ROOMMATE_CANDIDATES.map((candidate) => ({
+      candidate,
+      ...computeLiveSynergy(userVector, true, candidate),
+    }))
+      .filter((m) => {
+        if (hubFilter !== "all" && !m.candidate.preferredNeighborhood.toLowerCase().includes(hubFilter)) {
+          return false;
+        }
+        if (smokeFreeOnly && m.candidate.smokingPolicy !== "strictly_non_smoking") {
+          return false;
+        }
+        return true;
+      })
+      .sort((a, b) => b.score - a.score);
+  }, [userVector, hubFilter, smokeFreeOnly]);
+
+  const toggleQuiz = () => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setQuizOpen(!quizOpen);
+  };
+
+  const adjustAxis = (key: keyof CohabitationVector, val: number) => {
+    setUserVector((prev) => ({ ...prev, [key]: val }));
+  };
+
+  const handleConnect = (name: string, campus: string) => {
+    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+    setToastMsg(`Introductory connection invite sent to ${name} (${campus}).`);
+    setTimeout(() => setToastMsg(null), 4000);
+  };
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      {/* Editorial Header */}
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Roommate Synergy</Text>
-          <Text style={styles.subtitle}>
-            Dhaka Cohabitation Compatibility Matching
-          </Text>
+    <ScrollView
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+    >
+      <ScreenHeader
+        eyebrow="VECTOR SPACE COHABITATION ENGINE"
+        title="Roommate Synergy"
+        subtitle="Real-time 5-Axis Cosine Similarity & Euclidean compatibility across Dhaka."
+        badgeLabel="6 Candidates"
+      />
+
+      {toastMsg && (
+        <View style={styles.toastBanner}>
+          <Text style={styles.toastText}>✓ {toastMsg}</Text>
         </View>
-        <GlassBadge label="Phase 4 Matched" variant="forest" size="sm" />
-      </View>
+      )}
 
-      {/* Verified Algorithm Info Banner */}
-      <View style={styles.formulaCard}>
-        <Text style={styles.formulaTitle}>
-          📐 5-DIMENSIONAL COHABITATION COMPATIBILITY FORMULA
-        </Text>
-        <Text style={styles.formulaText}>
-          Weighted L1 Manhattan Distance across Sleep, Cleanliness, Noise, Guests, and Smoking policy.
-        </Text>
-      </View>
+      {/* Interactive Habit Quiz Toggle Card */}
+      <EditorialCard style={styles.quizCard}>
+        <View style={styles.quizTop}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.formulaTitle}>YOUR 5-HABIT COMPATIBILITY VECTOR</Text>
+            <Text style={styles.formulaText}>
+              Sleep {userVector.sleepChronotype}/5 • Clean {userVector.cleanlinessRigor}/5 • Noise {userVector.noiseTolerance}/5 • Guest {userVector.guestRhythm}/5 • Rules {userVector.lifestyleMindset}/5
+            </Text>
+          </View>
+          <EditorialButton
+            label={quizOpen ? "Done" : "Edit Habits"}
+            size="sm"
+            variant={quizOpen ? "primary" : "outline"}
+            onPress={toggleQuiz}
+          />
+        </View>
 
-      {/* Candidate Cards */}
-      {MOCK_CANDIDATES.map(({ candidate, score, tier, strengths, watchouts, vertices }) => {
+        {quizOpen && (
+          <View style={styles.quizBody}>
+            {QUIZ_AXES.map((axis) => (
+              <View key={axis.key} style={styles.axisControl}>
+                <View style={styles.axisHeader}>
+                  <Text style={styles.axisLabel}>{axis.label}</Text>
+                  <Text style={styles.axisScale}>
+                    {axis.low} ↔ {axis.high}
+                  </Text>
+                </View>
+                <View style={styles.stepperRow}>
+                  {[1, 2, 3, 4, 5].map((num) => {
+                    const selected = userVector[axis.key] === num;
+                    return (
+                      <TouchableOpacity
+                        key={num}
+                        activeOpacity={0.8}
+                        onPress={() => adjustAxis(axis.key, num)}
+                        style={[styles.stepPill, selected && styles.stepPillActive]}
+                      >
+                        <Text style={[styles.stepText, selected && styles.stepTextActive]}>
+                          {num}
+                        </Text>
+                      </TouchableOpacity>
+                    );
+                  })}
+                </View>
+              </View>
+            ))}
+          </View>
+        )}
+      </EditorialCard>
+
+      {/* Neighborhood & Smoke-Free Filter Chips */}
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={styles.filterScroll}
+        contentContainerStyle={styles.filterRow}
+      >
+        <TouchableOpacity
+          activeOpacity={0.85}
+          onPress={() => {
+            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+            setSmokeFreeOnly(!smokeFreeOnly);
+          }}
+        >
+          <GlassBadge
+            label={smokeFreeOnly ? "✓ Smoke-Free Only" : "🚭 Smoke-Free Filter"}
+            variant={smokeFreeOnly ? "forest" : "outline"}
+          />
+        </TouchableOpacity>
+        {HUB_FILTERS.map((hub) => {
+          const active = hubFilter === hub.id;
+          return (
+            <TouchableOpacity
+              key={hub.id}
+              activeOpacity={0.85}
+              onPress={() => {
+                LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                setHubFilter(hub.id);
+              }}
+            >
+              <GlassBadge label={hub.label} variant={active ? "forest" : "neutral"} />
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
+
+      {/* Ranked Match Cards */}
+      {rankedMatches.map(({ candidate, score, tier, cosine, euclidean, strengths, watchouts, vertices }) => {
         const isSelected = activeCandidateId === candidate.id;
         const isExcellent = tier === "EXCELLENT";
         const isFriction = tier === "FRICTION";
@@ -155,27 +197,24 @@ export const RoommatesScreen: React.FC = () => {
         return (
           <EditorialCard
             key={candidate.id}
-            style={[
-              styles.candidateCard,
-              isSelected && styles.selectedCandidateCard,
-            ]}
+            style={[styles.candidateCard, isSelected && styles.selectedCandidateCard]}
           >
-            {/* Top Row: Info + Score */}
             <View style={styles.cardTop}>
               <View style={styles.candidateMeta}>
-                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                <View style={styles.nameRow}>
                   <Text style={styles.candidateName}>{candidate.name}</Text>
                   {candidate.verifiedStudentOrEmployee && (
                     <GlassBadge label="✓ Verified" variant="forest" size="sm" />
                   )}
                 </View>
                 <Text style={styles.candidateCampus}>
-                  🎓 {candidate.occupationOrCampus}
+                  🎓 {candidate.occupation} • {candidate.institutionOrCompany}
                 </Text>
-                <Text style={styles.candidateArea}>📍 {candidate.area}</Text>
+                <Text style={styles.candidateArea}>
+                  📍 {candidate.preferredNeighborhood} • Budget ৳{candidate.budgetMonthlyBdt.toLocaleString()}/mo
+                </Text>
               </View>
 
-              {/* Compatibility Score Badge */}
               <View
                 style={[
                   styles.scoreBadge,
@@ -186,9 +225,9 @@ export const RoommatesScreen: React.FC = () => {
                       ? THEME.colors.terracottaLight
                       : THEME.colors.surfaceSubtle,
                     borderColor: isExcellent
-                      ? "rgba(44, 74, 62, 0.2)"
+                      ? "rgba(44, 74, 62, 0.22)"
                       : isFriction
-                      ? "rgba(189, 83, 56, 0.2)"
+                      ? "rgba(189, 83, 56, 0.22)"
                       : THEME.colors.hairline,
                   },
                 ]}
@@ -224,10 +263,13 @@ export const RoommatesScreen: React.FC = () => {
               </View>
             </View>
 
-            {/* Candidate Bio */}
             <Text style={styles.bioText}>"{candidate.bio}"</Text>
 
-            {/* Compatibility Highlights */}
+            <View style={styles.metricsLine}>
+              <Text style={styles.metricTag}>Cosine: {cosine}</Text>
+              <Text style={styles.metricTag}>Euclidean Closeness: {euclidean}</Text>
+            </View>
+
             <View style={styles.harmonyBox}>
               <Text style={styles.harmonyHeading}>✨ Synergy Highlights:</Text>
               {strengths.map((str, idx) => (
@@ -235,11 +277,10 @@ export const RoommatesScreen: React.FC = () => {
                   • {str}
                 </Text>
               ))}
-
-              {isFriction && (
+              {watchouts.length > 0 && (
                 <>
                   <Text style={[styles.harmonyHeading, { color: THEME.colors.terracotta, marginTop: 6 }]}>
-                    ⚠️ Friction Flags:
+                    ⚠️ Alignment Watchouts:
                   </Text>
                   {watchouts.map((wo, idx) => (
                     <Text key={idx} style={styles.watchoutItem}>
@@ -250,20 +291,30 @@ export const RoommatesScreen: React.FC = () => {
               )}
             </View>
 
-            {/* 5-Axis Radar Alignment */}
             <RadarChartMobile
               vertices={vertices}
               candidateName={candidate.name.split(" ")[0]}
             />
 
-            {/* Action Button */}
-            <EditorialButton
-              label={isSelected ? "Active Match Selected" : "Select & Compare"}
-              size="sm"
-              variant={isSelected ? "primary" : "outline"}
-              onPress={() => setActiveCandidateId(candidate.id)}
-              style={{ marginTop: 8 }}
-            />
+            <View style={styles.actionPair}>
+              <EditorialButton
+                label={isSelected ? "Active Comparison" : "Compare Axis"}
+                size="sm"
+                variant={isSelected ? "mint" : "outline"}
+                onPress={() => {
+                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+                  setActiveCandidateId(candidate.id);
+                }}
+                style={{ flex: 1 }}
+              />
+              <EditorialButton
+                label="Connect"
+                size="sm"
+                variant="primary"
+                onPress={() => handleConnect(candidate.name, candidate.institutionOrCompany)}
+                style={{ flex: 1 }}
+              />
+            </View>
           </EditorialCard>
         );
       })}
@@ -277,53 +328,102 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.canvas,
   },
   content: {
-    padding: THEME.spacing.lg,
-    paddingBottom: 40,
+    paddingHorizontal: THEME.spacing.lg,
+    paddingTop: THEME.spacing.md,
+    paddingBottom: 42,
   },
-  header: {
+  toastBanner: {
+    backgroundColor: THEME.colors.forest,
+    borderRadius: THEME.radii.lg,
+    padding: 12,
+    marginBottom: 12,
+  },
+  toastText: {
+    color: THEME.colors.canvas,
+    fontSize: 12,
+    fontWeight: "600",
+  },
+  quizCard: {
+    marginBottom: 12,
+  },
+  quizTop: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: THEME.spacing.md,
-  },
-  title: {
-    fontSize: 24,
-    fontWeight: "800",
-    color: THEME.colors.inkPrimary,
-    letterSpacing: -0.5,
-  },
-  subtitle: {
-    fontSize: 12,
-    color: THEME.colors.inkSecondary,
-    fontWeight: "500",
-    marginTop: 2,
-  },
-  formulaCard: {
-    backgroundColor: THEME.colors.surfaceSubtle,
-    borderWidth: 1,
-    borderColor: THEME.colors.hairline,
-    borderRadius: THEME.radii.lg,
-    padding: THEME.spacing.md,
-    marginBottom: THEME.spacing.md,
+    gap: 10,
   },
   formulaTitle: {
-    fontSize: 10.5,
+    fontSize: 10,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
     marginBottom: 3,
-    letterSpacing: 0.3,
+    letterSpacing: 0.4,
   },
   formulaText: {
     fontSize: 11.5,
-    fontWeight: "500",
+    fontWeight: "600",
     color: THEME.colors.forest,
-    lineHeight: 16,
+  },
+  quizBody: {
+    marginTop: 14,
+    paddingTop: 12,
+    borderTopWidth: 1,
+    borderTopColor: THEME.colors.hairline,
+    gap: 10,
+  },
+  axisControl: {
+    gap: 5,
+  },
+  axisHeader: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+  },
+  axisLabel: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: THEME.colors.inkPrimary,
+  },
+  axisScale: {
+    fontSize: 10.5,
+    color: THEME.colors.inkTertiary,
+  },
+  stepperRow: {
+    flexDirection: "row",
+    gap: 6,
+  },
+  stepPill: {
+    flex: 1,
+    paddingVertical: 7,
+    borderRadius: THEME.radii.md,
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+    backgroundColor: THEME.colors.surfaceSubtle,
+    alignItems: "center",
+  },
+  stepPillActive: {
+    backgroundColor: THEME.colors.forest,
+    borderColor: THEME.colors.forest,
+  },
+  stepText: {
+    fontSize: 12,
+    fontWeight: "700",
+    color: THEME.colors.inkSecondary,
+  },
+  stepTextActive: {
+    color: THEME.colors.canvas,
+  },
+  filterScroll: {
+    marginBottom: 12,
+  },
+  filterRow: {
+    gap: 8,
+    paddingVertical: 4,
   },
   candidateCard: {
     marginBottom: 16,
   },
   selectedCandidateCard: {
-    borderColor: "rgba(44, 74, 62, 0.3)",
+    borderColor: "rgba(44, 74, 62, 0.35)",
   },
   cardTop: {
     flexDirection: "row",
@@ -335,14 +435,20 @@ const styles = StyleSheet.create({
     flex: 1,
     marginRight: 10,
   },
+  nameRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexWrap: "wrap",
+    gap: 6,
+  },
   candidateName: {
-    fontSize: 17,
+    fontFamily: THEME.fonts.display,
+    fontSize: 17.5,
     fontWeight: "700",
     color: THEME.colors.inkPrimary,
-    letterSpacing: -0.3,
   },
   candidateCampus: {
-    fontSize: 12,
+    fontSize: 11.5,
     color: THEME.colors.inkSecondary,
     marginVertical: 2,
   },
@@ -354,13 +460,14 @@ const styles = StyleSheet.create({
   scoreBadge: {
     borderWidth: 1,
     borderRadius: THEME.radii.lg,
-    paddingHorizontal: 12,
+    paddingHorizontal: 11,
     paddingVertical: 6,
     alignItems: "center",
   },
   scoreNumber: {
     fontSize: 18,
     fontWeight: "800",
+    fontVariant: ["tabular-nums"],
   },
   scoreTier: {
     fontSize: 8.5,
@@ -372,7 +479,17 @@ const styles = StyleSheet.create({
     color: THEME.colors.inkSecondary,
     fontStyle: "italic",
     lineHeight: 18,
-    marginBottom: 12,
+    marginBottom: 8,
+  },
+  metricsLine: {
+    flexDirection: "row",
+    gap: 12,
+    marginBottom: 10,
+  },
+  metricTag: {
+    fontSize: 10.5,
+    fontFamily: THEME.fonts.mono,
+    color: THEME.colors.inkTertiary,
   },
   harmonyBox: {
     backgroundColor: THEME.colors.surfaceSubtle,
@@ -399,5 +516,10 @@ const styles = StyleSheet.create({
     color: THEME.colors.terracotta,
     fontWeight: "600",
     lineHeight: 16,
+  },
+  actionPair: {
+    flexDirection: "row",
+    gap: 8,
+    marginTop: 8,
   },
 });

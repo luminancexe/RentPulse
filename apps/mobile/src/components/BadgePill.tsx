@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, StyleSheet, ViewStyle, TextStyle } from "react-native";
+import { View, Text, StyleSheet, ViewStyle, TextStyle, StyleProp } from "react-native";
 import { THEME } from "../constants/theme";
 
 export type BadgeVariant =
@@ -17,8 +17,8 @@ interface GlassBadgeProps {
   label: string;
   variant?: BadgeVariant;
   size?: "sm" | "md";
-  style?: ViewStyle;
-  textStyle?: TextStyle;
+  style?: StyleProp<ViewStyle>;
+  textStyle?: StyleProp<TextStyle>;
   icon?: React.ReactNode;
 }
 
