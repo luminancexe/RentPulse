@@ -19,6 +19,7 @@ web-build/
 *.key
 *.mobileprovision
 *.orig.*
+*.apk
 
 # Python & FastAPI
 __pycache__/
