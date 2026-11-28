@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { ChevronLeft } from "lucide-react";
 import { EcosystemNavMenu } from "./EcosystemNavMenu";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 
@@ -35,19 +34,10 @@ export function PortalHeader({
       }`}
     >
       <div className="w-full max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-3 min-h-[4.25rem] sm:min-h-[5rem] flex flex-wrap items-center justify-between gap-2.5 sm:gap-4">
-        {/* Left: Back to Home + Brand Logo */}
-        <div className="flex items-center gap-2.5 sm:gap-4 shrink-0 min-w-0">
-          <Link
-            href="/"
-            aria-label="Back to Home"
-            className="inline-flex items-center gap-1 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors py-1.5 px-2 -ml-2 rounded-lg hover:bg-muted-sand/60"
-          >
-            <ChevronLeft className="w-4 h-4 shrink-0" />
-            <span className="hidden sm:inline">Home</span>
-          </Link>
-
-          <Link href="/" className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
+        {/* Left: Brand Logo (links directly back to Home) */}
+        <div className="flex items-center shrink-0 min-w-0">
+          <Link href="/" className="group flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0 transition-transform duration-200 group-hover:scale-[1.03]">
               <Image
                 src="/logo.png"
                 alt="RentPulse"
@@ -56,7 +46,7 @@ export function PortalHeader({
                 className="brightness-200 w-full h-full object-contain"
               />
             </div>
-            <span className="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-ink-primary">
+            <span className="font-editorial text-xl sm:text-2xl font-bold tracking-tight text-ink-primary group-hover:text-forest transition-colors">
               RentPulse
             </span>
           </Link>

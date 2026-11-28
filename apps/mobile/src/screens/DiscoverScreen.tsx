@@ -42,6 +42,8 @@ const TRANSIT_HUBS = [
   { id: "Banani", label: "✨ Banani 11" },
   { id: "Mirpur", label: "🛡️ Mirpur DOHS" },
   { id: "Uttara", label: "🚆 Uttara MRT-6" },
+  { id: "Baridhara", label: "🌿 Baridhara" },
+  { id: "Lalmatia", label: "🧱 Lalmatia" },
 ];
 
 export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({

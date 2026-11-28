@@ -28,6 +28,8 @@ export const DHAKA_NEIGHBORHOODS = [
   { id: "Banani", label: "Banani" },
   { id: "Mirpur", label: "Mirpur DOHS" },
   { id: "Uttara", label: "Uttara" },
+  { id: "Baridhara", label: "Baridhara" },
+  { id: "Lalmatia", label: "Lalmatia" },
 ];
 
 export function FilterToolbar({

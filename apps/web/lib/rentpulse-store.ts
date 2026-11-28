@@ -160,6 +160,24 @@ export const CURATED_PROPERTY_PHOTOS = [
       "https://images.unsplash.com/photo-1513694203232-719a280e022f?q=80&w=1200&auto=format&fit=crop",
     ],
   },
+  {
+    id: "heritage-terrace",
+    label: "Brick Terrace",
+    url: "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?q=80&w=1200&auto=format&fit=crop",
+    secondary: [
+      "https://images.unsplash.com/photo-1493809842364-78817add7ffb?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1484154218962-a197022b5858?q=80&w=1200&auto=format&fit=crop",
+    ],
+  },
+  {
+    id: "waterfront-villa",
+    label: "Lakefront Sanctuary",
+    url: "https://images.unsplash.com/photo-1613490493576-7fde63acd811?q=80&w=1200&auto=format&fit=crop",
+    secondary: [
+      "https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?q=80&w=1200&auto=format&fit=crop",
+      "https://images.unsplash.com/photo-1542314831-068cd1dbfeeb?q=80&w=1200&auto=format&fit=crop",
+    ],
+  },
 ];
 
 function safeReadJson<T>(key: string, fallback: T): T {

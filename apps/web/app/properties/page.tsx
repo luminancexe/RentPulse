@@ -52,6 +52,8 @@ function normalizeNeighborhoodParam(raw: string | null): string {
   if (lower.includes("banani")) return "Banani";
   if (lower.includes("mirpur")) return "Mirpur";
   if (lower.includes("uttara")) return "Uttara";
+  if (lower.includes("baridhara")) return "Baridhara";
+  if (lower.includes("lalmatia") || lower.includes("mohammadpur")) return "Lalmatia";
   return raw;
 }
 
