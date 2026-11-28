@@ -133,11 +133,11 @@ RentPulse enforces strict authentication and role boundaries on both the Next.js
 
 | Surface / Route | Access Level | Notes |
 | :--- | :--- | :--- |
-| `/`, `/properties`, `/roommates`, `/auth`, `/login`, `/register`, `/legal`, `/api/health` | **Public** | Suspended listings filtered out automatically; zero private PII exposed. |
-| `/dossier`, `/lease`, `/police-verification`, `/ledger` | **Authenticated** (`renter`, `landlord`, `admin`) | Private Form-2 PII, NIDs, leases, receipts, and encrypted vaults; `/dossier` **"2. Landlord Review"** tab restricted to `landlord` / `admin`. |
-| `/list-property`, `/properties/new` | **Landlord Only** (`landlord`) | Publishing units & submitting deeds hidden from and blocked for Renters and Admins. |
-| `/schedule` (Web) / `ScheduleScreen` (Mobile) | **Landlord Only** (`landlord`) | Inspection schedule, visitor details & calendar exports hidden from Renters and Admins (Renters book/inquire from listings without viewing schedules). |
-| `/admin`, `/landlord/verify` (Web) / `DeedVerifyScreen` (Mobile) | **Admin Only** (`admin`) | Deed SHA-256 registry, trust badge issuance, listing moderation & KYC toggles. |
+| `/`, `/properties`, `/roommates`, `/auth`, `/login`, `/register`, `/legal`, `/api/health` (plus Mobile `Home`, `Discover`, `Roommates`, `Auth`, `Legal`) | **Public** | Suspended listings filtered out automatically; zero private PII exposed. |
+| `/dossier`, `/lease`, `/police-verification`, `/ledger` (plus Mobile `Dossier`, `Lease`, `DmpCims`, `Inspection`, `Ledger`) | **Authenticated** (`renter`, `landlord`, `admin`) | Private Form-2 PII, NIDs, leases, receipts, and encrypted vaults; **"2. Landlord Review"** tab restricted to `landlord` / `admin`. |
+| `/list-property`, `/properties/new`, `ListPropertyScreen` | **Landlord Only** (`landlord`) | Publishing units & submitting deeds hidden from and blocked for Renters and Admins. |
+| `/schedule` (Web) / `ScheduleScreen` (Mobile) | **Landlord Only** (`landlord`) | Inspection schedule, visitor details & calendar exports hidden from Renters and Admins (Renters book/inquire via the listing modal without viewing schedules). |
+| `/admin`, `/landlord/verify` (Web) / `AdminScreen`, `DeedVerifyScreen` (Mobile) | **Admin Only** (`admin`) | Deed SHA-256 registry, trust badge issuance, listing moderation & KYC toggles. |
 
 ---
 
@@ -168,7 +168,7 @@ npm run dev:mobile
 | **Alhaj Rafiqul Islam** | `landlord` | `rafiqul.islam@rentpulse.bd` | `DemoOwner@2026` |
 | **Nafisa Chowdhury** | `admin` | `admin@rentpulse.bd` | `AdminPulse@2026` |
 
-- **Mobile Restricted Screen Keys:** **Admin Deed Audit** (`DeedVerifyScreen`) unlocks with `ADMIN-2026` (or `AdminPulse@2026`); **Landlord Viewing Schedule** (`ScheduleScreen`) unlocks with `OWNER-2026` (or `Rafiq@2026`).
+- **Unified Web & Mobile Sign-In (`AuthScreen` & `MobileRoleGate`):** The React Native mobile app shares the exact same accounts, one-tap Demo Personas, and RBAC gates (`AdminScreen`, `DeedVerifyScreen`, `ListPropertyScreen`, `ScheduleScreen`, and restricted `DossierScreen` review tab) as `/auth`.
 
 ---
 
@@ -193,7 +193,7 @@ RentPulse/
 │   │   ├── app/                     # Routes: admin/, api/health/, auth/, dossier/, landlord/verify/, lease/, ledger/, legal/, list-property/, login/, police-verification/, properties/, register/, roommates/, schedule/
 │   │   ├── components/              # UI & Portal Modules: admin/, auth/, listings/, matching/, motion/, navigation/, ui/, viewing/
 │   │   └── lib/                     # Store, crypto vault, deed verifier, DMP CIMS, lease generator, ledger, matching
-│   └── mobile/                      # React Native Expo (~52.0.37) / Android App
+│   └── mobile/                      # React Native Expo (~52.0.37) / Android App (All 14 Website Portals + FlatList Discovery)
 ├── packages/
 │   ├── db/                          # Prisma ORM schema (27 PostgreSQL tables & PostGIS spatial engine)
 │   └── types/                       # Shared TypeScript interfaces (@rentpulse/types)
