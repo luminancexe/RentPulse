@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
   View,
   Text,
@@ -11,7 +11,12 @@ import {
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { THEME } from "../constants/theme";
-import { EcosystemHeaderBar, PortalKey } from "../components/EcosystemHeaderBar";
+import {
+  MobileAppProvider,
+  PortalKey,
+  useMobileApp,
+} from "../context/MobileAppContext";
+import { EcosystemHeaderBar } from "../components/EcosystemHeaderBar";
 import { HomeScreen } from "../screens/HomeScreen";
 import { DiscoverScreen } from "../screens/DiscoverScreen";
 import { RoommatesScreen } from "../screens/RoommatesScreen";
@@ -22,8 +27,20 @@ import { LedgerScreen } from "../screens/LedgerScreen";
 import { LeaseScreen } from "../screens/LeaseScreen";
 import { DmpCimsScreen } from "../screens/DmpCimsScreen";
 import { DeedVerifyScreen } from "../screens/DeedVerifyScreen";
+import { AuthScreen } from "../screens/AuthScreen";
+import { AdminScreen } from "../screens/AdminScreen";
+import { ListPropertyScreen } from "../screens/ListPropertyScreen";
+import { LegalScreen } from "../screens/LegalScreen";
 
-type BottomTabKey = "DISCOVER" | "ROOMMATES" | "DOSSIER" | "SCHEDULE" | "INSPECTION" | "LEDGER";
+type BottomTabKey =
+  | "DISCOVER"
+  | "ROOMMATES"
+  | "DOSSIER"
+  | "SCHEDULE"
+  | "INSPECTION"
+  | "LEDGER"
+  | "ADMIN"
+  | "AUTH";
 
 interface TabItem {
   key: BottomTabKey;
@@ -40,13 +57,12 @@ const TABS: TabItem[] = [
   { key: "LEDGER", label: "Ledger", icon: "💳" },
 ];
 
-export const TabNavigator: React.FC = () => {
+const NavigatorShell: React.FC = () => {
+  const { sessionUser } = useMobileApp();
   const [activePortal, setActivePortal] = useState<PortalKey>("HOME");
   const [discoverFilter, setDiscoverFilter] = useState<string | undefined>(undefined);
   const insets = useSafeAreaInsets();
-
   const screenFade = useRef(new Animated.Value(1)).current;
-  const screenSlideY = useRef(new Animated.Value(0)).current;
 
   const topInset =
     insets.top > 0
@@ -69,25 +85,39 @@ export const TabNavigator: React.FC = () => {
     setActivePortal(next);
   };
 
-  // Smooth fade + micro-glide whenever switching portal or tab
   useEffect(() => {
-    screenFade.setValue(0.25);
-    screenSlideY.setValue(10);
-    Animated.parallel([
-      Animated.timing(screenFade, {
-        toValue: 1,
-        duration: 240,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-      Animated.timing(screenSlideY, {
-        toValue: 0,
-        duration: 240,
-        easing: Easing.out(Easing.cubic),
-        useNativeDriver: true,
-      }),
-    ]).start();
-  }, [activePortal, screenFade, screenSlideY]);
+    screenFade.setValue(0.86);
+    Animated.timing(screenFade, {
+      toValue: 1,
+      duration: 110,
+      easing: Easing.out(Easing.quad),
+      useNativeDriver: true,
+    }).start();
+  }, [activePortal, screenFade]);
+
+  // Role-tailored bottom navigation bar: Landlords see Owner Slots (SCHEDULE); Renters/Guests see Auth; Admins see Admin
+  const visibleBottomTabs = useMemo<TabItem[]>(() => {
+    if (sessionUser?.role === "landlord") {
+      return TABS;
+    }
+    if (sessionUser?.role === "admin") {
+      return [
+        { key: "DISCOVER", label: "Discover", icon: "🔍" },
+        { key: "ADMIN", label: "Admin", icon: "🛡️" },
+        { key: "DOSSIER", label: "Vault", icon: "🔒" },
+        { key: "LEDGER", label: "Ledger", icon: "💳" },
+        { key: "AUTH", label: "Account", icon: "👤" },
+      ];
+    }
+    return [
+      { key: "DISCOVER", label: "Discover", icon: "🔍" },
+      { key: "ROOMMATES", label: "Roommates", icon: "👥" },
+      { key: "DOSSIER", label: "Vault", icon: "🔒" },
+      { key: "INSPECTION", label: "Camera", icon: "📸" },
+      { key: "LEDGER", label: "Ledger", icon: "💳" },
+      { key: "AUTH", label: "Account", icon: "👤" },
+    ];
+  }, [sessionUser?.role]);
 
   const renderActiveScreen = () => {
     switch (activePortal) {
@@ -105,18 +135,26 @@ export const TabNavigator: React.FC = () => {
         return <RoommatesScreen />;
       case "DOSSIER":
         return <DossierScreen onNavigatePortal={navigatePortal} />;
+      case "LIST_PROPERTY":
+        return <ListPropertyScreen onNavigatePortal={navigatePortal} />;
+      case "ADMIN":
+        return <AdminScreen onNavigatePortal={navigatePortal} />;
       case "DEED_VERIFY":
-        return <DeedVerifyScreen />;
+        return <DeedVerifyScreen onNavigatePortal={navigatePortal} />;
       case "SCHEDULE":
-        return <ScheduleScreen />;
+        return <ScheduleScreen onNavigatePortal={navigatePortal} />;
       case "LEASE":
-        return <LeaseScreen />;
+        return <LeaseScreen onNavigatePortal={navigatePortal} />;
       case "DMP_CIMS":
-        return <DmpCimsScreen />;
+        return <DmpCimsScreen onNavigatePortal={navigatePortal} />;
       case "INSPECTION":
-        return <InspectionScreen />;
+        return <InspectionScreen onNavigatePortal={navigatePortal} />;
       case "LEDGER":
-        return <LedgerScreen />;
+        return <LedgerScreen onNavigatePortal={navigatePortal} />;
+      case "LEGAL":
+        return <LegalScreen />;
+      case "AUTH":
+        return <AuthScreen onNavigatePortal={navigatePortal} />;
       default:
         return <HomeScreen onNavigatePortal={navigatePortal} />;
     }
@@ -132,44 +170,25 @@ export const TabNavigator: React.FC = () => {
         },
       ]}
     >
-      {/* Sticky Website-Matched Header Bar (Safe-Area Protected) */}
       <EcosystemHeaderBar
         activePortal={activePortal}
         onSelectPortal={(key) => navigatePortal(key)}
         topOffset={topInset}
       />
 
-      {/* Animated Active Screen */}
-      <Animated.View
-        style={[
-          styles.screenContainer,
-          {
-            opacity: screenFade,
-            transform: [{ translateY: screenSlideY }],
-          },
-        ]}
-      >
+      <Animated.View style={[styles.screenContainer, { opacity: screenFade }]}>
         {renderActiveScreen()}
       </Animated.View>
 
-      {/* Editorial Boutique Bottom Tab Bar */}
-      <View
-        style={[
-          styles.bottomBar,
-          { paddingBottom: Math.max(bottomInset, 8) },
-        ]}
-      >
-        {TABS.map((tab) => {
+      <View style={[styles.bottomBar, { paddingBottom: Math.max(bottomInset, 8) }]}>
+        {visibleBottomTabs.map((tab) => {
           const isActive = activePortal === tab.key;
           return (
             <TouchableOpacity
               key={tab.key}
               activeOpacity={0.82}
               onPress={() => navigatePortal(tab.key)}
-              style={[
-                styles.tabButton,
-                isActive && styles.activeTabButton,
-              ]}
+              style={[styles.tabButton, isActive && styles.activeTabButton]}
             >
               <Text style={[styles.tabIcon, isActive && styles.activeTabIcon]}>
                 {tab.icon}
@@ -185,15 +204,15 @@ export const TabNavigator: React.FC = () => {
   );
 };
 
+export const TabNavigator: React.FC = () => (
+  <MobileAppProvider>
+    <NavigatorShell />
+  </MobileAppProvider>
+);
+
 const styles = StyleSheet.create({
-  safeContainer: {
-    flex: 1,
-    backgroundColor: THEME.colors.canvas,
-  },
-  screenContainer: {
-    flex: 1,
-    backgroundColor: THEME.colors.canvas,
-  },
+  safeContainer: { flex: 1, backgroundColor: THEME.colors.canvas },
+  screenContainer: { flex: 1, backgroundColor: THEME.colors.canvas },
   bottomBar: {
     flexDirection: "row",
     backgroundColor: THEME.colors.surface,
@@ -202,33 +221,17 @@ const styles = StyleSheet.create({
     paddingTop: 8,
     paddingHorizontal: 6,
     justifyContent: "space-around",
-    ...THEME.shadows.subtle,
   },
   tabButton: {
     alignItems: "center",
     justifyContent: "center",
-    paddingVertical: 6,
-    paddingHorizontal: 8,
+    paddingVertical: 5,
+    paddingHorizontal: 7,
     borderRadius: THEME.radii.lg,
   },
-  activeTabButton: {
-    backgroundColor: THEME.colors.forestLight,
-  },
-  tabIcon: {
-    fontSize: 17,
-    marginBottom: 2,
-    opacity: 0.65,
-  },
-  activeTabIcon: {
-    opacity: 1,
-  },
-  tabLabel: {
-    fontSize: 10.5,
-    fontWeight: "500",
-    color: THEME.colors.inkTertiary,
-  },
-  activeTabLabel: {
-    color: THEME.colors.forest,
-    fontWeight: "700",
-  },
+  activeTabButton: { backgroundColor: THEME.colors.forestLight },
+  tabIcon: { fontSize: 16.5, marginBottom: 2, opacity: 0.65 },
+  activeTabIcon: { opacity: 1 },
+  tabLabel: { fontSize: 10, fontWeight: "500", color: THEME.colors.inkTertiary },
+  activeTabLabel: { color: THEME.colors.forest, fontWeight: "700" },
 });

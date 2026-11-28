@@ -7,19 +7,18 @@ import {
   TouchableOpacity,
   TextInput,
   Alert,
-  LayoutAnimation,
-  Platform,
-  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
+import { PortalKey } from "../context/MobileAppContext";
 import { EditorialCard } from "../components/TactileCard";
 import { EditorialButton } from "../components/TactileButton";
 import { GlassBadge } from "../components/BadgePill";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { AnimatedModalSheet } from "../components/AnimatedModalSheet";
+import { MobileRoleGate } from "../components/MobileRoleGate";
 
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
+interface LedgerScreenProps {
+  onNavigatePortal?: (portal: PortalKey) => void;
 }
 
 interface MobileLedgerItem {
@@ -74,7 +73,7 @@ const INITIAL_LEDGER_ITEMS: MobileLedgerItem[] = [
   },
 ];
 
-export const LedgerScreen: React.FC = () => {
+export const LedgerScreen: React.FC<LedgerScreenProps> = ({ onNavigatePortal }) => {
   const [entries, setEntries] = useState<MobileLedgerItem[]>(INITIAL_LEDGER_ITEMS);
   const [payingEntry, setPayingEntry] = useState<MobileLedgerItem | null>(null);
   const [receiptEntry, setReceiptEntry] = useState<MobileLedgerItem | null>(null);
@@ -108,7 +107,6 @@ export const LedgerScreen: React.FC = () => {
     const receiptNumber = `RP-RCPT-${Math.floor(100000 + Math.random() * 899999)}`;
     const paidAt = new Date().toISOString();
 
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     const updated = entries.map((e) =>
       e.id === payingEntry.id
         ? {
@@ -129,6 +127,13 @@ export const LedgerScreen: React.FC = () => {
   };
 
   return (
+    <MobileRoleGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      title="Sign In to Access Rent Ledger"
+      description="Monthly utility statements, escrow deposits, MFS/card receipts, and transaction IDs require an authenticated account."
+      badgeText="Private Ledger"
+      onNavigatePortal={onNavigatePortal}
+    >
     <View style={styles.screen}>
       <ScrollView
         style={styles.screen}
@@ -387,6 +392,7 @@ export const LedgerScreen: React.FC = () => {
         )}
       </AnimatedModalSheet>
     </View>
+    </MobileRoleGate>
   );
 };
 

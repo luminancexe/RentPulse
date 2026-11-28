@@ -10,7 +10,7 @@ interface EditorialCardProps {
   hasShadow?: boolean;
 }
 
-export const TactileCard: React.FC<EditorialCardProps> = ({
+const TactileCardInner: React.FC<EditorialCardProps> = ({
   children,
   style,
   backgroundColor = THEME.colors.surface,
@@ -34,6 +34,7 @@ export const TactileCard: React.FC<EditorialCardProps> = ({
   );
 };
 
+export const TactileCard = React.memo(TactileCardInner);
 export const EditorialCard = TactileCard;
 
 const styles = StyleSheet.create({

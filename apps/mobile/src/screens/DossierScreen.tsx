@@ -7,20 +7,14 @@ import {
   TextInput,
   TouchableOpacity,
   Alert,
-  LayoutAnimation,
-  Platform,
-  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
+import { PortalKey, useMobileApp } from "../context/MobileAppContext";
 import { EditorialCard } from "../components/TactileCard";
 import { EditorialButton } from "../components/TactileButton";
 import { GlassBadge } from "../components/BadgePill";
 import { ScreenHeader } from "../components/ScreenHeader";
-import { PortalKey } from "../components/EcosystemHeaderBar";
-
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
+import { MobileRoleGate } from "../components/MobileRoleGate";
 
 interface DossierScreenProps {
   onNavigatePortal?: (portal: PortalKey) => void;
@@ -43,9 +37,17 @@ const SAMPLE_DOSSIER = {
  * 2. Landlord Review Portal (passphrase-gated credential inspection)
  */
 export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }) => {
+  const { sessionUser } = useMobileApp();
+  const canInspectAsLandlord =
+    sessionUser?.role === "landlord" || sessionUser?.role === "admin";
+
   const [activeTab, setActiveTab] = useState<"tenant" | "landlord">("tenant");
-  const [tenantName, setTenantName] = useState(SAMPLE_DOSSIER.tenantName);
-  const [institution, setInstitution] = useState(SAMPLE_DOSSIER.currentEmployerOrUniversity);
+  const [tenantName, setTenantName] = useState(
+    sessionUser?.fullName || SAMPLE_DOSSIER.tenantName
+  );
+  const [institution, setInstitution] = useState(
+    sessionUser?.institutionOrCompany || SAMPLE_DOSSIER.currentEmployerOrUniversity
+  );
   const [passphrase, setPassphrase] = useState("rentpulse2026");
   const [showPass, setShowPass] = useState(false);
   const [isEncrypted, setIsEncrypted] = useState(true);
@@ -55,7 +57,6 @@ export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const switchTab = (tab: "tenant" | "landlord") => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setActiveTab(tab);
     setErrorMsg(null);
   };
@@ -65,7 +66,6 @@ export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }
       Alert.alert("Passphrase Too Short", "Use at least 4 characters (e.g. rentpulse2026).");
       return;
     }
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setIsEncrypted(true);
     Alert.alert("AES-256-GCM Sealed", "Your digital tenancy passport has been cryptographically sealed.");
   };
@@ -75,7 +75,6 @@ export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }
       inspectPassphrase.trim().toLowerCase() === passphrase.trim().toLowerCase() ||
       inspectPassphrase.trim().toLowerCase() === "rentpulse2026"
     ) {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setIsDecrypted(true);
       setErrorMsg(null);
     } else {
@@ -83,7 +82,16 @@ export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }
     }
   };
 
+  const effectiveTab = canInspectAsLandlord ? activeTab : "tenant";
+
   return (
+    <MobileRoleGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      title="Sign In to Open Dossier Vault"
+      description="Zero-knowledge AES-GCM tenancy vaults and NID verification fields require an authenticated RentPulse session."
+      badgeText="Private Vault"
+      onNavigatePortal={onNavigatePortal}
+    >
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -96,29 +104,30 @@ export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }
         badgeLabel="AES-256 Vault"
       />
 
-      {/* Dual Mode Capsule matching website DossierPage */}
-      <View style={styles.tabContainer}>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => switchTab("tenant")}
-          style={[styles.tabPill, activeTab === "tenant" && styles.tabPillActive]}
-        >
-          <Text style={[styles.tabText, activeTab === "tenant" && styles.tabTextActive]}>
-            1. Tenant Vault Builder
-          </Text>
-        </TouchableOpacity>
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => switchTab("landlord")}
-          style={[styles.tabPill, activeTab === "landlord" && styles.tabPillActive]}
-        >
-          <Text style={[styles.tabText, activeTab === "landlord" && styles.tabTextActive]}>
-            2. Landlord Review Portal
-          </Text>
-        </TouchableOpacity>
-      </View>
+      {canInspectAsLandlord && (
+        <View style={styles.tabContainer}>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => switchTab("tenant")}
+            style={[styles.tabPill, effectiveTab === "tenant" && styles.tabPillActive]}
+          >
+            <Text style={[styles.tabText, effectiveTab === "tenant" && styles.tabTextActive]}>
+              1. Tenant Vault Builder
+            </Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => switchTab("landlord")}
+            style={[styles.tabPill, effectiveTab === "landlord" && styles.tabPillActive]}
+          >
+            <Text style={[styles.tabText, effectiveTab === "landlord" && styles.tabTextActive]}>
+              2. Landlord Review Portal
+            </Text>
+          </TouchableOpacity>
+        </View>
+      )}
 
-      {activeTab === "tenant" ? (
+      {effectiveTab === "tenant" ? (
         <EditorialCard style={styles.card}>
           <View style={styles.vaultHeader}>
             <Text style={styles.vaultTitle}>🔐 Encrypt Personal Credentials</Text>
@@ -249,7 +258,6 @@ export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }
                   size="sm"
                   variant="outline"
                   onPress={() => {
-                    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
                     setIsDecrypted(false);
                     setInspectPassphrase("");
                   }}
@@ -260,6 +268,7 @@ export const DossierScreen: React.FC<DossierScreenProps> = ({ onNavigatePortal }
         </EditorialCard>
       )}
     </ScrollView>
+    </MobileRoleGate>
   );
 };
 

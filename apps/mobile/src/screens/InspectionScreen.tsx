@@ -6,18 +6,17 @@ import {
   StyleSheet,
   TouchableOpacity,
   Alert,
-  LayoutAnimation,
-  Platform,
-  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
+import { PortalKey } from "../context/MobileAppContext";
 import { EditorialCard } from "../components/TactileCard";
 import { EditorialButton } from "../components/TactileButton";
 import { GlassBadge } from "../components/BadgePill";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { MobileRoleGate } from "../components/MobileRoleGate";
 
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
+interface InspectionScreenProps {
+  onNavigatePortal?: (portal: PortalKey) => void;
 }
 
 type RoomCategory = "ALL" | "BEDROOM" | "KITCHEN" | "BATHROOM" | "BALCONY";
@@ -70,7 +69,7 @@ const INITIAL_INSPECTIONS: InspectionEntry[] = [
   },
 ];
 
-export const InspectionScreen: React.FC = () => {
+export const InspectionScreen: React.FC<InspectionScreenProps> = ({ onNavigatePortal }) => {
   const [items, setItems] = useState(INITIAL_INSPECTIONS);
   const [roomFilter, setRoomFilter] = useState<RoomCategory>("ALL");
   const [capturing, setCapturing] = useState(false);
@@ -85,7 +84,6 @@ export const InspectionScreen: React.FC = () => {
       const fakeHash = `a1b2c3d4e5f67890123456789abcdef0123456789abcdef${Math.floor(
         100000 + Math.random() * 899999
       )}`;
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
       setItems((prev) => [
         {
           id: `insp-${Date.now()}`,
@@ -104,10 +102,17 @@ export const InspectionScreen: React.FC = () => {
         "Move-In Condition Captured",
         `Photographic proof sealed with SHA-256.\n\nHash: ${fakeHash.substring(0, 16)}...`
       );
-    }, 550);
+    }, 350);
   };
 
   return (
+    <MobileRoleGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      title="Sign In to Access Move-In Audit"
+      description="Property handover photographic proofs and tamper-proof condition hashes require an authenticated RentPulse session."
+      badgeText="Private Audit"
+      onNavigatePortal={onNavigatePortal}
+    >
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -144,10 +149,7 @@ export const InspectionScreen: React.FC = () => {
         {(["ALL", "BEDROOM", "KITCHEN", "BATHROOM", "BALCONY"] as RoomCategory[]).map((cat) => (
           <TouchableOpacity
             key={cat}
-            onPress={() => {
-              LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-              setRoomFilter(cat);
-            }}
+            onPress={() => setRoomFilter(cat)}
           >
             <GlassBadge
               label={cat === "ALL" ? "All Rooms" : cat}
@@ -190,6 +192,7 @@ export const InspectionScreen: React.FC = () => {
         </EditorialCard>
       ))}
     </ScrollView>
+    </MobileRoleGate>
   );
 };
 

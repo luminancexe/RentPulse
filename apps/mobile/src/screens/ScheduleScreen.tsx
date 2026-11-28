@@ -3,138 +3,31 @@ import {
   View,
   Text,
   ScrollView,
-  TextInput,
   StyleSheet,
   TouchableOpacity,
   Alert,
-  LayoutAnimation,
-  Platform,
-  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
-import { WEB_LISTINGS, WebPropertyListing } from "../data/ecosystemData";
+import { WebPropertyListing } from "../data/ecosystemData";
+import { PortalKey, useMobileApp } from "../context/MobileAppContext";
 import { EditorialCard } from "../components/TactileCard";
 import { EditorialButton } from "../components/TactileButton";
 import { GlassBadge } from "../components/BadgePill";
 import { ScreenHeader } from "../components/ScreenHeader";
 import { AnimatedModalSheet } from "../components/AnimatedModalSheet";
+import { MobileRoleGate } from "../components/MobileRoleGate";
 
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
+interface ScheduleScreenProps {
+  onNavigatePortal?: (portal: PortalKey) => void;
 }
-
-interface AppointmentItem {
-  id: string;
-  bookingRef: string;
-  propertyId: string;
-  propertyTitle: string;
-  landlordName: string;
-  dateLabel: string;
-  timeSlot: string;
-  isVirtual: boolean;
-  meetingUrl?: string;
-  transitSummary: string;
-  status: "CONFIRMED" | "CANCELLED";
-}
-
-const INITIAL_SLOTS: AppointmentItem[] = [
-  {
-    id: "slot-1",
-    bookingRef: "RP-VIEW-2041",
-    propertyId: "prop-dhanmondi-01",
-    propertyTitle: "Majestine Lake Residence Flat 5-B",
-    landlordName: "Alhaj Rafiqul Islam",
-    dateLabel: "Sun, Nov 29",
-    timeSlot: "03:30 PM",
-    isVirtual: false,
-    transitSummary: "3m walk from Dhanmondi Lake Park",
-    status: "CONFIRMED",
-  },
-  {
-    id: "slot-2",
-    bookingRef: "RP-VIEW-2048",
-    propertyId: "prop-uttara-01",
-    propertyTitle: "Uttara Sector 3 Metro Transit Cohousing",
-    landlordName: "Engr. Khandakar Mahbub Alam",
-    dateLabel: "Mon, Nov 30",
-    timeSlot: "11:30 AM",
-    isVirtual: true,
-    meetingUrl: "https://meet.rentpulse.conceptx.dev/uttara-s3",
-    transitSummary: "3m walk to Uttara North MRT-6 Station",
-    status: "CONFIRMED",
-  },
-];
 
 const TIME_WINDOWS = ["10:00 AM", "11:30 AM", "03:30 PM", "05:00 PM"];
 
-export const ScheduleScreen: React.FC = () => {
-  const [ownerUnlocked, setOwnerUnlocked] = useState(false);
-  const [ownerKeyInput, setOwnerKeyInput] = useState("");
-  const [keyError, setKeyError] = useState<string | null>(null);
-  const [appointments, setAppointments] = useState<AppointmentItem[]>(INITIAL_SLOTS);
+export const ScheduleScreen: React.FC<ScheduleScreenProps> = ({ onNavigatePortal }) => {
+  const { allListings, appointments, bookAppointment, cancelAppointment } = useMobileApp();
   const [bookingProp, setBookingProp] = useState<WebPropertyListing | null>(null);
   const [selectedTime, setSelectedTime] = useState<string>("10:00 AM");
   const [selectedVirtual, setSelectedVirtual] = useState<boolean>(false);
-
-  const handleUnlockOwner = () => {
-    if (ownerKeyInput.trim() === "OWNER-2026" || ownerKeyInput.trim() === "Rafiq@2026") {
-      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-      setOwnerUnlocked(true);
-      setKeyError(null);
-      return;
-    }
-    setKeyError("Invalid Landlord key. Enter OWNER-2026 to unlock owner schedule.");
-  };
-
-  if (!ownerUnlocked) {
-    return (
-      <ScrollView
-        style={styles.screen}
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <ScreenHeader
-          eyebrow="RESTRICTED • PROPERTY OWNERS ONLY"
-          title="Landlord Viewing Schedule"
-          subtitle="In-person inspection slots, confirmed tenant visits, and calendar controls are restricted to Property Owners (Landlords). Renters do not access host schedules."
-          badgeLabel="Landlord Only"
-        />
-
-        <EditorialCard style={styles.slotCard}>
-          <Text style={styles.cardHeading}>Property Owner Verification Required</Text>
-          <Text style={styles.notesText}>
-            Prospective renters request visits directly from Discovery listings. Viewing appointment lists and visitor contacts are exclusive to Landlords. Enter your Owner Key (OWNER-2026) to manage inspection slots.
-          </Text>
-
-          <Text style={[styles.inputLabel, { marginTop: 12 }]}>Landlord Schedule Key</Text>
-          <TextInput
-            value={ownerKeyInput}
-            onChangeText={(txt) => {
-              setOwnerKeyInput(txt);
-              setKeyError(null);
-            }}
-            placeholder="Enter Owner Key (OWNER-2026)"
-            placeholderTextColor={THEME.colors.inkTertiary}
-            secureTextEntry
-            autoCapitalize="none"
-            style={styles.input}
-          />
-
-          {keyError && (
-            <Text style={[styles.notesText, { color: THEME.colors.terracotta, marginBottom: 8 }]}>
-              {keyError}
-            </Text>
-          )}
-
-          <EditorialButton
-            label="🔐 Unlock Landlord Schedule"
-            variant="primary"
-            onPress={handleUnlockOwner}
-          />
-        </EditorialCard>
-      </ScrollView>
-    );
-  }
 
   const activeAppointments = appointments.filter((a) => a.status === "CONFIRMED");
 
@@ -148,12 +41,14 @@ export const ScheduleScreen: React.FC = () => {
       return;
     }
 
-    const newItem: AppointmentItem = {
+    const bookingRef = `RP-VIEW-${Math.floor(3000 + Math.random() * 6999)}`;
+    const res = bookAppointment({
       id: `slot-${Date.now()}`,
-      bookingRef: `RP-VIEW-${Math.floor(3000 + Math.random() * 6999)}`,
+      bookingRef,
       propertyId: bookingProp.id,
       propertyTitle: bookingProp.title,
       landlordName: bookingProp.landlordName,
+      visitorName: "Walk-In / Owner Scheduled",
       dateLabel: "Tue, Dec 1",
       timeSlot: selectedTime,
       isVirtual: selectedVirtual,
@@ -162,25 +57,26 @@ export const ScheduleScreen: React.FC = () => {
         : undefined,
       transitSummary: `${bookingProp.nearestLandmark.commuteMinutes}m to ${bookingProp.nearestLandmark.name}`,
       status: "CONFIRMED",
-    };
+    });
 
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setAppointments((prev) => [newItem, ...prev]);
+    if (!res.ok) {
+      Alert.alert("Collision Prevented", res.error || "Slot reserved.");
+      return;
+    }
+
+    const propTitle = bookingProp.title;
     setBookingProp(null);
-    Alert.alert(
-      "Viewing Confirmed",
-      `Ref ${newItem.bookingRef} locked for ${newItem.propertyTitle} at ${newItem.timeSlot}.`
-    );
-  };
-
-  const handleCancel = (id: string) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-    setAppointments((prev) =>
-      prev.map((a) => (a.id === id ? { ...a, status: "CANCELLED" } : a))
-    );
+    Alert.alert("Viewing Confirmed", `Ref ${bookingRef} locked for ${propTitle} at ${selectedTime}.`);
   };
 
   return (
+    <MobileRoleGate
+      allowedRoles={["landlord"]}
+      title="Landlord Viewing Schedule"
+      description="Inspection slots, confirmed visitor contacts, and calendar controls are restricted exclusively to Property Owner (Landlord) accounts."
+      badgeText="Landlord Only"
+      onNavigatePortal={onNavigatePortal}
+    >
     <View style={styles.screen}>
       <ScrollView
         style={styles.screen}
@@ -205,7 +101,7 @@ export const ScheduleScreen: React.FC = () => {
             </View>
             <View style={styles.metricDivider} />
             <View style={styles.metricCol}>
-              <Text style={styles.metricNum}>{WEB_LISTINGS.length}</Text>
+              <Text style={styles.metricNum}>{allListings.length}</Text>
               <Text style={styles.metricLabel}>OPEN FLATS</Text>
             </View>
             <View style={styles.metricDivider} />
@@ -236,7 +132,7 @@ export const ScheduleScreen: React.FC = () => {
 
             <Text style={styles.propTitle}>{slot.propertyTitle}</Text>
             <Text style={styles.landlordText}>
-              Host Lessor: {slot.landlordName} (Verified Title Deed ✓)
+              Host: {slot.landlordName} {slot.visitorName ? `• Visitor: ${slot.visitorName}` : ""}
             </Text>
 
             <View style={styles.transitBox}>
@@ -267,17 +163,17 @@ export const ScheduleScreen: React.FC = () => {
                 label="Cancel"
                 size="sm"
                 variant="outline"
-                onPress={() => handleCancel(slot.id)}
+                onPress={() => cancelAppointment(slot.id)}
               />
             </View>
           </EditorialCard>
         ))}
 
         <Text style={[styles.sectionTitle, { marginTop: 8 }]}>
-          Book Open Dhaka Residences
+          Reserve Inspection Windows
         </Text>
 
-        {WEB_LISTINGS.slice(0, 4).map((prop) => (
+        {allListings.slice(0, 6).map((prop) => (
           <EditorialCard key={prop.id} style={styles.openPropCard}>
             <View style={styles.openTop}>
               <View style={{ flex: 1 }}>
@@ -380,6 +276,7 @@ export const ScheduleScreen: React.FC = () => {
         )}
       </AnimatedModalSheet>
     </View>
+    </MobileRoleGate>
   );
 };
 

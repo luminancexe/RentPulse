@@ -6,25 +6,24 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  LayoutAnimation,
-  Platform,
-  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
 import { buildMobileLeaseClauses } from "../data/ecosystemData";
+import { PortalKey } from "../context/MobileAppContext";
 import { EditorialCard } from "../components/TactileCard";
 import { EditorialButton } from "../components/TactileButton";
 import { GlassBadge } from "../components/BadgePill";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { MobileRoleGate } from "../components/MobileRoleGate";
 
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
+interface LeaseScreenProps {
+  onNavigatePortal?: (portal: PortalKey) => void;
 }
 
 /**
  * Bilingual Statutory Tenancy Lease Generator matching apps/web/app/lease/page.tsx.
  */
-export const LeaseScreen: React.FC = () => {
+export const LeaseScreen: React.FC<LeaseScreenProps> = ({ onNavigatePortal }) => {
   const [language, setLanguage] = useState<"bn" | "en">("bn");
   const [monthlyRent, setMonthlyRent] = useState(42000);
   const [securityDeposit, setSecurityDeposit] = useState(84000);
@@ -39,11 +38,17 @@ export const LeaseScreen: React.FC = () => {
   const exceedsStatutoryAdvance = securityDeposit > monthlyRent * 2;
 
   const switchLang = (lang: "bn" | "en") => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setLanguage(lang);
   };
 
   return (
+    <MobileRoleGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      title="Sign In to View Lease Agreements"
+      description="Bilingual tenancy deeds and NID/signature fields are restricted to signed-in RentPulse accounts."
+      badgeText="Private Lease"
+      onNavigatePortal={onNavigatePortal}
+    >
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -235,6 +240,7 @@ export const LeaseScreen: React.FC = () => {
         />
       </EditorialCard>
     </ScrollView>
+    </MobileRoleGate>
   );
 };
 

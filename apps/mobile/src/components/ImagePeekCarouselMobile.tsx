@@ -3,12 +3,9 @@ import {
   View,
   Text,
   Image,
-  ScrollView,
   TouchableOpacity,
   StyleSheet,
   Animated,
-  NativeSyntheticEvent,
-  NativeScrollEvent,
 } from "react-native";
 import { THEME } from "../constants/theme";
 
@@ -23,13 +20,21 @@ interface ImagePeekCarouselMobileProps {
   onToggleShortlist?: () => void;
 }
 
+export function optimizeMobileImageUrl(uri: string): string {
+  if (!uri) return "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=75&w=640&auto=format&fit=crop";
+  if (uri.includes("images.unsplash.com")) {
+    return uri.replace(/([?&])w=\d+/g, "$1w=640").replace(/([?&])q=\d+/g, "$1q=75");
+  }
+  return uri;
+}
+
 /**
- * Swipeable property photo carousel matching website ImagePeekCarousel.tsx
- * with frosted glass badges, animated heart shortlist bounce, and slide dots.
+ * Lightweight, zero-jank property photo viewer optimized for Android FlatList recycling:
+ * renders one compressed image at a time with instant next/prev controls instead of nesting
+ * eager horizontal ScrollViews that steal vertical scroll gestures.
  */
-export const ImagePeekCarouselMobile: React.FC<ImagePeekCarouselMobileProps> = ({
+const ImagePeekCarouselInner: React.FC<ImagePeekCarouselMobileProps> = ({
   images,
-  title,
   isVerifiedLessor = false,
   isShared = false,
   synergyScore,
@@ -37,63 +42,45 @@ export const ImagePeekCarouselMobile: React.FC<ImagePeekCarouselMobileProps> = (
   isShortlisted = false,
   onToggleShortlist,
 }) => {
-  const [slideWidth, setSlideWidth] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const heartScale = useRef(new Animated.Value(1)).current;
 
   const safeImages = images.length
     ? images
-    : ["https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=80&w=1000&auto=format&fit=crop"];
+    : ["https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=75&w=640&auto=format&fit=crop"];
 
-  const handleScrollEnd = (e: NativeSyntheticEvent<NativeScrollEvent>) => {
-    if (slideWidth <= 0) return;
-    const idx = Math.round(e.nativeEvent.contentOffset.x / slideWidth);
-    setCurrentIndex(Math.max(0, Math.min(safeImages.length - 1, idx)));
-  };
+  const activeUri = optimizeMobileImageUrl(safeImages[currentIndex % safeImages.length]);
 
   const handleHeartPress = () => {
     Animated.sequence([
-      Animated.spring(heartScale, {
-        toValue: 1.28,
+      Animated.timing(heartScale, {
+        toValue: 1.24,
+        duration: 95,
         useNativeDriver: true,
-        speed: 45,
-        bounciness: 10,
       }),
-      Animated.spring(heartScale, {
+      Animated.timing(heartScale, {
         toValue: 1,
+        duration: 110,
         useNativeDriver: true,
-        speed: 35,
-        bounciness: 6,
       }),
     ]).start();
     onToggleShortlist?.();
   };
 
-  return (
-    <View
-      style={styles.container}
-      onLayout={(e) => setSlideWidth(e.nativeEvent.layout.width)}
-    >
-      {slideWidth > 0 && (
-        <ScrollView
-          horizontal
-          pagingEnabled
-          showsHorizontalScrollIndicator={false}
-          onMomentumScrollEnd={handleScrollEnd}
-          scrollEventThrottle={16}
-        >
-          {safeImages.map((uri, idx) => (
-            <Image
-              key={`${title}-${idx}`}
-              source={{ uri }}
-              style={[styles.image, { width: slideWidth }]}
-              resizeMode="cover"
-            />
-          ))}
-        </ScrollView>
-      )}
+  const stepPhoto = (delta: number) => {
+    if (safeImages.length <= 1) return;
+    setCurrentIndex((prev) => (prev + delta + safeImages.length) % safeImages.length);
+  };
 
-      {/* Subtle bottom scrim for contrast */}
+  return (
+    <View style={styles.container}>
+      <Image
+        source={{ uri: activeUri }}
+        style={styles.image}
+        resizeMode="cover"
+        fadeDuration={80}
+      />
+
       <View pointerEvents="none" style={styles.bottomScrim} />
 
       {/* Top Left Floating Frosted Badges */}
@@ -125,10 +112,7 @@ export const ImagePeekCarouselMobile: React.FC<ImagePeekCarouselMobileProps> = (
         <TouchableOpacity
           activeOpacity={0.85}
           onPress={handleHeartPress}
-          style={[
-            styles.heartBtn,
-            isShortlisted && styles.heartBtnActive,
-          ]}
+          style={[styles.heartBtn, isShortlisted && styles.heartBtnActive]}
         >
           <Text style={[styles.heartIcon, isShortlisted && styles.heartIconActive]}>
             {isShortlisted ? "♥" : "♡"}
@@ -136,14 +120,32 @@ export const ImagePeekCarouselMobile: React.FC<ImagePeekCarouselMobileProps> = (
         </TouchableOpacity>
       </Animated.View>
 
-      {/* Bottom Left Seat Occupancy */}
+      {/* Lightweight Prev / Next Peek Arrows */}
+      {safeImages.length > 1 && (
+        <>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => stepPhoto(-1)}
+            style={[styles.peekArrow, styles.peekLeft]}
+          >
+            <Text style={styles.peekArrowText}>‹</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            activeOpacity={0.85}
+            onPress={() => stepPhoto(1)}
+            style={[styles.peekArrow, styles.peekRight]}
+          >
+            <Text style={styles.peekArrowText}>›</Text>
+          </TouchableOpacity>
+        </>
+      )}
+
       {isShared && seatOccupancy && (
         <View pointerEvents="none" style={styles.bottomLeftPill}>
           <Text style={styles.bottomLeftText}>👥 {seatOccupancy}</Text>
         </View>
       )}
 
-      {/* Bottom Center Micro Dots */}
       {safeImages.length > 1 && (
         <View pointerEvents="none" style={styles.dotsRow}>
           {safeImages.map((_, idx) => (
@@ -158,7 +160,6 @@ export const ImagePeekCarouselMobile: React.FC<ImagePeekCarouselMobileProps> = (
         </View>
       )}
 
-      {/* Bottom Right Slide Counter */}
       {safeImages.length > 1 && (
         <View pointerEvents="none" style={styles.counterPill}>
           <Text style={styles.counterText}>
@@ -170,25 +171,28 @@ export const ImagePeekCarouselMobile: React.FC<ImagePeekCarouselMobileProps> = (
   );
 };
 
+export const ImagePeekCarouselMobile = React.memo(ImagePeekCarouselInner);
+
 const styles = StyleSheet.create({
   container: {
     width: "100%",
-    height: 196,
+    height: 190,
     borderRadius: THEME.radii.lg,
     backgroundColor: THEME.colors.mutedSand,
     overflow: "hidden",
     position: "relative",
-    marginBottom: 14,
+    marginBottom: 12,
   },
   image: {
-    height: 196,
+    width: "100%",
+    height: 190,
   },
   bottomScrim: {
     position: "absolute",
     left: 0,
     right: 0,
     bottom: 0,
-    height: 48,
+    height: 46,
     backgroundColor: "rgba(28, 26, 23, 0.24)",
   },
   topLeftBadges: {
@@ -207,16 +211,16 @@ const styles = StyleSheet.create({
     borderWidth: 1,
   },
   forestGlass: {
-    backgroundColor: "rgba(234, 242, 238, 0.92)",
-    borderColor: "rgba(44, 74, 62, 0.2)",
+    backgroundColor: "rgba(234, 242, 238, 0.94)",
+    borderColor: "rgba(44, 74, 62, 0.22)",
   },
   terracottaGlass: {
-    backgroundColor: "rgba(253, 241, 238, 0.92)",
-    borderColor: "rgba(189, 83, 56, 0.2)",
+    backgroundColor: "rgba(253, 241, 238, 0.94)",
+    borderColor: "rgba(189, 83, 56, 0.22)",
   },
   neutralGlass: {
-    backgroundColor: "rgba(255, 255, 255, 0.88)",
-    borderColor: "rgba(255, 255, 255, 0.65)",
+    backgroundColor: "rgba(255, 255, 255, 0.90)",
+    borderColor: "rgba(255, 255, 255, 0.7)",
   },
   glassText: {
     fontSize: 10.5,
@@ -232,12 +236,11 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: "rgba(255, 255, 255, 0.88)",
+    backgroundColor: "rgba(255, 255, 255, 0.90)",
     borderWidth: 1,
     borderColor: THEME.colors.hairline,
     alignItems: "center",
     justifyContent: "center",
-    ...THEME.shadows.subtle,
   },
   heartBtnActive: {
     backgroundColor: THEME.colors.terracotta,
@@ -250,6 +253,29 @@ const styles = StyleSheet.create({
   },
   heartIconActive: {
     color: "#FFFFFF",
+  },
+  peekArrow: {
+    position: "absolute",
+    top: "50%",
+    marginTop: -16,
+    width: 28,
+    height: 32,
+    borderRadius: 14,
+    backgroundColor: "rgba(28, 26, 23, 0.45)",
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  peekLeft: {
+    left: 8,
+  },
+  peekRight: {
+    right: 8,
+  },
+  peekArrowText: {
+    color: "#FFFFFF",
+    fontSize: 18,
+    fontWeight: "700",
+    lineHeight: 20,
   },
   bottomLeftPill: {
     position: "absolute",

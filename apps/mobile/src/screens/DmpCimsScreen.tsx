@@ -6,31 +6,30 @@ import {
   TouchableOpacity,
   StyleSheet,
   Alert,
-  LayoutAnimation,
-  Platform,
-  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
 import { DHAKA_THANAS } from "../data/ecosystemData";
+import { PortalKey, useMobileApp } from "../context/MobileAppContext";
 import { EditorialCard } from "../components/TactileCard";
 import { EditorialButton } from "../components/TactileButton";
 import { GlassBadge } from "../components/BadgePill";
 import { ScreenHeader } from "../components/ScreenHeader";
+import { MobileRoleGate } from "../components/MobileRoleGate";
 
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
+interface DmpCimsScreenProps {
+  onNavigatePortal?: (portal: PortalKey) => void;
 }
 
 /**
  * DMP Citizen Information Management System (CIMS Form-2)
  * matching apps/web/app/police-verification/page.tsx.
  */
-export const DmpCimsScreen: React.FC = () => {
+export const DmpCimsScreen: React.FC<DmpCimsScreenProps> = ({ onNavigatePortal }) => {
+  const { sessionUser } = useMobileApp();
   const [selectedThana, setSelectedThana] = useState(DHAKA_THANAS[0]);
   const [trackingId, setTrackingId] = useState("DMP-CIMS-2026-882190");
 
   const handleSyncDossier = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setTrackingId(`DMP-CIMS-2026-${Math.floor(100000 + Math.random() * 899999)}`);
     Alert.alert(
       "Dossier Synced",
@@ -39,6 +38,13 @@ export const DmpCimsScreen: React.FC = () => {
   };
 
   return (
+    <MobileRoleGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      title="Sign In to Open DMP CIMS Gateway"
+      description="Form-2 citizen police verification fields contain private NID and guardian records restricted to signed-in RentPulse accounts."
+      badgeText="Private Form-2"
+      onNavigatePortal={onNavigatePortal}
+    >
     <ScrollView
       style={styles.screen}
       contentContainerStyle={styles.content}
@@ -89,7 +95,9 @@ export const DmpCimsScreen: React.FC = () => {
           <Text style={styles.secHeading}>১. ভাড়াটিয়ার ব্যক্তিগত বিবরণ (Tenant Profile)</Text>
           <View style={styles.row}>
             <Text style={styles.k}>পূর্ণ নাম:</Text>
-            <Text style={styles.v}>Dr. Farhana Yasmin</Text>
+            <Text style={styles.v}>
+              {sessionUser?.role === "renter" ? sessionUser.fullName : "Dr. Farhana Yasmin"}
+            </Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.k}>জাতীয় পরিচয়পত্র (NID):</Text>
@@ -148,6 +156,7 @@ export const DmpCimsScreen: React.FC = () => {
         </View>
       </EditorialCard>
     </ScrollView>
+    </MobileRoleGate>
   );
 };
 

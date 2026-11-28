@@ -5,9 +5,6 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
-  LayoutAnimation,
-  Platform,
-  UIManager,
 } from "react-native";
 import { THEME } from "../constants/theme";
 import { EditorialCard } from "../components/TactileCard";
@@ -21,10 +18,6 @@ import {
   CohabitationVector,
   computeLiveSynergy,
 } from "../data/ecosystemData";
-
-if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental) {
-  UIManager.setLayoutAnimationEnabledExperimental(true);
-}
 
 const HUB_FILTERS = [
   { id: "all", label: "All Dhaka Hubs" },
@@ -69,7 +62,6 @@ export const RoommatesScreen: React.FC = () => {
   }, [userVector, hubFilter, smokeFreeOnly]);
 
   const toggleQuiz = () => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setQuizOpen(!quizOpen);
   };
 
@@ -78,7 +70,6 @@ export const RoommatesScreen: React.FC = () => {
   };
 
   const handleConnect = (name: string, campus: string) => {
-    LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
     setToastMsg(`Introductory connection invite sent to ${name} (${campus}).`);
     setTimeout(() => setToastMsg(null), 4000);
   };
@@ -161,10 +152,7 @@ export const RoommatesScreen: React.FC = () => {
       >
         <TouchableOpacity
           activeOpacity={0.85}
-          onPress={() => {
-            LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-            setSmokeFreeOnly(!smokeFreeOnly);
-          }}
+          onPress={() => setSmokeFreeOnly(!smokeFreeOnly)}
         >
           <GlassBadge
             label={smokeFreeOnly ? "✓ Smoke-Free Only" : "🚭 Smoke-Free Filter"}
@@ -177,10 +165,7 @@ export const RoommatesScreen: React.FC = () => {
             <TouchableOpacity
               key={hub.id}
               activeOpacity={0.85}
-              onPress={() => {
-                LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                setHubFilter(hub.id);
-              }}
+              onPress={() => setHubFilter(hub.id)}
             >
               <GlassBadge label={hub.label} variant={active ? "forest" : "neutral"} />
             </TouchableOpacity>
@@ -301,10 +286,7 @@ export const RoommatesScreen: React.FC = () => {
                 label={isSelected ? "Active Comparison" : "Compare Axis"}
                 size="sm"
                 variant={isSelected ? "mint" : "outline"}
-                onPress={() => {
-                  LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
-                  setActiveCandidateId(candidate.id);
-                }}
+                onPress={() => setActiveCandidateId(candidate.id)}
                 style={{ flex: 1 }}
               />
               <EditorialButton
