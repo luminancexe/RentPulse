@@ -179,7 +179,13 @@ export function DhakaMapFeed({
           })}
 
           {/* Property Pins (anchored above coordinate so landmark text below stays unobstructed) */}
-          {properties.map((prop) => {
+          {[...properties]
+            .sort((a, b) => {
+              const aTop = a.id === selectedProperty?.id || a.id === hoveredProperty?.id ? 1 : 0;
+              const bTop = b.id === selectedProperty?.id || b.id === hoveredProperty?.id ? 1 : 0;
+              return aTop - bTop;
+            })
+            .map((prop) => {
             const pos = projectCoords(prop.latitude, prop.longitude);
             const isSelected = selectedProperty?.id === prop.id;
             const isHovered = hoveredProperty?.id === prop.id;

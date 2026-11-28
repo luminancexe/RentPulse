@@ -18,6 +18,7 @@ interface ImagePeekCarouselProps {
   aspectRatio?: "16/10" | "16/9" | "4/3";
   peekOffset?: number; // px peek for next image
   showPeek?: boolean;
+  prioritizeFirstImage?: boolean;
   onImageClick?: (index: number) => void;
 }
 
@@ -28,6 +29,7 @@ export function ImagePeekCarousel({
   aspectRatio = "16/10",
   peekOffset = 20,
   showPeek = false,
+  prioritizeFirstImage = false,
   onImageClick,
 }: ImagePeekCarouselProps) {
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -104,7 +106,7 @@ export function ImagePeekCarousel({
               fill
               sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
               className="object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-              priority={index === 0}
+              priority={prioritizeFirstImage && index === 0}
             />
             {/* Subtle bottom gradient to assist contrast */}
             <div className="absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-ink-primary/30 to-transparent pointer-events-none" />

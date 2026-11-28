@@ -53,7 +53,17 @@ function normalizeNeighborhoodParam(raw: string | null): string {
   if (lower.includes("mirpur")) return "Mirpur";
   if (lower.includes("uttara")) return "Uttara";
   if (lower.includes("baridhara")) return "Baridhara";
-  if (lower.includes("lalmatia") || lower.includes("mohammadpur")) return "Lalmatia";
+  if (lower.includes("lalmatia")) return "Lalmatia";
+  if (lower.includes("mohammadpur")) return "Mohammadpur";
+  if (lower.includes("niketan")) return "Niketan";
+  if (lower.includes("mohakhali")) return "Mohakhali";
+  if (lower.includes("aftabnagar")) return "Aftabnagar";
+  if (lower.includes("badda")) return "Badda";
+  if (lower.includes("green") || lower.includes("farmgate") || lower.includes("panthapath") || lower.includes("kalabagan")) return "Green Road";
+  if (lower.includes("nikunja") || lower.includes("khilkhet")) return "Nikunja";
+  if (lower.includes("bailey") || lower.includes("shantinagar") || lower.includes("eskaton")) return "Bailey Road";
+  if (lower.includes("wari")) return "Wari";
+  if (lower.includes("khilgaon")) return "Khilgaon";
   return raw;
 }
 
@@ -397,7 +407,7 @@ function PropertiesDiscoveryContent() {
               className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
             >
               <AnimatePresence mode="popLayout">
-                {filteredProperties.map((prop) => (
+                {filteredProperties.map((prop, idx) => (
                   <motion.div
                     layout={!prefersReduced}
                     key={prop.id}
@@ -409,6 +419,7 @@ function PropertiesDiscoveryContent() {
                   >
                     <PropertyCard
                       listing={prop}
+                      prioritizeImage={idx < 3}
                       onOpenCostBreakdown={(p) => setActiveBreakdownProperty(p)}
                       onSelectProperty={(p) => setActiveBreakdownProperty(p)}
                       onScheduleViewing={(p) => setActiveViewingProperty(p)}

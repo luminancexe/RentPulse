@@ -27,6 +27,7 @@ interface PropertyCardProps {
   onScheduleViewing?: (listing: PropertyListingItem) => void;
   isShortlisted?: boolean;
   onToggleShortlist?: (listingId: string) => void;
+  prioritizeImage?: boolean;
   className?: string;
 }
 
@@ -37,6 +38,7 @@ export function PropertyCard({
   onScheduleViewing,
   isShortlisted = false,
   onToggleShortlist,
+  prioritizeImage = false,
   className,
 }: PropertyCardProps) {
   const [shortlisted, setShortlisted] = useState(isShortlisted);
@@ -68,6 +70,7 @@ export function PropertyCard({
           images={listing.images}
           title={listing.title}
           aspectRatio="16/10"
+          prioritizeFirstImage={prioritizeImage}
         />
 
         {/* Floating Top Left Badges */}
