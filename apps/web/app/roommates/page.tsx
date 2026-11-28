@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
   DHAKA_ROOMMATE_CANDIDATES,
   DEFAULT_USER_PROFILE,
@@ -17,21 +15,12 @@ import {
 import { PillChip } from "@/components/ui/PillChip";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import {
   Sparkles,
   SlidersHorizontal,
-  Home,
-  Users,
-  ShieldCheck,
-  FileText,
   CheckCircle2,
-  ChevronLeft,
   X,
-  CalendarCheck,
-  Scale,
-  FileCheck2,
-  CreditCard,
 } from "lucide-react";
 
 export default function RoommatesPage() {
@@ -90,46 +79,24 @@ export default function RoommatesPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans">
       {/* Editorial Boutique Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 sm:h-22 flex items-center justify-between gap-6">
-          {/* Logo & Back button */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          {/* Central Subsystem Navigation Pill Links */}
-          {/* Right Action & Ecosystem Dropdown */}
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/roommates" />
-            <EditorialButton
-              variant={isQuizOpen ? "outline" : "primary"}
-              size="sm"
-              onClick={() => setIsQuizOpen(!isQuizOpen)}
-            >
-              <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span>{isQuizOpen ? "Close Assessment" : "Edit My 5 Habits"}</span>
-            </EditorialButton>
-          </div>
-        </div>
-      </header>
+      <PortalHeader
+        currentPath="/roommates"
+        rightExtra={
+          <EditorialButton
+            variant={isQuizOpen ? "outline" : "primary"}
+            size="sm"
+            onClick={() => setIsQuizOpen(!isQuizOpen)}
+            className="whitespace-nowrap"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5 shrink-0" />
+            <span className="hidden sm:inline">{isQuizOpen ? "Close Assessment" : "Edit My 5 Habits"}</span>
+            <span className="sm:hidden">{isQuizOpen ? "Close" : "Habits"}</span>
+          </EditorialButton>
+        }
+      />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-8 sm:py-10 w-full">
+      <main className="flex-1 max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 w-full">
         {/* Notifications Toast */}
         {connectionNotifs.length > 0 && (
           <div className="mb-6 space-y-2">
@@ -173,30 +140,30 @@ export default function RoommatesPage() {
             </div>
 
             {/* User Vector Profile Summary */}
-            <div className="p-5 rounded-2xl bg-muted-sand/40 border border-hairline flex flex-col gap-3 shrink-0">
+            <div className="p-4 sm:p-5 rounded-2xl bg-muted-sand/40 border border-hairline flex flex-col gap-3 shrink-0 min-w-0">
               <div className="text-xs font-sans text-ink-secondary font-semibold uppercase tracking-wider">
                 Your Current Habit Vector
               </div>
-              <div className="grid grid-cols-5 gap-2 text-center">
-                <div className="px-3 py-1.5 bg-surface rounded-xl border border-hairline shadow-subtle">
-                  <div className="text-[10px] text-ink-tertiary uppercase font-medium">Sleep</div>
-                  <div className="text-sm font-bold text-ink-primary mt-0.5">{userProfile.vector.sleepChronotype}/5</div>
+              <div className="grid grid-cols-3 sm:grid-cols-5 gap-2 text-center">
+                <div className="px-2 sm:px-3 py-2 bg-surface rounded-xl border border-hairline shadow-subtle min-w-0">
+                  <div className="text-[10px] text-ink-tertiary uppercase font-medium truncate">Sleep</div>
+                  <div className="text-sm font-bold text-ink-primary mt-0.5 tabular-nums">{userProfile.vector.sleepChronotype}/5</div>
                 </div>
-                <div className="px-3 py-1.5 bg-surface rounded-xl border border-hairline shadow-subtle">
-                  <div className="text-[10px] text-ink-tertiary uppercase font-medium">Clean</div>
-                  <div className="text-sm font-bold text-ink-primary mt-0.5">{userProfile.vector.cleanlinessRigor}/5</div>
+                <div className="px-2 sm:px-3 py-2 bg-surface rounded-xl border border-hairline shadow-subtle min-w-0">
+                  <div className="text-[10px] text-ink-tertiary uppercase font-medium truncate">Clean</div>
+                  <div className="text-sm font-bold text-ink-primary mt-0.5 tabular-nums">{userProfile.vector.cleanlinessRigor}/5</div>
                 </div>
-                <div className="px-3 py-1.5 bg-surface rounded-xl border border-hairline shadow-subtle">
-                  <div className="text-[10px] text-ink-tertiary uppercase font-medium">Noise</div>
-                  <div className="text-sm font-bold text-ink-primary mt-0.5">{userProfile.vector.noiseTolerance}/5</div>
+                <div className="px-2 sm:px-3 py-2 bg-surface rounded-xl border border-hairline shadow-subtle min-w-0">
+                  <div className="text-[10px] text-ink-tertiary uppercase font-medium truncate">Noise</div>
+                  <div className="text-sm font-bold text-ink-primary mt-0.5 tabular-nums">{userProfile.vector.noiseTolerance}/5</div>
                 </div>
-                <div className="px-3 py-1.5 bg-surface rounded-xl border border-hairline shadow-subtle">
-                  <div className="text-[10px] text-ink-tertiary uppercase font-medium">Guest</div>
-                  <div className="text-sm font-bold text-ink-primary mt-0.5">{userProfile.vector.guestRhythm}/5</div>
+                <div className="px-2 sm:px-3 py-2 bg-surface rounded-xl border border-hairline shadow-subtle min-w-0">
+                  <div className="text-[10px] text-ink-tertiary uppercase font-medium truncate">Guest</div>
+                  <div className="text-sm font-bold text-ink-primary mt-0.5 tabular-nums">{userProfile.vector.guestRhythm}/5</div>
                 </div>
-                <div className="px-3 py-1.5 bg-surface rounded-xl border border-hairline shadow-subtle">
-                  <div className="text-[10px] text-ink-tertiary uppercase font-medium">Habit</div>
-                  <div className="text-sm font-bold text-ink-primary mt-0.5">{userProfile.vector.lifestyleMindset}/5</div>
+                <div className="px-2 sm:px-3 py-2 bg-surface rounded-xl border border-hairline shadow-subtle min-w-0">
+                  <div className="text-[10px] text-ink-tertiary uppercase font-medium truncate">Habit</div>
+                  <div className="text-sm font-bold text-ink-primary mt-0.5 tabular-nums">{userProfile.vector.lifestyleMindset}/5</div>
                 </div>
               </div>
               <button
@@ -275,8 +242,8 @@ export default function RoommatesPage() {
           <span>SORTED BY HIGHEST VECTOR SYNERGY</span>
         </div>
 
-        {/* Candidate Results Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+        {/* Candidate Results Grid (items-start prevents expanding 1 radar from stretching neighbor cards) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8 items-start">
           {filteredMatches.map((m) => (
             <RoommateCandidateCard
               key={m.candidate.id}

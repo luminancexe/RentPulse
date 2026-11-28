@@ -58,7 +58,7 @@ export function PropertyCard({
     <article
       onClick={handleCardClick}
       className={cn(
-        "group flex flex-col bg-surface rounded-3xl border border-hairline overflow-hidden shadow-card hover:shadow-hover hover:-translate-y-1 transition-all duration-300 cursor-pointer",
+        "group min-w-0 w-full flex flex-col bg-surface rounded-3xl border border-hairline overflow-hidden shadow-card hover:shadow-hover hover:-translate-y-1 transition-all duration-300 cursor-pointer",
         className
       )}
     >
@@ -125,19 +125,19 @@ export function PropertyCard({
       </div>
 
       {/* Card Body */}
-      <div className="p-5 flex-1 flex flex-col justify-between">
-        <div>
+      <div className="p-4 sm:p-5 flex-1 flex flex-col justify-between min-w-0">
+        <div className="min-w-0">
           {/* Location & Landmark */}
-          <div className="flex items-center justify-between text-xs text-ink-secondary mb-1">
-            <div className="flex items-center gap-1 truncate">
-              <MapPin className="w-3.5 h-3.5 text-ink-tertiary flex-shrink-0" />
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs text-ink-secondary mb-1.5">
+            <div className="flex items-center gap-1 min-w-0">
+              <MapPin className="w-3.5 h-3.5 text-ink-tertiary shrink-0" />
               <span className="truncate">
                 {listing.blockSector}, {listing.thana}
               </span>
             </div>
 
             {listing.nearestLandmark && (
-              <span className="text-[11px] font-medium text-forest bg-forest-light/80 px-2 py-0.5 rounded-full flex-shrink-0">
+              <span className="text-[11px] font-medium text-forest bg-forest-light/80 px-2 py-0.5 rounded-full shrink-0 max-w-full truncate">
                 {listing.nearestLandmark.commuteMinutes}m to {listing.nearestLandmark.name}
               </span>
             )}
@@ -149,31 +149,31 @@ export function PropertyCard({
           </h3>
 
           {/* Property Specifications Row */}
-          <div className="flex items-center gap-3 text-xs text-ink-secondary py-1 mb-3">
-            <div className="flex items-center gap-1">
+          <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-ink-secondary py-1 mb-3">
+            <div className="flex items-center gap-1 shrink-0">
               <Bed className="w-3.5 h-3.5 text-ink-tertiary" />
               <span>{listing.bedRooms} {isShared ? "Seats" : "Beds"}</span>
             </div>
             <span className="text-hairline">•</span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <Bath className="w-3.5 h-3.5 text-ink-tertiary" />
               <span>{listing.bathRooms} Baths</span>
             </div>
             <span className="text-hairline">•</span>
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 shrink-0">
               <Maximize2 className="w-3.5 h-3.5 text-ink-tertiary" />
               <span>{listing.carpetAreaSqft} sqft</span>
             </div>
             <span className="text-hairline">•</span>
-            <span className="text-ink-tertiary">Fl. {listing.floorLevel}</span>
+            <span className="text-ink-tertiary shrink-0">Fl. {listing.floorLevel}</span>
           </div>
         </div>
 
         {/* Pricing & Transparency Action */}
-        <div className="pt-3 border-t border-hairline flex items-end justify-between gap-2">
-          <div>
+        <div className="pt-3 border-t border-hairline flex flex-wrap items-center justify-between gap-2.5">
+          <div className="min-w-0">
             <div className="flex items-baseline gap-1">
-              <span className="font-sans font-bold text-xl text-ink-primary tabular-nums">
+              <span className="font-sans font-bold text-lg sm:text-xl text-ink-primary tabular-nums">
                 ৳{listing.costBreakdown.baseRent.toLocaleString()}
               </span>
               <span className="text-xs text-ink-tertiary">/ mo</span>
@@ -186,7 +186,7 @@ export function PropertyCard({
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             <EditorialButton
               variant="outline"
               size="sm"

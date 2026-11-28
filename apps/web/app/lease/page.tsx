@@ -2,7 +2,6 @@
 
 import React, { useState, useMemo } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import {
   LeaseContractData,
   SEED_LEASE_CONTRACT,
@@ -10,22 +9,12 @@ import {
 } from "@/lib/lease-generator";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import {
-  FileText,
   Printer,
   Copy,
   Check,
-  ShieldCheck,
-  Globe,
-  Home,
-  Users,
-  CalendarCheck,
-  ChevronLeft,
   Scale,
-  Sparkles,
-  FileCheck2,
-  CreditCard,
 } from "lucide-react";
 
 export default function LeaseGeneratorPage() {
@@ -93,47 +82,22 @@ export default function LeaseGeneratorPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans print:bg-white print:text-black">
       {/* Top Navigation Bar (Hidden in Print) */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline print:hidden">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 sm:h-22 flex items-center justify-between gap-6">
-          {/* Logo & Back */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/lease" />
-            <GlassBadge variant="forest">
-              <Scale className="w-3.5 h-3.5" />
-              <span>Act 1991 Compliant</span>
-            </GlassBadge>
-          </div>
-        </div>
-      </header>
+      <PortalHeader
+        currentPath="/lease"
+        badgeText="Act 1991 Compliant"
+        badgeIcon={<Scale className="w-3.5 h-3.5 shrink-0" />}
+        hideOnPrint
+      />
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-8 sm:py-10 w-full print:p-0 print:m-0 print:max-w-none">
+      <main className="flex-1 max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 w-full print:p-0 print:m-0 print:max-w-none">
         {/* Hero Card (Hidden in Print) */}
-        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-8 sm:p-10 shadow-card print:hidden">
+        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-6 sm:p-10 shadow-card print:hidden">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 <GlassBadge variant="forest">
-                  <Scale className="w-3.5 h-3.5" />
+                  <Scale className="w-3.5 h-3.5 shrink-0" />
                   <span>Statutory Lease Generator</span>
                 </GlassBadge>
                 <span className="text-xs text-ink-tertiary">

@@ -126,7 +126,7 @@ export const DHAKA_CLUSTER_META: Record<
 export const CURATED_PROPERTY_PHOTOS = [
   {
     id: "sunlit-living",
-    label: "Sunlit Family Living Room",
+    label: "Family Living",
     url: "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1200&auto=format&fit=crop",
     secondary: [
       "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=1200&auto=format&fit=crop",
@@ -135,7 +135,7 @@ export const CURATED_PROPERTY_PHOTOS = [
   },
   {
     id: "scholar-studio",
-    label: "Student & Bachelor Study Suite",
+    label: "Student Suite",
     url: "https://images.unsplash.com/photo-1555854877-bab0e564b8d5?q=80&w=1200&auto=format&fit=crop",
     secondary: [
       "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?q=80&w=1200&auto=format&fit=crop",
@@ -144,7 +144,7 @@ export const CURATED_PROPERTY_PHOTOS = [
   },
   {
     id: "executive-penthouse",
-    label: "Diplomatic Executive Residence",
+    label: "Executive Flat",
     url: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1200&auto=format&fit=crop",
     secondary: [
       "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1200&auto=format&fit=crop",
@@ -153,7 +153,7 @@ export const CURATED_PROPERTY_PHOTOS = [
   },
   {
     id: "minimalist-loft",
-    label: "Minimalist Urban Loft",
+    label: "Urban Loft",
     url: "https://images.unsplash.com/photo-1502672260266-1c1ef2d93688?q=80&w=1200&auto=format&fit=crop",
     secondary: [
       "https://images.unsplash.com/photo-1536376072261-38c75010e6c9?q=80&w=1200&auto=format&fit=crop",

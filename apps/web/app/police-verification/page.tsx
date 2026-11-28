@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
   DMPCimsForm2Data,
   DHAKA_POLICE_THANAS,
@@ -12,20 +10,11 @@ import {
 import { SEED_TENANT_DOSSIER } from "@/lib/crypto-vault";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import {
   ShieldCheck,
   Printer,
-  FileCheck2,
-  Download,
-  Building,
   User,
-  Phone,
-  Home,
-  Users,
-  CalendarCheck,
-  Scale,
-  ChevronLeft,
   CheckCircle2,
   Sparkles,
 } from "lucide-react";
@@ -51,47 +40,22 @@ export default function PoliceVerificationPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans print:bg-white print:text-black">
       {/* Top Header (Hidden in Print) */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline print:hidden">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 sm:h-22 flex items-center justify-between gap-6">
-          {/* Logo & Back */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/police-verification" />
-            <GlassBadge variant="forest">
-              <ShieldCheck className="w-3.5 h-3.5" />
-              <span>DMP CIMS Gateway</span>
-            </GlassBadge>
-          </div>
-        </div>
-      </header>
+      <PortalHeader
+        currentPath="/police-verification"
+        badgeText="DMP CIMS Gateway"
+        badgeIcon={<ShieldCheck className="w-3.5 h-3.5 shrink-0" />}
+        hideOnPrint
+      />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-8 sm:py-10 w-full print:p-0 print:m-0 print:max-w-none">
+      <main className="flex-1 max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 w-full print:p-0 print:m-0 print:max-w-none">
         {/* Hero Card (Hidden in Print) */}
-        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-8 sm:p-10 shadow-card print:hidden">
+        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-6 sm:p-10 shadow-card print:hidden">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-3xl">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 <GlassBadge variant="forest">
-                  <ShieldCheck className="w-3.5 h-3.5" />
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                   <span>Statutory Police Verification</span>
                 </GlassBadge>
                 <span className="text-xs text-ink-tertiary">
@@ -121,18 +85,22 @@ export default function PoliceVerificationPage() {
         </div>
 
         {/* Form Controls Banner (Hidden in Print) */}
-        <div className="mb-8 bg-muted-sand/40 border border-hairline rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 print:hidden shadow-subtle">
-          <div className="flex items-center gap-3">
-            <span className="text-xs font-semibold text-ink-primary uppercase tracking-wider">
+        <div className="mb-8 bg-muted-sand/40 border border-hairline rounded-2xl p-4 sm:p-5 flex flex-wrap items-center justify-between gap-4 print:hidden shadow-subtle min-w-0">
+          <div className="flex flex-wrap sm:flex-nowrap items-center gap-2 sm:gap-3 min-w-0 w-full sm:w-auto">
+            <label
+              htmlFor="dmp-thana-select"
+              className="text-xs font-semibold text-ink-primary uppercase tracking-wider shrink-0"
+            >
               Select Jurisdiction Thana:
-            </span>
+            </label>
             <select
+              id="dmp-thana-select"
               value={selectedThana}
               onChange={(e) => {
                 setSelectedThana(e.target.value);
                 setFormData((prev) => ({ ...prev, submissionThana: e.target.value }));
               }}
-              className="bg-surface border border-hairline rounded-xl px-3 py-1.5 text-xs font-semibold text-ink-primary focus:outline-none focus:border-forest"
+              className="w-full sm:w-auto max-w-full min-w-0 truncate bg-surface border border-hairline rounded-xl px-3 py-2 text-xs font-semibold text-ink-primary focus:outline-none focus:border-forest"
             >
               {DHAKA_POLICE_THANAS.map((th) => (
                 <option key={th.id} value={th.name}>
@@ -156,12 +124,12 @@ export default function PoliceVerificationPage() {
         </div>
 
         {/* Printable Official DMP Form-2 Document */}
-        <div className="max-w-4xl mx-auto">
-          <article className="bg-surface border border-hairline rounded-3xl p-8 sm:p-14 shadow-card text-ink-primary print:border-none print:shadow-none print:p-0">
-            {/* Header: Official Police Monogram & Title */}
-            <div className="text-center pb-6 border-b-2 border-ink-primary/20 relative">
+        <div className="max-w-4xl mx-auto min-w-0">
+          <article className="bg-surface border border-hairline rounded-3xl p-5 sm:p-12 shadow-card text-ink-primary print:border-none print:shadow-none print:p-0 min-w-0 overflow-hidden break-words">
+            {/* Header: Official Police Monogram & Title (stacks photo frame cleanly above text on mobile) */}
+            <div className="text-center pb-6 border-b-2 border-ink-primary/20 relative sm:px-28">
               {/* Photo Box Placeholder */}
-              <div className="absolute right-0 top-0 w-24 h-28 border-2 border-dashed border-ink-primary/30 rounded-lg flex flex-col items-center justify-center p-2 text-center text-[10px] text-ink-tertiary print:border-solid">
+              <div className="mx-auto mb-4 sm:mb-0 sm:absolute sm:right-0 sm:top-0 w-24 h-28 border-2 border-dashed border-ink-primary/30 rounded-lg flex flex-col items-center justify-center p-2 text-center text-[10px] text-ink-tertiary print:border-solid">
                 <User className="w-6 h-6 text-ink-tertiary mb-1" />
                 <span>ভাড়াটিয়ার পাসপোর্ট সাইজ ছবি</span>
               </div>
@@ -305,32 +273,37 @@ export default function PoliceVerificationPage() {
               </div>
             </div>
 
-            {/* 6. Cohabitants / Roommates Table */}
+            {/* 6. Cohabitants / Roommates Table (stacks cleanly into cards on narrow phones) */}
             <div className="py-5 border-b border-hairline space-y-3">
               <h3 className="font-semibold text-xs text-forest uppercase tracking-wider">
                 ৬. পরিবারের সদস্য / সহবাসকারী ব্যক্তিবর্গের বিবরণ (Cohabitants / Flatmates)
               </h3>
-              <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs border border-hairline rounded-xl overflow-hidden">
+              <div
+                tabIndex={0}
+                role="region"
+                aria-label="Cohabitants registration table"
+                className="overflow-x-auto max-w-full"
+              >
+                <table className="rp-responsive-table w-full text-left text-xs md:border border-hairline rounded-xl overflow-hidden">
                   <thead className="bg-muted-sand/60 text-ink-secondary">
                     <tr>
-                      <th className="p-2.5 font-semibold">ক্র. নং</th>
-                      <th className="p-2.5 font-semibold">নাম</th>
-                      <th className="p-2.5 font-semibold">বয়স</th>
-                      <th className="p-2.5 font-semibold">সম্পর্ক</th>
-                      <th className="p-2.5 font-semibold">পেশা</th>
-                      <th className="p-2.5 font-semibold">এনআইডি নং</th>
+                      <th scope="col" className="p-2.5 font-semibold">ক্র. নং</th>
+                      <th scope="col" className="p-2.5 font-semibold">নাম</th>
+                      <th scope="col" className="p-2.5 font-semibold">বয়স</th>
+                      <th scope="col" className="p-2.5 font-semibold">সম্পর্ক</th>
+                      <th scope="col" className="p-2.5 font-semibold">পেশা</th>
+                      <th scope="col" className="p-2.5 font-semibold">এনআইডি নং</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-hairline">
+                  <tbody className="md:divide-y divide-hairline">
                     {formData.familyMembers.map((m, idx) => (
                       <tr key={idx} className="hover:bg-muted-sand/20">
-                        <td className="p-2.5 font-mono">{idx + 1}</td>
-                        <td className="p-2.5 font-semibold text-ink-primary">{m.name}</td>
-                        <td className="p-2.5">{m.age} বছর</td>
-                        <td className="p-2.5">{m.relation}</td>
-                        <td className="p-2.5">{m.occupation}</td>
-                        <td className="p-2.5 font-mono text-[11px]">{m.nidOrBirthCert}</td>
+                        <td data-label="ক্র. নং" className="p-2.5 font-mono">{idx + 1}</td>
+                        <td data-label="নাম" className="p-2.5 font-semibold text-ink-primary">{m.name}</td>
+                        <td data-label="বয়স" className="p-2.5">{m.age} বছর</td>
+                        <td data-label="সম্পর্ক" className="p-2.5">{m.relation}</td>
+                        <td data-label="পেশা" className="p-2.5">{m.occupation}</td>
+                        <td data-label="এনআইডি নং" className="p-2.5 font-mono text-[11px]">{m.nidOrBirthCert}</td>
                       </tr>
                     ))}
                   </tbody>

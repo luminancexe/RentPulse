@@ -21,7 +21,7 @@ export function GlassBadge({
   return (
     <div
       className={cn(
-        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md border shadow-sm transition-all",
+        "inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold backdrop-blur-md border shadow-sm transition-all whitespace-nowrap shrink-0 leading-tight",
         variantStyles,
         className
       )}

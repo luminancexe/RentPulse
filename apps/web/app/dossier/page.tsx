@@ -1,8 +1,6 @@
 "use client";
 
 import React, { Suspense, useEffect, useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
   TenancyDossierData,
@@ -13,7 +11,7 @@ import {
 } from "@/lib/crypto-vault";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import {
   ShieldCheck,
   Lock,
@@ -27,14 +25,7 @@ import {
   EyeOff,
   Building,
   User,
-  Home,
-  Users,
-  FileText,
   BadgeAlert,
-  ChevronLeft,
-  CalendarCheck,
-  Scale,
-  CreditCard,
 } from "lucide-react";
 
 function DossierPageContent() {
@@ -112,47 +103,18 @@ function DossierPageContent() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans">
       {/* Editorial Navigation */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 sm:h-22 flex items-center justify-between gap-6">
-          {/* Logo & Back button */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/dossier" />
-            <GlassBadge variant="forest">
-              AES-GCM 256-Bit Vault
-            </GlassBadge>
-          </div>
-        </div>
-      </header>
+      <PortalHeader currentPath="/dossier" badgeText="AES-GCM 256-Bit Vault" />
 
       {/* Main Content */}
-      <main className="flex-1 max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-8 sm:py-10 w-full">
+      <main className="flex-1 max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 w-full">
         {/* Hero Banner */}
-        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-8 sm:p-10 shadow-card">
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8">
+        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-6 sm:p-10 shadow-card">
+          <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 sm:gap-8">
             <div className="max-w-2xl">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 <GlassBadge variant="forest">
-                  <Lock className="w-3.5 h-3.5" />
-                  <span>Zero-Knowledge Credential Vault</span>
+                  <Lock className="w-3.5 h-3.5 shrink-0" />
+                  <span>Zero-Knowledge Vault</span>
                 </GlassBadge>
                 <span className="text-xs text-ink-tertiary">Client-Side Cryptography</span>
               </div>
@@ -164,29 +126,31 @@ function DossierPageContent() {
               </p>
             </div>
 
-            {/* Tab Switcher Capsule */}
-            <div className="inline-flex p-1.5 rounded-full bg-muted-sand/70 border border-hairline shadow-subtle self-start md:self-auto shrink-0">
+            {/* Tab Switcher Capsule (wraps cleanly without squishing oval text on narrow phones) */}
+            <div className="inline-flex flex-wrap sm:flex-nowrap justify-center p-1.5 rounded-2xl sm:rounded-full bg-muted-sand/70 border border-hairline shadow-subtle self-start md:self-auto shrink-0 max-w-full gap-1 sm:gap-0">
               <button
+                type="button"
                 onClick={() => setActiveTab("tenant_builder")}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                   activeTab === "tenant_builder"
                     ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
                     : "text-ink-secondary hover:text-ink-primary"
                 }`}
               >
-                <User className="w-3.5 h-3.5" />
-                <span>1. Tenant Vault Builder</span>
+                <User className="w-3.5 h-3.5 shrink-0" />
+                <span>1. Tenant Vault</span>
               </button>
               <button
+                type="button"
                 onClick={() => setActiveTab("landlord_inspector")}
-                className={`flex items-center gap-2 px-5 py-2.5 rounded-full text-xs font-medium transition-all ${
+                className={`flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
                   activeTab === "landlord_inspector"
                     ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
                     : "text-ink-secondary hover:text-ink-primary"
                 }`}
               >
-                <Building className="w-3.5 h-3.5" />
-                <span>2. Landlord Review Portal</span>
+                <Building className="w-3.5 h-3.5 shrink-0" />
+                <span>2. Landlord Review</span>
               </button>
             </div>
           </div>
@@ -257,14 +221,19 @@ function DossierPageContent() {
                   </div>
 
                   <div className="sm:col-span-2">
-                    <label className="block text-xs font-semibold text-ink-primary mb-1.5">
+                    <label
+                      htmlFor="dossier-present-address"
+                      className="block text-xs font-semibold text-ink-primary mb-1.5"
+                    >
                       Present Residence in Dhaka
                     </label>
-                    <input
-                      type="text"
+                    <textarea
+                      id="dossier-present-address"
+                      rows={2}
+                      autoComplete="street-address"
                       value={formData.presentAddressDhaka}
                       onChange={(e) => setFormData({ ...formData, presentAddressDhaka: e.target.value })}
-                      className="w-full bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-xs text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
+                      className="w-full bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-xs text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium resize-y"
                     />
                   </div>
 

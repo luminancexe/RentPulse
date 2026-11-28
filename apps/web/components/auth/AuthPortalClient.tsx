@@ -2,11 +2,9 @@
 
 import React, { useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ShieldCheck,
-  ChevronLeft,
   Eye,
   EyeOff,
   AlertCircle,
@@ -21,7 +19,7 @@ import {
   Sparkles,
   FileCheck2,
 } from "lucide-react";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { PersonaType } from "@/components/listings/types";
 import {
@@ -320,39 +318,18 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
       </div>
 
       {/* Editorial Sticky Header */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/auth" />
-            <Link
-              href="/list-property"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-all shadow-subtle"
-            >
-              <Home className="w-3.5 h-3.5" />
-              <span>List Property</span>
-            </Link>
-          </div>
-        </div>
-      </header>
+      <PortalHeader
+        currentPath="/auth"
+        rightExtra={
+          <Link
+            href="/list-property"
+            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-all shadow-subtle whitespace-nowrap"
+          >
+            <Home className="w-3.5 h-3.5 shrink-0" />
+            <span>List Property</span>
+          </Link>
+        }
+      />
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-5 sm:px-8 py-8 sm:py-12">
         {statusMessage && (
@@ -705,106 +682,110 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                   aria-labelledby="auth-main-heading"
                   className="space-y-5"
                 >
-                  {/* Account Role Radios (2 mutually exclusive options -> native radios) */}
-                  <fieldset className="border border-hairline rounded-2xl p-4 bg-muted-sand/30">
-                    <legend className="text-xs font-bold uppercase tracking-wider text-ink-primary px-1">
-                      I am joining RentPulse as *
-                    </legend>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-2">
-                      <label
-                        htmlFor={`${formUid}-role-renter`}
-                        className={`flex items-start gap-3 p-3.5 min-h-[48px] rounded-xl border cursor-pointer transition-all ${
-                          role === "renter"
-                            ? "bg-surface border-forest shadow-subtle"
-                            : "bg-surface/60 border-hairline hover:border-hairline-hover"
-                        }`}
-                      >
-                        <input
-                          id={`${formUid}-role-renter`}
-                          type="radio"
-                          name="account_role"
-                          value="renter"
-                          checked={role === "renter"}
-                          onChange={() => setRole("renter")}
-                          className="mt-0.5 accent-[#2C4A3E] w-4 h-4 shrink-0"
-                        />
-                        <span>
-                          <span className="block text-sm font-bold text-ink-primary">
-                            Renter / Roommate
+                  {/* Account Role Radios (borderless fieldset inside card wrapper avoids border-legend overlap) */}
+                  <div className="border border-hairline rounded-2xl p-4 bg-muted-sand/30 min-w-0">
+                    <fieldset className="min-w-0 border-0 p-0 m-0">
+                      <legend className="block w-full text-xs font-bold uppercase tracking-wider text-ink-primary mb-2.5">
+                        I am joining RentPulse as *
+                      </legend>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <label
+                          htmlFor={`${formUid}-role-renter`}
+                          className={`flex items-start gap-3 p-3.5 min-h-[48px] rounded-xl border cursor-pointer transition-all ${
+                            role === "renter"
+                              ? "bg-surface border-forest shadow-subtle"
+                              : "bg-surface/60 border-hairline hover:border-hairline-hover"
+                          }`}
+                        >
+                          <input
+                            id={`${formUid}-role-renter`}
+                            type="radio"
+                            name="account_role"
+                            value="renter"
+                            checked={role === "renter"}
+                            onChange={() => setRole("renter")}
+                            className="mt-0.5 accent-[#2C4A3E] w-4 h-4 shrink-0"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-sm font-bold text-ink-primary">
+                              Renter / Roommate
+                            </span>
+                            <span className="block text-xs text-ink-secondary">
+                              Find flats, match roommates &amp; build dossier
+                            </span>
                           </span>
-                          <span className="block text-xs text-ink-secondary">
-                            Find flats, match roommates & build dossier
-                          </span>
-                        </span>
-                      </label>
+                        </label>
 
-                      <label
-                        htmlFor={`${formUid}-role-landlord`}
-                        className={`flex items-start gap-3 p-3.5 min-h-[48px] rounded-xl border cursor-pointer transition-all ${
-                          role === "landlord"
-                            ? "bg-surface border-forest shadow-subtle"
-                            : "bg-surface/60 border-hairline hover:border-hairline-hover"
-                        }`}
-                      >
-                        <input
-                          id={`${formUid}-role-landlord`}
-                          type="radio"
-                          name="account_role"
-                          value="landlord"
-                          checked={role === "landlord"}
-                          onChange={() => setRole("landlord")}
-                          className="mt-0.5 accent-[#2C4A3E] w-4 h-4 shrink-0"
-                        />
-                        <span>
-                          <span className="block text-sm font-bold text-ink-primary">
-                            Property Owner / Landlord
+                        <label
+                          htmlFor={`${formUid}-role-landlord`}
+                          className={`flex items-start gap-3 p-3.5 min-h-[48px] rounded-xl border cursor-pointer transition-all ${
+                            role === "landlord"
+                              ? "bg-surface border-forest shadow-subtle"
+                              : "bg-surface/60 border-hairline hover:border-hairline-hover"
+                          }`}
+                        >
+                          <input
+                            id={`${formUid}-role-landlord`}
+                            type="radio"
+                            name="account_role"
+                            value="landlord"
+                            checked={role === "landlord"}
+                            onChange={() => setRole("landlord")}
+                            className="mt-0.5 accent-[#2C4A3E] w-4 h-4 shrink-0"
+                          />
+                          <span className="min-w-0">
+                            <span className="block text-sm font-bold text-ink-primary">
+                              Property Owner / Landlord
+                            </span>
+                            <span className="block text-xs text-ink-secondary">
+                              Publish verified residences &amp; manage leases
+                            </span>
                           </span>
-                          <span className="block text-xs text-ink-secondary">
-                            Publish verified residences & manage leases
-                          </span>
-                        </span>
-                      </label>
-                    </div>
-                  </fieldset>
+                        </label>
+                      </div>
+                    </fieldset>
+                  </div>
 
                   {/* Persona Selector for Renters (4 options -> native radio group) */}
                   {role === "renter" && (
-                    <fieldset className="border border-hairline rounded-2xl p-4 bg-muted-sand/30">
-                      <legend className="text-xs font-bold uppercase tracking-wider text-ink-primary px-1">
-                        Primary living persona
-                      </legend>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mt-2">
-                        {PERSONA_OPTIONS.map((opt) => (
-                          <label
-                            key={opt.value}
-                            htmlFor={`${formUid}-persona-${opt.value}`}
-                            className={`flex items-start gap-2.5 p-3 min-h-[48px] rounded-xl border cursor-pointer transition-all ${
-                              personaType === opt.value
-                                ? "bg-surface border-forest shadow-subtle"
-                                : "bg-surface/60 border-hairline hover:border-hairline-hover"
-                            }`}
-                          >
-                            <input
-                              id={`${formUid}-persona-${opt.value}`}
-                              type="radio"
-                              name="persona_type"
-                              value={opt.value}
-                              checked={personaType === opt.value}
-                              onChange={() => setPersonaType(opt.value)}
-                              className="mt-0.5 accent-[#2C4A3E] w-4 h-4 shrink-0"
-                            />
-                            <span>
-                              <span className="block text-xs font-bold text-ink-primary">
-                                {opt.label}
+                    <div className="border border-hairline rounded-2xl p-4 bg-muted-sand/30 min-w-0">
+                      <fieldset className="min-w-0 border-0 p-0 m-0">
+                        <legend className="block w-full text-xs font-bold uppercase tracking-wider text-ink-primary mb-2.5">
+                          Primary living persona
+                        </legend>
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                          {PERSONA_OPTIONS.map((opt) => (
+                            <label
+                              key={opt.value}
+                              htmlFor={`${formUid}-persona-${opt.value}`}
+                              className={`flex items-start gap-2.5 p-3 min-h-[48px] rounded-xl border cursor-pointer transition-all ${
+                                personaType === opt.value
+                                  ? "bg-surface border-forest shadow-subtle"
+                                  : "bg-surface/60 border-hairline hover:border-hairline-hover"
+                              }`}
+                            >
+                              <input
+                                id={`${formUid}-persona-${opt.value}`}
+                                type="radio"
+                                name="persona_type"
+                                value={opt.value}
+                                checked={personaType === opt.value}
+                                onChange={() => setPersonaType(opt.value)}
+                                className="mt-0.5 accent-[#2C4A3E] w-4 h-4 shrink-0"
+                              />
+                              <span className="min-w-0">
+                                <span className="block text-xs font-bold text-ink-primary">
+                                  {opt.label}
+                                </span>
+                                <span className="block text-[11px] text-ink-secondary">
+                                  {opt.subtitle}
+                                </span>
                               </span>
-                              <span className="block text-[11px] text-ink-secondary">
-                                {opt.subtitle}
-                              </span>
-                            </span>
-                          </label>
-                        ))}
-                      </div>
-                    </fieldset>
+                            </label>
+                          ))}
+                        </div>
+                      </fieldset>
+                    </div>
                   )}
 
                   {/* Single Full Name Input (Unicode friendly, no First/Last split) */}
@@ -1129,15 +1110,15 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                   {DEMO_ACCOUNTS.map((demo) => (
                     <div
                       key={demo.id}
-                      className="p-4 rounded-2xl border border-hairline bg-muted-sand/40 flex items-center justify-between gap-3"
+                      className="p-4 rounded-2xl border border-hairline bg-muted-sand/40 flex flex-wrap sm:flex-nowrap items-center justify-between gap-3"
                     >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-2">
-                          <span className="text-sm font-bold text-ink-primary truncate">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="text-sm font-bold text-ink-primary">
                             {demo.fullName}
                           </span>
                           <span
-                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full ${
+                            className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
                               demo.role === "landlord"
                                 ? "bg-forest-light text-forest"
                                 : "bg-terracotta-light text-terracotta"
@@ -1146,8 +1127,8 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                             {demo.role}
                           </span>
                         </div>
-                        <p className="text-xs text-ink-secondary truncate mt-0.5">{demo.email}</p>
-                        <p className="text-[11px] text-ink-tertiary truncate">
+                        <p className="text-xs text-ink-secondary break-all mt-0.5">{demo.email}</p>
+                        <p className="text-[11px] text-ink-tertiary leading-snug mt-0.5">
                           {demo.institutionOrCompany}
                         </p>
                       </div>

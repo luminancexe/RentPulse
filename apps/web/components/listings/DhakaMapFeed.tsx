@@ -36,36 +36,36 @@ export function DhakaMapFeed({
 }: DhakaMapFeedProps) {
   const [hoveredProperty, setHoveredProperty] = useState<PropertyListingItem | null>(null);
 
-  // Key Dhaka Landmark Nodes
+  // Key Dhaka Landmark Nodes (labelDy pushes text cleanly below pins so shared coordinates never collide)
   const landmarks = [
-    { name: "Uttara North Metro", lat: 23.8683, lng: 90.3984, type: "transit" },
-    { name: "Mirpur-10 Metro", lat: 23.807, lng: 90.3685, type: "transit" },
-    { name: "NSU & IUB", lat: 23.8151, lng: 90.4255, type: "university" },
-    { name: "BRAC University", lat: 23.7738, lng: 90.4257, type: "university" },
-    { name: "Dhaka University", lat: 23.7335, lng: 90.3929, type: "university" },
-    { name: "Gulshan-2 Circle", lat: 23.7925, lng: 90.4167, type: "hub" },
-    { name: "Dhanmondi Lake", lat: 23.7461, lng: 90.3752, type: "nature" },
-    { name: "Motijheel CBD", lat: 23.733, lng: 90.4175, type: "hub" },
+    { name: "Uttara North Metro", lat: 23.8683, lng: 90.3984, type: "transit", labelDy: 16, anchor: "middle" as const },
+    { name: "Mirpur-10 Metro", lat: 23.807, lng: 90.3685, type: "transit", labelDy: 16, anchor: "middle" as const },
+    { name: "NSU & IUB", lat: 23.8151, lng: 90.4255, type: "university", labelDy: 18, anchor: "middle" as const },
+    { name: "BRAC University", lat: 23.7738, lng: 90.4257, type: "university", labelDy: 16, anchor: "middle" as const },
+    { name: "Dhaka University", lat: 23.7335, lng: 90.3929, type: "university", labelDy: 16, anchor: "middle" as const },
+    { name: "Gulshan-2 Circle", lat: 23.7925, lng: 90.4167, type: "hub", labelDy: 18, anchor: "middle" as const },
+    { name: "Dhanmondi Lake", lat: 23.7461, lng: 90.3752, type: "nature", labelDy: 18, anchor: "middle" as const },
+    { name: "Motijheel CBD", lat: 23.733, lng: 90.4175, type: "hub", labelDy: 16, anchor: "middle" as const },
   ];
 
   return (
     <div
       className={cn(
-        "relative w-full h-full min-h-[500px] rounded-3xl overflow-hidden bg-[#F5F2EB] border border-hairline shadow-card flex flex-col",
+        "relative w-full min-w-0 h-full min-h-[420px] sm:min-h-[500px] rounded-3xl overflow-hidden bg-[#F5F2EB] border border-hairline shadow-card flex flex-col",
         className
       )}
     >
       {/* Map Control Bar Top */}
-      <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-20 pointer-events-none">
-        <div className="pointer-events-auto flex items-center gap-2 bg-surface/90 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-hairline shadow-subtle text-xs font-sans text-ink-primary">
-          <Compass className="w-3.5 h-3.5 text-forest" />
+      <div className="absolute top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2 z-20 pointer-events-none">
+        <div className="pointer-events-auto flex items-center gap-2 bg-surface/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-hairline shadow-subtle text-[11px] sm:text-xs font-sans text-ink-primary">
+          <Compass className="w-3.5 h-3.5 text-forest shrink-0" />
           <span className="font-semibold">Dhaka Spatial Matrix</span>
-          <span className="text-ink-tertiary">• WGS-84 PostGIS</span>
+          <span className="hidden sm:inline text-ink-tertiary">• WGS-84 PostGIS</span>
         </div>
 
         <div className="pointer-events-auto flex items-center gap-1.5 bg-surface/90 backdrop-blur-md px-3 py-1.5 rounded-full border border-hairline shadow-subtle text-[11px] font-sans text-ink-secondary">
-          <span className="w-2 h-2 rounded-full bg-forest animate-pulse" />
-          <span>MRT-6 Metro & Campus Radiuses</span>
+          <span className="w-2 h-2 rounded-full bg-forest animate-pulse shrink-0" />
+          <span>MRT-6 &amp; Campus Radiuses</span>
         </div>
       </div>
 
@@ -147,7 +147,7 @@ export function DhakaMapFeed({
             strokeWidth="5"
           />
 
-          {/* Landmark Anchor Markers & Radiuses */}
+          {/* Landmark Anchor Markers & Radiuses (rendered cleanly below coordinate pins) */}
           {landmarks.map((lm, idx) => {
             const p = projectCoords(lm.lat, lm.lng);
             return (
@@ -161,13 +161,16 @@ export function DhakaMapFeed({
                   strokeWidth="1.5"
                 />
                 <text
-                  x="8"
-                  y="4"
+                  x="0"
+                  y={lm.labelDy}
+                  textAnchor={lm.anchor}
                   fontFamily="system-ui, sans-serif"
                   fontSize="10"
                   fontWeight="600"
-                  fill="#736B64"
-                  opacity="0.85"
+                  fill="#574F49"
+                  stroke="#F6F3EC"
+                  strokeWidth="4"
+                  paintOrder="stroke"
                 >
                   {lm.name}
                 </text>
@@ -175,7 +178,7 @@ export function DhakaMapFeed({
             );
           })}
 
-          {/* Property Pins */}
+          {/* Property Pins (anchored above coordinate so landmark text below stays unobstructed) */}
           {properties.map((prop) => {
             const pos = projectCoords(prop.latitude, prop.longitude);
             const isSelected = selectedProperty?.id === prop.id;
@@ -195,6 +198,7 @@ export function DhakaMapFeed({
                 {/* Ping animation when active */}
                 {(isSelected || isHovered) && (
                   <circle
+                    cy="-19"
                     r="24"
                     fill={isShared ? "#BD5338" : "#2C4A3E"}
                     opacity="0.25"
@@ -202,11 +206,21 @@ export function DhakaMapFeed({
                   />
                 )}
 
-                {/* Pill Shape for Price Pin */}
+                {/* Ground Anchor Dot */}
+                <circle
+                  cx="0"
+                  cy="0"
+                  r="3"
+                  fill={isSelected || isHovered ? "#1C1A17" : isShared ? "#BD5338" : "#2C4A3E"}
+                  stroke="#FFFFFF"
+                  strokeWidth="1"
+                />
+
+                {/* Pill Shape Floating Above Anchor */}
                 <rect
-                  x="-32"
-                  y="-18"
-                  width="64"
+                  x="-34"
+                  y="-32"
+                  width="68"
                   height="26"
                   rx="13"
                   fill={
@@ -218,15 +232,15 @@ export function DhakaMapFeed({
                         : "#2C4A3E"
                       : "#FFFFFF"
                   }
-                  stroke={isSelected ? "#1C1A17" : "rgba(28, 26, 23, 0.12)"}
+                  stroke={isSelected ? "#1C1A17" : "rgba(28, 26, 23, 0.14)"}
                   strokeWidth="1.5"
                   filter="drop-shadow(0px 3px 6px rgba(0,0,0,0.08))"
                 />
 
-                {/* Micro Icon / Dot */}
+                {/* Micro Status Dot */}
                 <circle
-                  cx="-18"
-                  cy="-5"
+                  cx="-20"
+                  cy="-19"
                   r="3.5"
                   fill={
                     isSelected || isHovered
@@ -240,7 +254,7 @@ export function DhakaMapFeed({
                 {/* Price Label */}
                 <text
                   x="3"
-                  y="-1"
+                  y="-15"
                   textAnchor="middle"
                   fontFamily="system-ui, sans-serif"
                   fontSize="11"

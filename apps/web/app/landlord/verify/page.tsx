@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
   DeedRecord,
   DocumentType,
@@ -12,26 +10,17 @@ import {
 } from "@/lib/deed-verifier";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import {
   ShieldCheck,
-  FileText,
   UploadCloud,
   CheckCircle2,
   AlertTriangle,
   Clock,
-  Home,
-  Users,
-  Building2,
   Copy,
   Check,
   Hash,
-  ChevronLeft,
   X,
-  CalendarCheck,
-  Scale,
-  FileCheck2,
-  CreditCard,
 } from "lucide-react";
 
 export default function LandlordVerifyPage() {
@@ -147,45 +136,16 @@ export default function LandlordVerifyPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans">
       {/* Navigation */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 sm:h-22 flex items-center justify-between gap-6">
-          {/* Logo & Back button */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/landlord/verify" />
-            <GlassBadge variant="forest">
-              Anti-Fraud Gate
-            </GlassBadge>
-          </div>
-        </div>
-      </header>
+      <PortalHeader currentPath="/landlord/verify" badgeText="Anti-Fraud Gate" />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-8 sm:py-10 w-full">
+      <main className="flex-1 max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 w-full">
         {/* Banner */}
-        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-8 sm:p-10 shadow-card">
+        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-6 sm:p-10 shadow-card">
           <div className="max-w-3xl">
-            <div className="flex items-center gap-2 mb-3">
+            <div className="flex flex-wrap items-center gap-2 mb-3">
               <GlassBadge variant="forest">
-                <ShieldCheck className="w-3.5 h-3.5" />
+                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
                 <span>Title Deed Verification Gate</span>
               </GlassBadge>
               <span className="text-xs text-ink-tertiary">Municipal Deed Verification</span>
@@ -235,7 +195,7 @@ export default function LandlordVerifyPage() {
                   />
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold text-ink-primary mb-1.5">
                       Landlord Legal Name *
@@ -246,7 +206,7 @@ export default function LandlordVerifyPage() {
                       placeholder="e.g. Engr. Asaduzzaman"
                       value={landlordName}
                       onChange={(e) => setLandlordName(e.target.value)}
-                      className="w-full bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
+                      className="w-full min-h-[44px] bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
                     />
                   </div>
                   <div>
@@ -255,15 +215,15 @@ export default function LandlordVerifyPage() {
                     </label>
                     <input
                       type="text"
-                      placeholder="+880 1711-..."
+                      placeholder="+880 1711-000000"
                       value={landlordPhone}
                       onChange={(e) => setLandlordPhone(e.target.value)}
-                      className="w-full bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
+                      className="w-full min-h-[44px] bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
                     />
                   </div>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-semibold text-ink-primary mb-1.5">
                       Dhaka Ward / Thana
@@ -271,7 +231,7 @@ export default function LandlordVerifyPage() {
                     <select
                       value={thana}
                       onChange={(e) => setThana(e.target.value)}
-                      className="w-full bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
+                      className="w-full min-h-[44px] bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
                     >
                       <option value="Bashundhara R/A">Bashundhara R/A</option>
                       <option value="Dhanmondi">Dhanmondi</option>
@@ -291,7 +251,7 @@ export default function LandlordVerifyPage() {
                       placeholder="Plot 24, Road 5"
                       value={holdingNumber}
                       onChange={(e) => setHoldingNumber(e.target.value)}
-                      className="w-full bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
+                      className="w-full min-h-[44px] bg-muted-sand/40 border border-hairline rounded-xl px-4 py-2.5 text-ink-primary focus:outline-none focus:border-forest/50 focus:bg-surface focus:ring-2 focus:ring-forest/10 transition-all font-medium"
                     />
                   </div>
                 </div>
@@ -411,39 +371,44 @@ export default function LandlordVerifyPage() {
                           : "bg-surface border-hairline shadow-subtle"
                       }`}
                     >
-                      <div className="flex flex-wrap items-start justify-between gap-3 mb-2.5">
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="font-display font-bold text-ink-primary text-base">
+                      <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-2.5 mb-3">
+                        <div className="min-w-0 flex-1 space-y-1">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-display font-bold text-ink-primary text-base leading-snug">
                               {record.propertyTitle}
                             </span>
                             {record.trustBadgeConferred && (
                               <GlassBadge variant="forest">
-                                <ShieldCheck className="w-3.5 h-3.5" /> Verified Lessor
+                                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                                <span>Verified Lessor</span>
                               </GlassBadge>
                             )}
                           </div>
-                          <p className="text-xs text-ink-secondary mt-0.5">
+                          <p className="text-xs text-ink-secondary">
                             Owner: <strong className="text-ink-primary">{record.landlordName}</strong> ({record.thana}) • {record.holdingNumber}
                           </p>
                         </div>
 
-                        {/* Status Badge */}
-                        <div>
+                        {/* Status Badge aligned consistently at top-right on desktop */}
+                        <div className="shrink-0 self-start">
                           <GlassBadge variant={isApproved ? "forest" : isFlagged ? "terracotta" : "neutral"}>
                             {record.auditStatus.replace("_", " ")}
                           </GlassBadge>
                         </div>
                       </div>
 
-                      <div className="text-xs text-ink-secondary bg-muted-sand/40 p-3.5 rounded-xl border border-hairline space-y-1.5 mb-3">
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span>Document Category:</span>
-                          <span className="font-semibold text-ink-primary">{DOCUMENT_TYPE_LABELS[record.documentType]}</span>
+                      <div className="text-xs text-ink-secondary bg-muted-sand/40 p-3.5 rounded-xl border border-hairline space-y-2 mb-3 min-w-0 overflow-hidden">
+                        <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[11px]">
+                          <span className="shrink-0 text-ink-secondary">Document Category:</span>
+                          <span className="font-semibold text-ink-primary sm:text-right break-words">
+                            {DOCUMENT_TYPE_LABELS[record.documentType]}
+                          </span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px]">
-                          <span>File Name:</span>
-                          <span className="font-sans text-ink-primary">{record.fileName}</span>
+                        <div className="flex flex-wrap sm:flex-nowrap items-baseline justify-between gap-x-4 gap-y-0.5 text-[11px] min-w-0">
+                          <span className="shrink-0 text-ink-secondary">File Name:</span>
+                          <span className="font-sans text-ink-primary break-all sm:truncate min-w-0 sm:text-right">
+                            {record.fileName}
+                          </span>
                         </div>
                         <div className="flex items-center justify-between text-[10px]">
                           <span>SHA-256 Digest:</span>

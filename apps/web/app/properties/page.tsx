@@ -2,7 +2,6 @@
 
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import {
   LayoutGrid,
@@ -11,7 +10,6 @@ import {
   Users,
   Search,
   CalendarCheck,
-  ChevronLeft,
   PlusCircle,
   User,
   X,
@@ -27,7 +25,7 @@ import {
   PropertyListingItem,
 } from "@/components/listings";
 import { MOCK_PROPERTIES } from "@/lib/property-data";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import { ViewingCalendarModal } from "@/components/viewing";
 import {
   ViewingAppointment,
@@ -219,95 +217,19 @@ function PropertiesDiscoveryContent() {
       )}
 
       {/* Primary Sticky Header */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-22 sm:h-24 flex items-center justify-between gap-6">
-          {/* Logo & Back button */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          {/* Central Dual-Mode Segmented Control (Spacious single-line pill) */}
-          <div className="hidden md:flex items-center justify-center shrink-0">
-            <SegmentedControl
-              options={modeOptions}
-              value={activeMode}
-              onChange={(newMode) => {
-                setActiveMode(newMode);
-                setSelectedMapProperty(null);
-              }}
-            />
-          </div>
-
-          {/* View Mode Toggle (Grid vs Split Map), List Property & Ecosystem Dropdown */}
-          <div className="flex items-center gap-2.5 shrink-0">
-            <Link
-              href="/list-property"
-              className="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold shadow-subtle transition-all whitespace-nowrap"
-            >
-              <PlusCircle className="w-3.5 h-3.5" />
-              <span>List Property</span>
-            </Link>
-
-            <Link
-              href="/auth"
-              aria-label={sessionUser ? `Signed in as ${sessionUser.fullName}` : "Register or Login"}
-              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-hairline bg-surface hover:bg-muted-sand text-xs font-semibold text-ink-primary transition-colors max-w-[140px]"
-            >
-              <User className="w-3.5 h-3.5 text-forest shrink-0" />
-              <span className="truncate">{sessionUser ? sessionUser.fullName : "Login"}</span>
-            </Link>
-
-            {/* Ecosystem Navigation Dropdown */}
-            <EcosystemNavMenu currentPath="/properties" />
-
-            <div className="inline-flex p-1 rounded-full bg-muted-sand/70 border border-hairline shadow-subtle">
-              <button
-                type="button"
-                onClick={() => setViewLayout("grid")}
-                aria-label="Grid layout view"
-                className={`p-2 sm:px-3 sm:py-2 rounded-full transition-all cursor-pointer flex items-center gap-1.5 text-xs font-sans font-medium ${
-                  viewLayout === "grid"
-                    ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
-                    : "text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                <LayoutGrid className="w-4 h-4" />
-                <span className="hidden lg:inline">Grid</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => setViewLayout("split_map")}
-                aria-label="Split map view"
-                className={`p-2 sm:px-3 sm:py-2 rounded-full transition-all cursor-pointer flex items-center gap-1.5 text-xs font-sans font-medium ${
-                  viewLayout === "split_map"
-                    ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
-                    : "text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                <MapIcon className="w-4 h-4" />
-                <span className="hidden lg:inline">Map</span>
-              </button>
-            </div>
-          </div>
-        </div>
-
-        {/* Mobile Dual-Mode Switcher */}
-        <div className="md:hidden px-4 py-2.5 border-t border-hairline/60 bg-surface/40 flex justify-center overflow-x-auto no-scrollbar">
+      <PortalHeader
+        currentPath="/properties"
+        centerContent={
+          <SegmentedControl
+            options={modeOptions}
+            value={activeMode}
+            onChange={(newMode) => {
+              setActiveMode(newMode);
+              setSelectedMapProperty(null);
+            }}
+          />
+        }
+        mobileSubBar={
           <SegmentedControl
             options={modeOptions}
             value={activeMode}
@@ -316,33 +238,84 @@ function PropertiesDiscoveryContent() {
               setSelectedMapProperty(null);
             }}
             size="sm"
-            className="w-auto shrink-0"
           />
-        </div>
-      </header>
+        }
+        rightExtra={
+          <div className="inline-flex p-1 rounded-full bg-muted-sand/70 border border-hairline shadow-subtle shrink-0">
+            <button
+              type="button"
+              onClick={() => setViewLayout("grid")}
+              aria-label="Grid layout view"
+              aria-pressed={viewLayout === "grid"}
+              className={`p-1.5 sm:px-3 sm:py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5 text-xs font-sans font-medium ${
+                viewLayout === "grid"
+                  ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
+                  : "text-ink-secondary hover:text-ink-primary"
+              }`}
+            >
+              <LayoutGrid className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline">Grid</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewLayout("split_map")}
+              aria-label="Split map view"
+              aria-pressed={viewLayout === "split_map"}
+              className={`p-1.5 sm:px-3 sm:py-1.5 rounded-full transition-all cursor-pointer flex items-center gap-1.5 text-xs font-sans font-medium ${
+                viewLayout === "split_map"
+                  ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
+                  : "text-ink-secondary hover:text-ink-primary"
+              }`}
+            >
+              <MapIcon className="w-4 h-4 shrink-0" />
+              <span className="hidden md:inline">Map</span>
+            </button>
+          </div>
+        }
+      />
 
       {/* Hero Sub-header */}
-      <section className="bg-canvas border-b border-hairline/80 py-8">
+      <section className="bg-canvas border-b border-hairline/80 py-7 sm:py-8">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <div className="flex items-center gap-2 mb-2">
-              <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-forest bg-forest-light px-2.5 py-0.5 rounded-full">
-                {activeMode === "entire_apartment" ? "Exclusive Flat Leases" : "Roommate Cohabitation & Seats"}
-              </span>
-              <span className="text-xs text-ink-tertiary">• Zero Hidden Utility Surcharges</span>
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div className="max-w-3xl">
+              <div className="flex flex-wrap items-center gap-2 mb-2">
+                <span className="text-[11px] font-sans font-semibold uppercase tracking-wider text-forest bg-forest-light px-2.5 py-0.5 rounded-full whitespace-nowrap">
+                  {activeMode === "entire_apartment" ? "Exclusive Flat Leases" : "Roommate Cohabitation & Seats"}
+                </span>
+                <span className="text-xs text-ink-tertiary">• Zero Hidden Utility Surcharges</span>
+              </div>
+
+              <h1 className="font-display text-3xl sm:text-4xl text-ink-primary font-normal tracking-tight mb-2">
+                {activeMode === "entire_apartment"
+                  ? "Curated Residences in Dhaka's Prime Sectors"
+                  : "Verified Shared Flats & Cohabitation Seats"}
+              </h1>
+
+              <p className="text-sm sm:text-base text-ink-secondary font-sans leading-relaxed">
+                {activeMode === "entire_apartment"
+                  ? "Explore verified family apartments across Dhanmondi, Gulshan, and Mirpur DOHS with full transparent utility unbundling and verified ownership deeds."
+                  : "Match with compatible students and young professionals based on sleep chronotypes, noise tolerance, and transit proximity to NSU, IUB, BRACU, and MRT-6."}
+              </p>
             </div>
 
-            <h1 className="font-display text-3xl sm:text-4xl text-ink-primary font-normal tracking-tight mb-2">
-              {activeMode === "entire_apartment"
-                ? "Curated Residences in Dhaka's Prime Sectors"
-                : "Verified Shared Flats & Cohabitation Seats"}
-            </h1>
-
-            <p className="text-sm sm:text-base text-ink-secondary font-sans leading-relaxed">
-              {activeMode === "entire_apartment"
-                ? "Explore verified family apartments across Dhanmondi, Gulshan, and Mirpur DOHS with full transparent utility unbundling and verified ownership deeds."
-                : "Match with compatible students and young professionals based on sleep chronotypes, noise tolerance, and transit proximity to NSU, IUB, BRACU, and MRT-6."}
-            </p>
+            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <Link
+                href="/auth"
+                aria-label={sessionUser ? `Signed in as ${sessionUser.fullName}` : "Register or Login"}
+                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full border border-hairline bg-surface hover:bg-muted-sand text-xs font-semibold text-ink-primary transition-colors"
+              >
+                <User className="w-3.5 h-3.5 text-forest shrink-0" />
+                <span>{sessionUser ? sessionUser.fullName : "Register / Login"}</span>
+              </Link>
+              <Link
+                href="/list-property"
+                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold shadow-subtle transition-all whitespace-nowrap"
+              >
+                <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+                <span>List Property</span>
+              </Link>
+            </div>
           </div>
 
           {/* Filter Toolbar */}
@@ -417,7 +390,7 @@ function PropertiesDiscoveryContent() {
           /* Split Map View */
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left Column: Property List (5 cols) */}
-            <div className="lg:col-span-5 space-y-6 max-h-[820px] overflow-y-auto pr-2 no-scrollbar">
+            <div className="lg:col-span-5 min-w-0 space-y-6 lg:max-h-[820px] lg:overflow-y-auto lg:pr-2 no-scrollbar">
               {filteredProperties.map((prop) => (
                 <div
                   key={prop.id}
@@ -438,7 +411,7 @@ function PropertiesDiscoveryContent() {
             </div>
 
             {/* Right Column: Sticky Dhaka Map Feed (7 cols) */}
-            <div className="lg:col-span-7 sticky top-28 h-[750px]">
+            <div className="lg:col-span-7 min-w-0 lg:sticky lg:top-28 h-[480px] sm:h-[620px] lg:h-[750px]">
               <DhakaMapFeed
                 properties={filteredProperties}
                 selectedProperty={selectedMapProperty}

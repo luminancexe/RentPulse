@@ -1,8 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
-import Image from "next/image";
 import {
   ViewingAppointment,
   INITIAL_VIEWING_APPOINTMENTS,
@@ -14,27 +12,17 @@ import { ViewingCalendarModal } from "@/components/viewing";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { PillChip } from "@/components/ui/PillChip";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import {
   Calendar,
   CalendarCheck,
-  Clock,
   MapPin,
   User,
   Phone,
   ShieldCheck,
   Download,
   Plus,
-  Home,
-  Users,
-  FileText,
-  ChevronLeft,
-  XCircle,
-  Building2,
   FileCheck,
-  Scale,
-  FileCheck2,
-  CreditCard,
 } from "lucide-react";
 
 export default function ViewingSchedulePage() {
@@ -77,47 +65,18 @@ export default function ViewingSchedulePage() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans">
       {/* Navigation Bar */}
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 sm:h-22 flex items-center justify-between gap-6">
-          {/* Logo & Back */}
-          <div className="flex items-center gap-5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/schedule" />
-            <GlassBadge variant="forest">
-              Anti-Collision Active
-            </GlassBadge>
-          </div>
-        </div>
-      </header>
+      <PortalHeader currentPath="/schedule" badgeText="Anti-Collision Active" />
 
       {/* Main Container */}
-      <main className="flex-1 max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-8 sm:py-10 w-full">
+      <main className="flex-1 max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 w-full">
         {/* Hero Card */}
-        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-8 sm:p-10 shadow-card">
+        <div className="mb-8 bg-surface border border-hairline rounded-3xl p-6 sm:p-10 shadow-card">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
             <div className="max-w-2xl">
-              <div className="flex items-center gap-2 mb-3">
+              <div className="flex flex-wrap items-center gap-2 mb-3">
                 <GlassBadge variant="forest">
-                  <CalendarCheck className="w-3.5 h-3.5" />
-                  <span>Viewing Appointment Engine</span>
+                  <CalendarCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>Viewing Scheduler</span>
                 </GlassBadge>
                 <span className="text-xs text-ink-tertiary">Real-Time Collision Prevention</span>
               </div>
@@ -287,7 +246,7 @@ export default function ViewingSchedulePage() {
             </div>
 
             {/* Neighborhood Filter Pills */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+            <div className="flex flex-wrap items-center gap-2">
               <PillChip
                 active={activeFilter === "all"}
                 variant="forest"

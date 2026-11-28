@@ -58,11 +58,11 @@ export function SynergyRadarChart({
     .join(" ");
 
   return (
-    <div className="flex flex-col items-center select-none">
-      <div className="relative" style={{ width: size, height: size }}>
+    <div className="flex flex-col items-center select-none w-full min-w-0">
+      <div className="relative w-full max-w-[330px] aspect-square mx-auto" style={{ maxHeight: size }}>
         <svg
-          viewBox="0 0 320 320"
-          className="w-full h-full overflow-visible"
+          viewBox="-28 -6 376 332"
+          className="w-full h-full block"
         >
           {/* Subtle Circular Canvas Surface */}
           <circle cx={center} cy={center} r={maxRadius + 4} fill="#F9F6F0" opacity={0.6} />
@@ -200,16 +200,16 @@ export function SynergyRadarChart({
         </div>
       </div>
 
-      {/* Dimension Delta Badges */}
+      {/* Dimension Delta Badges (2 columns on narrow mobile, 5 columns on sm+) */}
       {showDeltas && (
-        <div className="grid grid-cols-5 gap-2 w-full mt-4 pt-3 border-t border-hairline text-center">
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 w-full mt-4 pt-3 border-t border-hairline text-center">
           {radarPoints.map((p, idx) => {
             const delta = p.delta;
             const isMatch = delta <= 1;
             return (
               <div
                 key={`metric-${idx}`}
-                className={`py-2 px-1 rounded-xl text-[10px] transition-all border ${
+                className={`py-2 px-1.5 rounded-xl text-[10px] min-w-0 transition-all border ${
                   hoveredAxis === p.axis
                     ? "bg-terracotta-light border-terracotta/30 text-terracotta"
                     : isMatch
@@ -220,11 +220,15 @@ export function SynergyRadarChart({
                 onMouseLeave={() => setHoveredAxis(null)}
               >
                 <div className="font-medium truncate text-ink-primary">{p.label}</div>
-                <div className="text-[11px] font-semibold mt-0.5 text-ink-primary">
+                <div className="text-[11px] font-semibold mt-0.5 text-ink-primary tabular-nums">
                   {p.userValue} vs {p.candidateValue}
                 </div>
-                <div className={`text-[9px] font-sans font-medium mt-0.5 ${delta === 0 ? "text-forest font-semibold" : delta <= 1 ? "text-forest" : "text-terracotta"}`}>
-                  {delta === 0 ? "✓ Synchronized" : delta === 1 ? "±1 Compatible" : `Δ ${delta} Shift`}
+                <div
+                  className={`text-[9px] font-sans font-medium mt-0.5 truncate ${
+                    delta === 0 ? "text-forest font-semibold" : delta <= 1 ? "text-forest" : "text-terracotta"
+                  }`}
+                >
+                  {delta === 0 ? "✓ Match" : delta <= 1 ? "±1 Match" : `Δ ${delta} Shift`}
                 </div>
               </div>
             );

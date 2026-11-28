@@ -342,7 +342,7 @@ export default function HomePage() {
       {/* =========================================================================
           HERO BANNER SECTION (Full-Width Cinematic Photography at Dusk)
          ========================================================================= */}
-      <section className="relative w-full min-h-[820px] sm:min-h-[760px] lg:h-[840px] bg-canvas overflow-hidden flex flex-col justify-between">
+      <section className="relative w-full min-h-[820px] sm:min-h-[760px] lg:min-h-[840px] bg-canvas overflow-x-clip flex flex-col justify-between">
         {/* Full-width High-Res Background Image with Natural Low-Mist Dissolve */}
         <div 
           className="absolute inset-0 z-0 pointer-events-none"
@@ -464,7 +464,7 @@ export default function HomePage() {
                     type="search"
                     name="q"
                     aria-label="Where to in Dhaka"
-                    placeholder="Where to? (e.g. Bashundhara, Dhanmondi)"
+                    placeholder="Search area (e.g. Banani, NSU)"
                     value={locationQuery}
                     onChange={(e) => setLocationQuery(e.target.value)}
                     className="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-tertiary focus:outline-none min-w-0"
@@ -491,7 +491,7 @@ export default function HomePage() {
                   </button>
 
                   {openPopover === "schedule" && (
-                    <div className="absolute left-0 right-0 bottom-full mb-2 bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in">
+                    <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in">
                       {MOVE_IN_OPTIONS.map((option) => (
                         <button
                           key={option}
@@ -535,7 +535,7 @@ export default function HomePage() {
                   </button>
 
                   {openPopover === "guests" && (
-                    <div className="absolute left-0 right-0 bottom-full mb-2 bg-surface border border-hairline rounded-2xl shadow-hover p-4 z-50 space-y-3.5 animate-fade-in text-ink-primary">
+                    <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-hairline rounded-2xl shadow-hover p-4 z-50 space-y-3.5 animate-fade-in text-ink-primary">
                       <div>
                         <span className="block text-[11px] font-bold uppercase tracking-wider text-ink-tertiary mb-1.5">
                           Rental Mode
@@ -651,8 +651,8 @@ export default function HomePage() {
             </h2>
           </div>
 
-          {/* Quick Category Filter Pills */}
-          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 max-w-full shrink min-w-0 pr-2">
+          {/* Quick Category Filter Pills (wraps cleanly on mobile/tablet without clipping) */}
+          <div className="flex flex-wrap items-center gap-2 py-1 max-w-full min-w-0">
             {[
               { id: "all", label: "All Properties" },
               { id: "apartment", label: "Family Apartments" },
@@ -664,7 +664,7 @@ export default function HomePage() {
                 key={cat.id}
                 type="button"
                 onClick={() => setSelectedCategory(cat.id)}
-                className={`px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
+                className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
                   selectedCategory === cat.id
                     ? "bg-ink-primary text-white shadow-sm"
                     : "bg-surface border border-hairline text-ink-secondary hover:text-ink-primary hover:border-ink-tertiary"
@@ -674,9 +674,9 @@ export default function HomePage() {
               </button>
             ))}
 
-            <Link 
-              href="/properties" 
-              className="flex items-center gap-1 text-sm font-semibold text-[#0084FF] hover:underline pl-3 whitespace-nowrap shrink-0"
+            <Link
+              href="/properties"
+              className="inline-flex items-center gap-1 text-sm font-semibold text-[#0084FF] hover:underline px-2 py-1 whitespace-nowrap shrink-0"
             >
               <span>View all</span>
               <ChevronRight className="w-4 h-4 shrink-0" />
@@ -958,12 +958,12 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-xs text-ink-tertiary gap-4">
+          <div className="pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-xs text-ink-tertiary gap-4 text-center sm:text-left">
             <p>© {new Date().getFullYear()} RentPulse. All rights reserved.</p>
-            <div className="flex items-center gap-6">
-              <Link href="/legal#privacy" className="hover:text-ink-primary">Privacy Policy</Link>
-              <Link href="/legal#terms" className="hover:text-ink-primary">Terms &amp; Conditions</Link>
-              <Link href="/legal#security" className="hover:text-ink-primary">Security Architecture</Link>
+            <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-6 gap-y-2">
+              <Link href="/legal#privacy" className="hover:text-ink-primary whitespace-nowrap">Privacy Policy</Link>
+              <Link href="/legal#terms" className="hover:text-ink-primary whitespace-nowrap">Terms &amp; Conditions</Link>
+              <Link href="/legal#security" className="hover:text-ink-primary whitespace-nowrap">Security Architecture</Link>
             </div>
           </div>
         </div>

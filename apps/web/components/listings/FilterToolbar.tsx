@@ -69,15 +69,15 @@ export function FilterToolbar({
 
   return (
     <div className={cn("w-full space-y-4", className)}>
-      {/* Top Row: Neighborhood Quick Pills */}
-      <div className="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+      {/* Top Row: Neighborhood Quick Pills (wraps cleanly on mobile without clipping) */}
+      <div className="flex flex-wrap items-center gap-2">
         {DHAKA_NEIGHBORHOODS.map((nh) => (
           <PillChip
             key={nh.id}
             active={filters.neighborhood === nh.id}
             variant="forest"
             onClick={() => handleNeighborhoodChange(nh.id)}
-            className="flex-shrink-0"
+            className="shrink-0"
           >
             {nh.id !== "all" && <MapPin className="w-3 h-3 opacity-70" />}
             <span>{nh.label}</span>

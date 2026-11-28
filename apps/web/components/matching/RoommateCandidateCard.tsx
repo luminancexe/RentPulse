@@ -43,32 +43,32 @@ export function RoommateCandidateCard({
   return (
     <article className="group flex flex-col bg-surface rounded-3xl border border-hairline overflow-hidden shadow-card hover:shadow-hover hover:-translate-y-1 transition-all duration-300">
       {/* Top Header Row with Avatar & Synergy Badge */}
-      <div className="flex items-start justify-between p-6 pb-4 border-b border-hairline">
-        <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-forest-light text-forest flex items-center justify-center font-display font-bold text-lg shadow-sm border border-forest/15">
+      <div className="flex flex-wrap sm:flex-nowrap items-start justify-between gap-3 p-5 sm:p-6 pb-4 border-b border-hairline">
+        <div className="flex items-center gap-3 min-w-0 flex-1">
+          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-2xl bg-forest-light text-forest flex items-center justify-center font-display font-bold text-lg shadow-sm border border-forest/15 shrink-0">
             {candidate.name.charAt(0)}
           </div>
-          <div>
-            <div className="flex items-center gap-1.5">
-              <h3 className="font-display font-bold text-ink-primary text-base sm:text-lg leading-tight group-hover:text-forest transition-colors">
+          <div className="min-w-0">
+            <div className="flex items-center gap-1.5 min-w-0">
+              <h3 className="font-display font-bold text-ink-primary text-base sm:text-lg leading-tight group-hover:text-forest transition-colors truncate">
                 {candidate.name}
               </h3>
               {candidate.verifiedStudentOrEmployee && (
-                <span title="Verified Student or Corporate NID">
+                <span title="Verified Student or Corporate NID" className="shrink-0">
                   <ShieldCheck className="w-4 h-4 text-forest" />
                 </span>
               )}
             </div>
-            <p className="text-xs text-ink-secondary mt-0.5 font-medium">
+            <p className="text-xs text-ink-secondary mt-0.5 font-medium truncate">
               {candidate.occupation}
             </p>
           </div>
         </div>
 
         {/* Dynamic Synergy Badge */}
-        <div className="flex flex-col items-end">
+        <div className="flex flex-col items-start sm:items-end shrink-0">
           <GlassBadge variant={isHighSynergy ? "forest" : overallSynergyScore >= 70 ? "neutral" : "terracotta"}>
-            <Sparkles className="w-3.5 h-3.5" />
+            <Sparkles className="w-3.5 h-3.5 shrink-0" />
             <span>{overallSynergyScore}% SYNERGY</span>
           </GlassBadge>
           <span className="text-[10px] font-sans text-ink-tertiary mt-1 font-medium">
@@ -78,21 +78,21 @@ export function RoommateCandidateCard({
       </div>
 
       {/* Main Body */}
-      <div className="p-6 flex-1 flex flex-col justify-between">
-        <div>
+      <div className="p-5 sm:p-6 flex-1 flex flex-col justify-between min-w-0">
+        <div className="min-w-0">
           {/* Institutional & Neighborhood Details */}
           <div className="flex flex-wrap items-center gap-y-2 gap-x-4 text-xs text-ink-secondary mb-4 pb-3 border-b border-hairline">
-            <div className="flex items-center gap-1.5">
-              <Building2 className="w-3.5 h-3.5 text-ink-tertiary" />
-              <span className="font-medium text-ink-primary">{candidate.institutionOrCompany}</span>
+            <div className="flex items-center gap-1.5 min-w-0">
+              <Building2 className="w-3.5 h-3.5 text-ink-tertiary shrink-0" />
+              <span className="font-medium text-ink-primary break-words">{candidate.institutionOrCompany}</span>
             </div>
-            <div className="flex items-center gap-1.5">
-              <MapPin className="w-3.5 h-3.5 text-terracotta" />
+            <div className="flex items-center gap-1.5 min-w-0">
+              <MapPin className="w-3.5 h-3.5 text-terracotta shrink-0" />
               <span>{candidate.preferredNeighborhood}</span>
             </div>
-            <div className="flex items-center gap-1 ml-auto">
+            <div className="flex items-center gap-1 sm:ml-auto shrink-0">
               <span className="text-ink-tertiary">Budget:</span>
-              <span className="font-sans font-bold text-ink-primary">
+              <span className="font-sans font-bold text-ink-primary tabular-nums">
                 ৳{candidate.budgetMonthlyBdt.toLocaleString()}
               </span>
               <span className="text-[10px] text-ink-tertiary">/mo</span>

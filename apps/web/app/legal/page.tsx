@@ -1,9 +1,7 @@
 import React from "react";
 import Link from "next/link";
-import Image from "next/image";
 import type { Metadata } from "next";
 import {
-  ChevronLeft,
   ShieldCheck,
   FileCheck2,
   Scale,
@@ -11,7 +9,7 @@ import {
   Building2,
   ArrowRight,
 } from "lucide-react";
-import { EcosystemNavMenu } from "@/components/navigation";
+import { PortalHeader } from "@/components/navigation";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 
 export const metadata: Metadata = {
@@ -110,33 +108,7 @@ const COMPLIANCE_SECTIONS = [
 export default function LegalCompliancePage() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans">
-      <header className="sticky top-0 z-40 bg-surface/90 backdrop-blur-md border-b border-hairline">
-        <div className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 h-20 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-4 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 text-xs text-ink-secondary hover:text-ink-primary font-medium transition-colors"
-            >
-              <ChevronLeft className="w-4 h-4" />
-              <span className="hidden sm:inline">Home</span>
-            </Link>
-
-            <Link href="/" className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-xl bg-forest flex items-center justify-center p-1.5 text-canvas shadow-subtle shrink-0">
-                <Image src="/logo.png" alt="RentPulse" width={26} height={26} className="brightness-200" />
-              </div>
-              <span className="font-editorial text-2xl font-bold tracking-tight text-ink-primary">
-                RentPulse
-              </span>
-            </Link>
-          </div>
-
-          <div className="flex items-center gap-3 shrink-0">
-            <EcosystemNavMenu currentPath="/legal" />
-            <GlassBadge variant="forest">Dhaka Compliance</GlassBadge>
-          </div>
-        </div>
-      </header>
+      <PortalHeader currentPath="/legal" badgeText="Dhaka Compliance" />
 
       <main className="flex-1 max-w-6xl mx-auto w-full px-5 sm:px-8 py-8 sm:py-12">
         <div className="bg-surface border border-hairline rounded-3xl p-7 sm:p-10 shadow-card mb-8">

@@ -130,23 +130,24 @@ export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuPro
         onClick={() => setIsOpen(!isOpen)}
         aria-expanded={isOpen}
         aria-label="Toggle Tenancy Ecosystem Portals"
-        className={`inline-flex items-center gap-2 px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer border select-none ${
+        className={`inline-flex items-center gap-1.5 sm:gap-2 px-2.5 sm:px-3.5 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer border select-none whitespace-nowrap shrink-0 ${
           isOpen
             ? "bg-forest text-canvas border-forest shadow-md"
             : "bg-surface text-ink-primary border-hairline hover:border-hairline-hover hover:bg-muted-sand/50 shadow-subtle"
         }`}
       >
-        <Compass className={`w-3.5 h-3.5 ${isOpen ? "text-canvas" : "text-forest"}`} />
-        <span>Ecosystem Portals</span>
+        <Compass className={`w-3.5 h-3.5 shrink-0 ${isOpen ? "text-canvas" : "text-forest"}`} />
+        <span className="sm:hidden">Portals</span>
+        <span className="hidden sm:inline">Ecosystem Portals</span>
         <span
-          className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
+          className={`text-[10px] px-1.5 py-0.5 rounded-full font-mono leading-none ${
             isOpen ? "bg-white/20 text-canvas" : "bg-muted-sand text-ink-secondary"
           }`}
         >
           {ECOSYSTEM_SERVICES.length}
         </span>
         <ChevronDown
-          className={`w-3.5 h-3.5 transition-transform duration-200 ${
+          className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
             isOpen ? "rotate-180 text-canvas" : "text-ink-tertiary"
           }`}
         />
@@ -154,7 +155,7 @@ export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuPro
 
       {/* Floating Dropdown Card */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 sm:w-60 max-h-[75vh] overflow-y-auto bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in backdrop-blur-xl">
+        <div className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in backdrop-blur-xl">
           <div className="px-2.5 py-1.5 border-b border-hairline mb-1 flex items-center justify-between">
             <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-ink-tertiary">
               Portals

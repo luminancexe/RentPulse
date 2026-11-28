@@ -35,7 +35,7 @@
     font-family: var(--font-plus-jakarta), sans-serif;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    overflow-x: hidden;
+    overflow-wrap: break-word;
   }
 
   ::selection {
@@ -153,4 +153,50 @@
 :where(a:any-link, button, input, select, textarea):focus-visible {
   outline: 2px solid #2c4a3e;
   outline-offset: 2px;
+}
+
+/* Responsive accessible data tables: desktop grid columns, mobile stacked cards */
+@media (max-width: 767px) {
+  .rp-responsive-table,
+  .rp-responsive-table tbody,
+  .rp-responsive-table tr,
+  .rp-responsive-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .rp-responsive-table thead {
+    display: none;
+  }
+
+  .rp-responsive-table tbody tr {
+    background: #ffffff;
+    border: 1px solid rgba(28, 26, 23, 0.08);
+    border-radius: 1rem;
+    padding: 0.5rem 0.875rem;
+    margin-block-end: 0.75rem;
+  }
+
+  .rp-responsive-table tbody td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.45rem 0 !important;
+    text-align: right;
+    border-bottom: 1px solid rgba(28, 26, 23, 0.05);
+  }
+
+  .rp-responsive-table tbody td:last-child {
+    border-bottom: 0;
+  }
+
+  .rp-responsive-table tbody td[data-label]::before {
+    content: attr(data-label);
+    font-size: 0.7rem;
+    font-weight: 600;
+    color: #736b64;
+    text-align: left;
+    flex-shrink: 0;
+  }
 }

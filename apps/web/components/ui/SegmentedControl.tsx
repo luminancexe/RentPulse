@@ -29,8 +29,8 @@ export function SegmentedControl<T extends string>({
     <div
       role="radiogroup"
       className={cn(
-        "inline-flex items-center p-1.5 rounded-full bg-muted-sand/90 border border-hairline backdrop-blur-md select-none shrink-0 shadow-subtle",
-        size === "sm" ? "h-10" : "h-12 sm:h-13",
+        "inline-flex flex-wrap sm:flex-nowrap items-center justify-center p-1 rounded-2xl sm:rounded-full bg-muted-sand/90 border border-hairline backdrop-blur-md select-none max-w-full shadow-subtle gap-1 sm:gap-0",
+        size === "sm" ? "min-h-10" : "min-h-12",
         className
       )}
     >
@@ -44,8 +44,8 @@ export function SegmentedControl<T extends string>({
             aria-checked={isSelected}
             onClick={() => onChange(opt.value)}
             className={cn(
-              "relative inline-flex items-center justify-center gap-2.5 rounded-full font-sans transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 h-full",
-              size === "sm" ? "px-3.5 text-xs" : "px-5 sm:px-6 text-sm",
+              "relative inline-flex items-center justify-center gap-1.5 sm:gap-2 rounded-full font-sans transition-all duration-200 cursor-pointer whitespace-nowrap min-h-[36px] sm:min-h-[40px]",
+              size === "sm" ? "px-3 py-1.5 text-xs" : "px-3.5 sm:px-5 py-2 text-xs sm:text-sm",
               isSelected
                 ? "bg-surface text-ink-primary shadow-sm border border-hairline font-semibold"
                 : "text-ink-secondary hover:text-ink-primary hover:bg-surface/50 font-medium"
@@ -56,7 +56,7 @@ export function SegmentedControl<T extends string>({
             {opt.badge && (
               <span
                 className={cn(
-                  "ml-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-semibold leading-none whitespace-nowrap shrink-0 transition-colors",
+                  "hidden sm:inline-block ml-1 px-2 py-0.5 rounded-full text-[10px] font-semibold leading-none whitespace-nowrap shrink-0 transition-colors",
                   isSelected
                     ? "bg-forest/10 text-forest"
                     : "bg-ink-primary/5 text-ink-secondary"
