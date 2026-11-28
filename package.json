@@ -3,12 +3,12 @@
   "version": "0.1.0",
   "private": true,
   "workspaces": [
-    "apps/*",
+    "apps/web",
     "packages/*"
   ],
   "scripts": {
     "dev:web": "npm run dev --workspace=apps/web",
-    "dev:mobile": "npm run start --workspace=apps/mobile",
+    "dev:mobile": "npm --prefix apps/mobile run start",
     "build:web": "npm run build --workspace=apps/web",
     "start:web": "npm run start --workspace=apps/web",
     "lint:web": "npm run lint --workspace=apps/web",
@@ -24,9 +24,5 @@
     "test:phase6:docker": "sucrase-node tests/verify-phase6-docker.ts",
     "test:phase6:staging": "sucrase-node tests/verify-phase6-staging.ts",
     "test:e2e": "python tests/e2e/test_user_journeys.py"
-  },
-  "dependencies": {
-    "expo-asset": "~11.0.0",
-    "expo-modules-core": "~2.1.0"
   }
 }

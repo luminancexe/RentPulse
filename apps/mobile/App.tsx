@@ -1,12 +1,16 @@
 import React from "react";
 import { StatusBar } from "expo-status-bar";
+import {
+  SafeAreaProvider,
+  initialWindowMetrics,
+} from "react-native-safe-area-context";
 import { TabNavigator } from "./src/navigation/TabNavigator";
 
 export default function App() {
   return (
-    <>
-      <StatusBar style="dark" backgroundColor="#FAF8F5" />
+    <SafeAreaProvider initialMetrics={initialWindowMetrics}>
+      <StatusBar style="dark" backgroundColor="#FFFFFF" translucent />
       <TabNavigator />
-    </>
+    </SafeAreaProvider>
   );
 }

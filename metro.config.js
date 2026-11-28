@@ -8,9 +8,13 @@ const config = getDefaultConfig(projectRoot);
 
 config.watchFolders = [monorepoRoot];
 
+const resolveFromMobile = (pkg) =>
+  path.dirname(require.resolve(`${pkg}/package.json`, { paths: [projectRoot, monorepoRoot] }));
+
 config.resolver.extraNodeModules = {
-  'react-native': path.resolve(projectRoot, 'node_modules/react-native'),
-  'expo': path.resolve(projectRoot, 'node_modules/expo'),
+  'react': resolveFromMobile('react'),
+  'react-native': resolveFromMobile('react-native'),
+  'expo': resolveFromMobile('expo'),
 };
 
 config.resolver.nodeModulesPaths = [
