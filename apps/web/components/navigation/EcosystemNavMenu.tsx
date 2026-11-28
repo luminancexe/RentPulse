@@ -14,6 +14,9 @@ import {
   FileCheck2,
   CreditCard,
   Check,
+  PlusCircle,
+  UserCheck,
+  BookOpen,
 } from "lucide-react";
 
 interface NavItem {
@@ -27,6 +30,11 @@ const ECOSYSTEM_SERVICES: NavItem[] = [
     href: "/properties",
     label: "Discovery Feed",
     icon: Home,
+  },
+  {
+    href: "/list-property",
+    label: "List Property",
+    icon: PlusCircle,
   },
   {
     href: "/roommates",
@@ -62,6 +70,16 @@ const ECOSYSTEM_SERVICES: NavItem[] = [
     href: "/ledger",
     label: "Rent Ledger",
     icon: CreditCard,
+  },
+  {
+    href: "/auth",
+    label: "Register / Login",
+    icon: UserCheck,
+  },
+  {
+    href: "/legal",
+    label: "Legal & Compliance",
+    icon: BookOpen,
   },
 ];
 
@@ -125,7 +143,7 @@ export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuPro
             isOpen ? "bg-white/20 text-canvas" : "bg-muted-sand text-ink-secondary"
           }`}
         >
-          8
+          {ECOSYSTEM_SERVICES.length}
         </span>
         <ChevronDown
           className={`w-3.5 h-3.5 transition-transform duration-200 ${
@@ -136,7 +154,7 @@ export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuPro
 
       {/* Floating Dropdown Card */}
       {isOpen && (
-        <div className="absolute right-0 mt-2 w-56 sm:w-60 bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in backdrop-blur-xl">
+        <div className="absolute right-0 mt-2 w-56 sm:w-60 max-h-[75vh] overflow-y-auto bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in backdrop-blur-xl">
           <div className="px-2.5 py-1.5 border-b border-hairline mb-1 flex items-center justify-between">
             <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-ink-tertiary">
               Portals

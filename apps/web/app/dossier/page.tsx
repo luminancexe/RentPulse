@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import {
   TenancyDossierData,
   EncryptedVaultEnvelope,
@@ -36,8 +37,17 @@ import {
   CreditCard,
 } from "lucide-react";
 
-export default function DossierPage() {
-  const [activeTab, setActiveTab] = useState<"tenant_builder" | "landlord_inspector">("tenant_builder");
+function DossierPageContent() {
+  const searchParams = useSearchParams();
+  const initialTab = searchParams.get("tab") === "landlord_inspector" ? "landlord_inspector" : "tenant_builder";
+  const [activeTab, setActiveTab] = useState<"tenant_builder" | "landlord_inspector">(initialTab);
+
+  useEffect(() => {
+    const tabParam = searchParams.get("tab");
+    if (tabParam === "landlord_inspector" || tabParam === "tenant_builder") {
+      setActiveTab(tabParam);
+    }
+  }, [searchParams]);
 
   // Tenant state
   const [formData, setFormData] = useState<TenancyDossierData>(SEED_TENANT_DOSSIER);
@@ -673,5 +683,19 @@ export default function DossierPage() {
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function DossierPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-canvas flex items-center justify-center text-sm text-ink-secondary">
+          Loading Encrypted Tenancy Dossier Vault...
+        </div>
+      }
+    >
+      <DossierPageContent />
+    </Suspense>
   );
 }

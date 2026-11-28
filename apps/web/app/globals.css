@@ -95,4 +95,62 @@
     width: 0px;
     height: 0px;
   }
+
+  /* Accessible visually-hidden utility keeping live regions & skip links in accessibility tree */
+  .visually-hidden:where(:not(:focus-within, :active)) {
+    position: absolute !important;
+    clip-path: inset(50%) !important;
+    overflow: hidden !important;
+    width: 1px !important;
+    height: 1px !important;
+    margin: -1px !important;
+    padding: 0 !important;
+    border: 0 !important;
+    white-space: nowrap !important;
+  }
+
+  /* Smooth editorial dropdown & reveal transition */
+  .animate-fade-in {
+    animation: rpFadeIn 0.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+  }
+}
+
+@keyframes rpFadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(-4px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Deferred post-interaction validation styling (:user-invalid / :user-valid with fallback class support) */
+.rp-field-input:is(:user-invalid, .user-invalid-fallback) {
+  border-color: #bd5338 !important;
+  background-color: #fdf1ee !important;
+}
+
+.rp-field-input:is(:user-valid, .user-valid-fallback) {
+  border-color: rgba(44, 74, 62, 0.55);
+}
+
+.rp-error-msg {
+  display: none;
+}
+
+.rp-field-input:is(:user-invalid, .user-invalid-fallback) ~ .rp-error-msg,
+.rp-field-group:has(.rp-field-input:is(:user-invalid, .user-invalid-fallback)) > .rp-error-msg {
+  display: flex;
+}
+
+.rp-field-group:has(.rp-field-input:is(:user-invalid, .user-invalid-fallback)) .rp-rules-list {
+  color: #bd5338;
+  font-weight: 600;
+}
+
+:where(a:any-link, button, input, select, textarea):focus-visible {
+  outline: 2px solid #2c4a3e;
+  outline-offset: 2px;
 }

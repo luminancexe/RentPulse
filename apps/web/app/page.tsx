@@ -1,36 +1,47 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { 
-  MapPin, 
-  Calendar, 
-  Users, 
-  Search, 
-  Heart, 
-  ChevronRight, 
-  Home, 
-  User, 
-  Star, 
-  Bed, 
-  Bath, 
-  CheckCircle2, 
+import { useRouter } from "next/navigation";
+import {
+  MapPin,
+  Calendar,
+  Users,
+  Search,
+  Heart,
+  ChevronRight,
+  Home,
+  User,
+  Star,
+  Bed,
+  Bath,
+  CheckCircle2,
   Sparkles,
   ShieldCheck,
   ChevronDown,
   Building,
-  Key,
   FileCheck2,
-  SlidersHorizontal,
   Flame,
-  ArrowRight
+  Minus,
+  Plus,
 } from "lucide-react";
+import {
+  PROPERTIES_CHANGE_EVENT,
+  RentPulseSessionUser,
+  SESSION_CHANGE_EVENT,
+  getCustomProperties,
+  getSavedWishlistIds,
+  getSessionUser,
+  toggleSavedWishlistId,
+} from "@/lib/rentpulse-store";
 
 interface Property {
   id: string;
   title: string;
   location: string;
+  searchHint: string;
+  mode: "entire_apartment" | "shared_room";
   image: string;
   bedrooms: number;
   bathrooms: number;
@@ -49,6 +60,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-1",
     title: "DAMAC Majestine Residence",
     location: "Dhanmondi Road 8A, Dhaka",
+    searchHint: "Dhanmondi",
+    mode: "entire_apartment",
     image: "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 5,
     bathrooms: 4,
@@ -64,6 +77,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-2",
     title: "The Glass Penthouse Suite",
     location: "Block C, Bashundhara R/A, Dhaka",
+    searchHint: "Bashundhara",
+    mode: "shared_room",
     image: "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 4,
     bathrooms: 4,
@@ -79,6 +94,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-3",
     title: "Nordic Terrace Lakeview Flat",
     location: "Road 71, Gulshan-2, Dhaka",
+    searchHint: "Gulshan",
+    mode: "entire_apartment",
     image: "https://images.unsplash.com/photo-1600566753376-12c8ab7fb75b?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 5,
     bathrooms: 4,
@@ -94,6 +111,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-4",
     title: "Rosewood Courtyard Villa",
     location: "Avenue 3, Mirpur DOHS, Dhaka",
+    searchHint: "Mirpur",
+    mode: "entire_apartment",
     image: "https://images.unsplash.com/photo-1600585154526-990dced4db0d?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 5,
     bathrooms: 4,
@@ -109,6 +128,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-5",
     title: "The Diplomatic Skyline Studio",
     location: "Road 11, Banani, Dhaka",
+    searchHint: "Banani",
+    mode: "shared_room",
     image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 2,
     bathrooms: 2,
@@ -124,6 +145,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-6",
     title: "Botanical Garden Corner Flat",
     location: "Sector 4, Uttara, Dhaka",
+    searchHint: "Uttara",
+    mode: "entire_apartment",
     image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 4,
     bathrooms: 3,
@@ -139,6 +162,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-7",
     title: "The University Courtyard Seat",
     location: "Block D, Bashundhara R/A, Dhaka",
+    searchHint: "Bashundhara",
+    mode: "shared_room",
     image: "https://images.unsplash.com/photo-1598928506311-c55ded91a20c?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 1,
     bathrooms: 1,
@@ -154,6 +179,8 @@ const FEATURED_PROPERTIES: Property[] = [
     id: "prop-8",
     title: "Lakefront Sunset Penthouse",
     location: "Baridhara Diplomatic Zone, Dhaka",
+    searchHint: "Gulshan",
+    mode: "entire_apartment",
     image: "https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?q=80&w=1000&auto=format&fit=crop",
     bedrooms: 5,
     bathrooms: 5,
@@ -170,46 +197,145 @@ const FEATURED_PROPERTIES: Property[] = [
 const NEIGHBORHOODS = [
   {
     name: "Dhanmondi",
+    filterKey: "Dhanmondi",
     listingsCount: "148 Verified Homes",
     image: "https://images.unsplash.com/photo-1582407947304-fd86f028f716?q=80&w=800&auto=format&fit=crop",
     commute: "Near University Clusters",
   },
   {
     name: "Gulshan & Banani",
+    filterKey: "Gulshan",
     listingsCount: "215 Premium Flats",
     image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?q=80&w=800&auto=format&fit=crop",
     commute: "Commercial District Hub",
   },
   {
     name: "Bashundhara R/A",
+    filterKey: "Bashundhara",
     listingsCount: "192 Student & Bachelor Flats",
     image: "https://images.unsplash.com/photo-1460317442991-0ec209397118?q=80&w=800&auto=format&fit=crop",
     commute: "NSU / IUB / AIUB Radius",
   },
   {
     name: "Mirpur DOHS",
+    filterKey: "Mirpur",
     listingsCount: "110 Gated Family Flats",
     image: "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?q=80&w=800&auto=format&fit=crop",
     commute: "Secure Residential Gated",
   },
 ];
 
+const MOVE_IN_OPTIONS = [
+  "Flexible / Immediate",
+  "1st of Next Month",
+  "6-Month Semester",
+  "12-Month Lease",
+];
+
 export default function HomePage() {
+  const router = useRouter();
+  const searchBarRef = useRef<HTMLDivElement>(null);
+
   const [locationQuery, setLocationQuery] = useState("");
+  const [moveInLabel, setMoveInLabel] = useState(MOVE_IN_OPTIONS[0]);
+  const [searchMode, setSearchMode] = useState<"entire_apartment" | "shared_room">("entire_apartment");
+  const [adultsCount, setAdultsCount] = useState(2);
+  const [roomsCount, setRoomsCount] = useState(1);
+  const [openPopover, setOpenPopover] = useState<"schedule" | "guests" | null>(null);
+
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [savedIds, setSavedIds] = useState<string[]>([]);
+  const [sessionUser, setSessionUser] = useState<RentPulseSessionUser | null>(null);
+  const [customListings, setCustomListings] = useState<Property[]>([]);
+
+  useEffect(() => {
+    const syncState = () => {
+      setSessionUser(getSessionUser());
+      setSavedIds(getSavedWishlistIds());
+      const custom = getCustomProperties().map((item): Property => ({
+        id: item.id,
+        title: item.title,
+        location: `${item.blockSector}, ${item.district}`,
+        searchHint: item.blockSector,
+        mode: item.mode,
+        image:
+          item.images[0] ||
+          "https://images.unsplash.com/photo-1600585154340-be6161a56a0c?q=80&w=1000&auto=format&fit=crop",
+        bedrooms: item.bedRooms,
+        bathrooms: item.bathRooms,
+        wc: item.bathRooms,
+        originalPrice: Math.round(item.costBreakdown.baseRent * 1.1),
+        discountedPrice: item.costBreakdown.baseRent,
+        rating: item.landlordTrustScore || 4.9,
+        reviewsCount: 1,
+        verified: item.isVerifiedLessor,
+        category: item.mode === "shared_room" ? "shared" : "apartment",
+      }));
+      setCustomListings(custom);
+    };
+
+    syncState();
+    window.addEventListener(SESSION_CHANGE_EVENT, syncState);
+    window.addEventListener(PROPERTIES_CHANGE_EVENT, syncState);
+    window.addEventListener("storage", syncState);
+    return () => {
+      window.removeEventListener(SESSION_CHANGE_EVENT, syncState);
+      window.removeEventListener(PROPERTIES_CHANGE_EVENT, syncState);
+      window.removeEventListener("storage", syncState);
+    };
+  }, []);
+
+  // Dismiss hero search popovers on outside click or Escape
+  useEffect(() => {
+    if (!openPopover) return;
+    const handlePointerDown = (e: MouseEvent) => {
+      if (searchBarRef.current && !searchBarRef.current.contains(e.target as Node)) {
+        setOpenPopover(null);
+      }
+    };
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpenPopover(null);
+    };
+    document.addEventListener("mousedown", handlePointerDown);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => {
+      document.removeEventListener("mousedown", handlePointerDown);
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [openPopover]);
 
   const toggleSave = (id: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    setSavedIds((prev) => 
-      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
-    );
+    setSavedIds(toggleSavedWishlistId(id));
   };
 
-  const filteredProperties = selectedCategory === "all"
-    ? FEATURED_PROPERTIES
-    : FEATURED_PROPERTIES.filter((p) => p.category === selectedCategory);
+  const handleHeroSearch = (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    const params = new URLSearchParams();
+    params.set("mode", searchMode);
+    if (locationQuery.trim()) {
+      params.set("q", locationQuery.trim());
+    }
+    if (roomsCount >= 4) {
+      params.set("beds", "4+");
+    } else if (roomsCount > 1) {
+      params.set("beds", String(roomsCount));
+    }
+    params.set("moveIn", moveInLabel);
+    setOpenPopover(null);
+    router.push(`/properties?${params.toString()}`);
+  };
+
+  const mergedProperties = useMemo(
+    () => [...customListings, ...FEATURED_PROPERTIES],
+    [customListings]
+  );
+
+  const filteredProperties =
+    selectedCategory === "all"
+      ? mergedProperties
+      : mergedProperties.filter((p) => p.category === selectedCategory);
 
   return (
     <div className="min-h-screen bg-canvas text-ink-primary font-sans antialiased selection:bg-forest selection:text-white">
@@ -284,16 +410,19 @@ export default function HomePage() {
 
           {/* Right Header Actions */}
           <div className="flex items-center gap-3 sm:gap-5 shrink-0">
-            <Link 
-              href="#" 
+            <Link
+              href="/auth"
+              aria-label={sessionUser ? `Account: ${sessionUser.fullName}` : "Register or Login"}
               className="flex items-center gap-2 text-sm font-medium text-white/90 hover:text-amber-100 transition-colors duration-200 group shrink-0"
             >
               <User className="w-4 h-4 transition-colors duration-200 group-hover:text-amber-100 shrink-0" />
-              <span className="hidden sm:inline">Register / Login</span>
+              <span className="hidden sm:inline max-w-[160px] truncate">
+                {sessionUser ? sessionUser.fullName : "Register / Login"}
+              </span>
             </Link>
 
             <Link
-              href="#"
+              href="/list-property"
               className="flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-semibold shadow-lg transition-all active:scale-[0.98] shrink-0 whitespace-nowrap"
             >
               <Home className="w-4 h-4 shrink-0" />
@@ -319,57 +448,190 @@ export default function HomePage() {
         </div>
 
         {/* 3. FLOATING GLASS SEARCH BAR (Wide & Immersive) */}
-        <div className="relative z-30 w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 pb-8 sm:pb-12">
-          <div className="w-full max-w-[1400px] mx-auto bg-neutral-900/55 backdrop-blur-2xl border border-white/20 shadow-2xl rounded-2xl p-3 sm:p-3.5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-              
-              {/* Where to Input */}
-              <div className="sm:col-span-1 lg:col-span-4 bg-white rounded-xl px-4 py-3.5 flex items-center gap-3 shadow-sm min-w-0">
-                <MapPin className="w-4 h-4 text-ink-secondary shrink-0" />
-                <input
-                  type="text"
-                  placeholder="Where to?"
-                  value={locationQuery}
-                  onChange={(e) => setLocationQuery(e.target.value)}
-                  className="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-tertiary focus:outline-none min-w-0"
-                />
-              </div>
-
-              {/* Check in / Check out Date Dropdown */}
-              <div className="sm:col-span-1 lg:col-span-3 bg-white rounded-xl px-4 py-3.5 flex items-center justify-between shadow-sm cursor-pointer hover:bg-white/95 transition-colors min-w-0">
-                <div className="flex items-center gap-2.5 min-w-0 truncate">
-                  <Calendar className="w-4 h-4 text-ink-secondary shrink-0" />
-                  <span className="text-xs xl:text-sm text-ink-secondary truncate">
-                    Check in — Check out
-                  </span>
+        <div ref={searchBarRef} className="relative z-30 w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 pb-8 sm:pb-12">
+          <search>
+            <form
+              action="/properties"
+              method="GET"
+              onSubmit={handleHeroSearch}
+              className="w-full max-w-[1400px] mx-auto bg-neutral-900/55 backdrop-blur-2xl border border-white/20 shadow-2xl rounded-2xl p-3 sm:p-3.5"
+            >
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
+                {/* Where to Input */}
+                <div className="sm:col-span-1 lg:col-span-4 bg-white rounded-xl px-4 py-3.5 flex items-center gap-3 shadow-sm min-w-0">
+                  <MapPin className="w-4 h-4 text-ink-secondary shrink-0" />
+                  <input
+                    type="search"
+                    name="q"
+                    aria-label="Where to in Dhaka"
+                    placeholder="Where to? (e.g. Bashundhara, Dhanmondi)"
+                    value={locationQuery}
+                    onChange={(e) => setLocationQuery(e.target.value)}
+                    className="w-full bg-transparent text-sm text-ink-primary placeholder:text-ink-tertiary focus:outline-none min-w-0"
+                  />
                 </div>
-                <ChevronDown className="w-4 h-4 text-ink-tertiary shrink-0 ml-1.5" />
-              </div>
 
-              {/* Guests / Rooms Selector */}
-              <div className="sm:col-span-1 lg:col-span-3 bg-white rounded-xl px-4 py-3.5 flex items-center justify-between shadow-sm cursor-pointer hover:bg-white/95 transition-colors min-w-0">
-                <div className="flex items-center gap-2.5 min-w-0 truncate">
-                  <Users className="w-4 h-4 text-ink-secondary shrink-0" />
-                  <span className="text-xs xl:text-sm text-ink-secondary truncate">
-                    2 Adults • 0 Children • 1 Room
-                  </span>
+                {/* Move-in / Tenure Selector Popover */}
+                <div className="relative sm:col-span-1 lg:col-span-3 min-w-0">
+                  <button
+                    type="button"
+                    aria-expanded={openPopover === "schedule"}
+                    onClick={() =>
+                      setOpenPopover((prev) => (prev === "schedule" ? null : "schedule"))
+                    }
+                    className="w-full bg-white rounded-xl px-4 py-3.5 flex items-center justify-between shadow-sm cursor-pointer hover:bg-white/95 transition-colors text-left"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0 truncate">
+                      <Calendar className="w-4 h-4 text-ink-secondary shrink-0" />
+                      <span className="text-xs xl:text-sm text-ink-primary font-medium truncate">
+                        {moveInLabel}
+                      </span>
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-ink-tertiary shrink-0 ml-1.5" />
+                  </button>
+
+                  {openPopover === "schedule" && (
+                    <div className="absolute left-0 right-0 bottom-full mb-2 bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in">
+                      {MOVE_IN_OPTIONS.map((option) => (
+                        <button
+                          key={option}
+                          type="button"
+                          onClick={() => {
+                            setMoveInLabel(option);
+                            setOpenPopover(null);
+                          }}
+                          className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                            moveInLabel === option
+                              ? "bg-forest-light text-forest font-semibold"
+                              : "text-ink-primary hover:bg-muted-sand/70"
+                          }`}
+                        >
+                          {option}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
-                <ChevronDown className="w-4 h-4 text-ink-tertiary shrink-0 ml-1.5" />
-              </div>
 
-              {/* Search Button */}
-              <div className="sm:col-span-1 lg:col-span-2">
-                <Link
-                  href="/properties"
-                  className="w-full h-12 bg-[#0084FF] hover:bg-[#0073E6] text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.97] cursor-pointer whitespace-nowrap"
-                >
-                  <Search className="w-4 h-4 shrink-0" />
-                  <span>Search</span>
-                </Link>
-              </div>
+                {/* Occupants / Mode / Beds Selector Popover */}
+                <div className="relative sm:col-span-1 lg:col-span-3 min-w-0">
+                  <button
+                    type="button"
+                    aria-expanded={openPopover === "guests"}
+                    onClick={() =>
+                      setOpenPopover((prev) => (prev === "guests" ? null : "guests"))
+                    }
+                    className="w-full bg-white rounded-xl px-4 py-3.5 flex items-center justify-between shadow-sm cursor-pointer hover:bg-white/95 transition-colors text-left"
+                  >
+                    <span className="flex items-center gap-2.5 min-w-0 truncate">
+                      <Users className="w-4 h-4 text-ink-secondary shrink-0" />
+                      <span className="text-xs xl:text-sm text-ink-primary font-medium truncate">
+                        {adultsCount} {adultsCount === 1 ? "Resident" : "Residents"} •{" "}
+                        {searchMode === "shared_room" ? "Shared Seat" : "Entire Flat"}
+                        {roomsCount > 1 ? ` • ${roomsCount >= 4 ? "4+" : roomsCount} Beds` : ""}
+                      </span>
+                    </span>
+                    <ChevronDown className="w-4 h-4 text-ink-tertiary shrink-0 ml-1.5" />
+                  </button>
 
-            </div>
-          </div>
+                  {openPopover === "guests" && (
+                    <div className="absolute left-0 right-0 bottom-full mb-2 bg-surface border border-hairline rounded-2xl shadow-hover p-4 z-50 space-y-3.5 animate-fade-in text-ink-primary">
+                      <div>
+                        <span className="block text-[11px] font-bold uppercase tracking-wider text-ink-tertiary mb-1.5">
+                          Rental Mode
+                        </span>
+                        <div className="grid grid-cols-2 gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSearchMode("entire_apartment")}
+                            className={`px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer border ${
+                              searchMode === "entire_apartment"
+                                ? "bg-forest text-canvas border-forest"
+                                : "bg-muted-sand/40 text-ink-secondary border-hairline"
+                            }`}
+                          >
+                            Entire Flat
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setSearchMode("shared_room")}
+                            className={`px-2.5 py-2 rounded-xl text-xs font-semibold cursor-pointer border ${
+                              searchMode === "shared_room"
+                                ? "bg-forest text-canvas border-forest"
+                                : "bg-muted-sand/40 text-ink-secondary border-hairline"
+                            }`}
+                          >
+                            Shared Seat
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold">Residents</span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label="Decrease residents"
+                            onClick={() => setAdultsCount((c) => Math.max(1, c - 1))}
+                            className="w-7 h-7 rounded-full border border-hairline flex items-center justify-center hover:bg-muted-sand cursor-pointer"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-5 text-center font-bold tabular-nums">{adultsCount}</span>
+                          <button
+                            type="button"
+                            aria-label="Increase residents"
+                            onClick={() => setAdultsCount((c) => Math.min(8, c + 1))}
+                            className="w-7 h-7 rounded-full border border-hairline flex items-center justify-center hover:bg-muted-sand cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="flex items-center justify-between text-xs">
+                        <span className="font-semibold">
+                          {searchMode === "shared_room" ? "Seats" : "Bedrooms"}
+                        </span>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            aria-label="Decrease rooms"
+                            onClick={() => setRoomsCount((c) => Math.max(1, c - 1))}
+                            className="w-7 h-7 rounded-full border border-hairline flex items-center justify-center hover:bg-muted-sand cursor-pointer"
+                          >
+                            <Minus className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="w-5 text-center font-bold tabular-nums">
+                            {roomsCount >= 4 ? "4+" : roomsCount}
+                          </span>
+                          <button
+                            type="button"
+                            aria-label="Increase rooms"
+                            onClick={() => setRoomsCount((c) => Math.min(4, c + 1))}
+                            className="w-7 h-7 rounded-full border border-hairline flex items-center justify-center hover:bg-muted-sand cursor-pointer"
+                          >
+                            <Plus className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Search Submit Button */}
+                <div className="sm:col-span-1 lg:col-span-2">
+                  <button
+                    type="submit"
+                    className="w-full h-12 bg-[#0084FF] hover:bg-[#0073E6] text-white rounded-xl font-semibold text-sm flex items-center justify-center gap-2 shadow-md transition-all active:scale-[0.97] cursor-pointer whitespace-nowrap"
+                  >
+                    <Search className="w-4 h-4 shrink-0" />
+                    <span>Search</span>
+                  </button>
+                </div>
+              </div>
+            </form>
+          </search>
         </div>
       </section>
 
@@ -426,89 +688,95 @@ export default function HomePage() {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
           {filteredProperties.map((property) => {
             const isSaved = savedIds.includes(property.id);
+            const cardHref = `/properties?mode=${property.mode}&neighborhood=${encodeURIComponent(
+              property.searchHint
+            )}`;
             return (
-              <div
+              <article
                 key={property.id}
-                className="group bg-surface rounded-2xl border border-hairline overflow-hidden hover:shadow-hover transition-all duration-300 flex flex-col"
+                className="relative group bg-surface rounded-2xl border border-hairline overflow-hidden hover:shadow-hover transition-all duration-300 flex flex-col"
               >
-                {/* Property Image Container (4:3 ratio with rich zoom) */}
-                <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted-sand">
-                  <Image
-                    src={property.image}
-                    alt={property.title}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
+                {/* Top-Right Heart Wishlist Button (sibling outside Link for valid semantics) */}
+                <button
+                  type="button"
+                  onClick={(e) => toggleSave(property.id, e)}
+                  aria-label={isSaved ? "Remove from Wishlist" : "Save to Wishlist"}
+                  aria-pressed={isSaved}
+                  className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/85 hover:bg-white backdrop-blur-md flex items-center justify-center text-ink-secondary hover:text-terracotta shadow-sm transition-all cursor-pointer"
+                >
+                  <Heart
+                    className={`w-4 h-4 transition-colors shrink-0 ${
+                      isSaved ? "fill-terracotta text-terracotta" : ""
+                    }`}
                   />
-                  {/* Verified Badge */}
-                  {property.verified && (
-                    <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[11px] font-semibold text-forest flex items-center gap-1 shadow-sm">
-                      <CheckCircle2 className="w-3.5 h-3.5 text-forest shrink-0" />
-                      <span>Verified Deed</span>
-                    </div>
-                  )}
+                </button>
 
-                  {/* Top-Right Heart Wishlist Button */}
-                  <button
-                    type="button"
-                    onClick={(e) => toggleSave(property.id, e)}
-                    aria-label="Save to Wishlist"
-                    className="absolute top-3 right-3 z-10 w-8 h-8 rounded-full bg-white/80 hover:bg-white backdrop-blur-md flex items-center justify-center text-ink-secondary hover:text-terracotta shadow-sm transition-all cursor-pointer"
-                  >
-                    <Heart 
-                      className={`w-4 h-4 transition-colors shrink-0 ${
-                        isSaved ? "fill-terracotta text-terracotta" : ""
-                      }`} 
+                <Link href={cardHref} className="flex flex-col flex-1">
+                  {/* Property Image Container (4:3 ratio with rich zoom) */}
+                  <div className="relative aspect-[4/3] w-full overflow-hidden bg-muted-sand">
+                    <Image
+                      src={property.image}
+                      alt={property.title}
+                      fill
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, (max-width: 1280px) 33vw, 25vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
                     />
-                  </button>
-                </div>
-
-                {/* Card Info Details */}
-                <div className="p-5 flex-1 flex flex-col justify-between">
-                  <div>
-                    {/* Property Title & Location */}
-                    <h3 className="font-semibold text-base text-ink-primary group-hover:text-[#0084FF] transition-colors truncate">
-                      {property.title}
-                    </h3>
-                    <p className="text-xs text-ink-tertiary mt-1 truncate flex items-center gap-1.5">
-                      <MapPin className="w-3.5 h-3.5 text-ink-tertiary shrink-0" />
-                      <span className="truncate">{property.location}</span>
-                    </p>
-
-                    {/* Bedroom & Bathroom Specs */}
-                    <div className="flex items-center flex-wrap gap-x-3.5 gap-y-1 mt-3.5 text-xs text-ink-secondary">
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Bed className="w-4 h-4 text-ink-tertiary shrink-0" />
-                        <span>{property.bedrooms} Beds</span>
+                    {/* Verified Badge */}
+                    {property.verified && (
+                      <div className="absolute top-3 left-3 z-10 px-2.5 py-1 rounded-full bg-white/90 backdrop-blur-md text-[11px] font-semibold text-forest flex items-center gap-1 shadow-sm">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-forest shrink-0" />
+                        <span>Verified Deed</span>
                       </div>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <Bath className="w-4 h-4 text-ink-tertiary shrink-0" />
-                        <span>{property.bathrooms} Bath • {property.wc} WC</span>
+                    )}
+                  </div>
+
+                  {/* Card Info Details */}
+                  <div className="p-5 flex-1 flex flex-col justify-between">
+                    <div>
+                      {/* Property Title & Location */}
+                      <h3 className="font-semibold text-base text-ink-primary group-hover:text-[#0084FF] transition-colors truncate">
+                        {property.title}
+                      </h3>
+                      <p className="text-xs text-ink-tertiary mt-1 truncate flex items-center gap-1.5">
+                        <MapPin className="w-3.5 h-3.5 text-ink-tertiary shrink-0" />
+                        <span className="truncate">{property.location}</span>
+                      </p>
+
+                      {/* Bedroom & Bathroom Specs */}
+                      <div className="flex items-center flex-wrap gap-x-3.5 gap-y-1 mt-3.5 text-xs text-ink-secondary">
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Bed className="w-4 h-4 text-ink-tertiary shrink-0" />
+                          <span>{property.bedrooms} Beds</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <Bath className="w-4 h-4 text-ink-tertiary shrink-0" />
+                          <span>{property.bathrooms} Bath • {property.wc} WC</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Pricing & Rating Footer */}
+                    <div className="mt-4 pt-3.5 border-t border-hairline flex items-center justify-between gap-2 flex-wrap">
+                      <div className="flex items-baseline gap-1.5 shrink-0">
+                        <span className="text-xs text-ink-tertiary line-through tabular-nums">
+                          ৳ {property.originalPrice.toLocaleString()}
+                        </span>
+                        <span className="text-base sm:text-lg font-bold text-ink-primary tabular-nums">
+                          ৳ {property.discountedPrice.toLocaleString()}
+                        </span>
+                        <span className="text-xs text-ink-secondary font-medium">/ mo</span>
+                      </div>
+
+                      {/* Star Rating Badge */}
+                      <div className="flex items-center gap-1 text-xs font-semibold text-ink-primary shrink-0">
+                        <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
+                        <span>{property.rating}</span>
+                        <span className="text-ink-tertiary font-normal">({property.reviewsCount})</span>
                       </div>
                     </div>
                   </div>
-
-                  {/* Pricing & Rating Footer */}
-                  <div className="mt-4 pt-3.5 border-t border-hairline flex items-center justify-between gap-2 flex-wrap">
-                    <div className="flex items-baseline gap-1.5 shrink-0">
-                      <span className="text-xs text-ink-tertiary line-through tabular-nums">
-                        ৳ {property.originalPrice.toLocaleString()}
-                      </span>
-                      <span className="text-base sm:text-lg font-bold text-ink-primary tabular-nums">
-                        ৳ {property.discountedPrice.toLocaleString()}
-                      </span>
-                      <span className="text-xs text-ink-secondary font-medium">/ mo</span>
-                    </div>
-
-                    {/* Star Rating Badge */}
-                    <div className="flex items-center gap-1 text-xs font-semibold text-ink-primary shrink-0">
-                      <Star className="w-3.5 h-3.5 fill-amber-400 text-amber-400 shrink-0" />
-                      <span>{property.rating}</span>
-                      <span className="text-ink-tertiary font-normal">({property.reviewsCount})</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
+                </Link>
+              </article>
             );
           })}
         </div>
@@ -527,17 +795,18 @@ export default function HomePage() {
               Explore Popular Dhaka Neighborhoods
             </h2>
           </div>
-          <Link href="#" className="text-sm font-semibold text-ink-secondary hover:text-ink-primary flex items-center gap-1 shrink-0 whitespace-nowrap">
-            <span>View all 18 areas</span>
+          <Link href="/properties" className="text-sm font-semibold text-ink-secondary hover:text-ink-primary flex items-center gap-1 shrink-0 whitespace-nowrap">
+            <span>View all Dhaka clusters</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </Link>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {NEIGHBORHOODS.map((item) => (
-            <div
+            <Link
               key={item.name}
-              className="group relative h-64 rounded-2xl overflow-hidden shadow-sm cursor-pointer border border-hairline"
+              href={`/properties?neighborhood=${encodeURIComponent(item.filterKey)}`}
+              className="group relative h-64 rounded-2xl overflow-hidden shadow-sm cursor-pointer border border-hairline block"
             >
               <Image
                 src={item.image}
@@ -554,7 +823,7 @@ export default function HomePage() {
                 <h3 className="font-editorial text-xl font-bold truncate">{item.name}</h3>
                 <p className="text-xs text-white/80 mt-0.5 truncate">{item.listingsCount}</p>
               </div>
-            </div>
+            </Link>
           ))}
         </div>
       </section>
@@ -654,11 +923,11 @@ export default function HomePage() {
                 For Renters
               </h4>
               <ul className="space-y-2 text-ink-secondary">
-                <li><Link href="#" className="hover:text-ink-primary">Entire Family Flats</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Student & Bachelor Seats</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Roommate Compatibility Quiz</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Digital Tenancy Dossier</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Inspection Booking</Link></li>
+                <li><Link href="/properties?mode=entire_apartment" className="hover:text-ink-primary">Entire Family Flats</Link></li>
+                <li><Link href="/properties?mode=shared_room" className="hover:text-ink-primary">Student &amp; Bachelor Seats</Link></li>
+                <li><Link href="/roommates" className="hover:text-ink-primary">Roommate Compatibility Quiz</Link></li>
+                <li><Link href="/dossier" className="hover:text-ink-primary">Digital Tenancy Dossier</Link></li>
+                <li><Link href="/schedule" className="hover:text-ink-primary">Inspection Booking</Link></li>
               </ul>
             </div>
 
@@ -667,24 +936,24 @@ export default function HomePage() {
                 For Property Owners
               </h4>
               <ul className="space-y-2 text-ink-secondary">
-                <li><Link href="#" className="hover:text-ink-primary">List a Residential Unit</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Title Deed Verification</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Pre-Screened Tenant Pipeline</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Bilingual Digital Leases</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">DMP CIMS Police Filing</Link></li>
+                <li><Link href="/list-property" className="hover:text-ink-primary">List a Residential Unit</Link></li>
+                <li><Link href="/landlord/verify" className="hover:text-ink-primary">Title Deed Verification</Link></li>
+                <li><Link href="/dossier?tab=landlord_inspector" className="hover:text-ink-primary">Pre-Screened Tenant Pipeline</Link></li>
+                <li><Link href="/lease" className="hover:text-ink-primary">Bilingual Digital Leases</Link></li>
+                <li><Link href="/police-verification" className="hover:text-ink-primary">DMP CIMS Police Filing</Link></li>
               </ul>
             </div>
 
             <div>
               <h4 className="font-bold text-ink-primary uppercase tracking-wider text-[11px] mb-3">
-                Legal & Compliance
+                Legal &amp; Compliance
               </h4>
               <ul className="space-y-2 text-ink-secondary">
-                <li><Link href="#" className="hover:text-ink-primary">DMP CIMS Guidelines</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Tenancy Agreement Standards</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Data Privacy & Security</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Terms of Service</Link></li>
-                <li><Link href="#" className="hover:text-ink-primary">Dispute Arbitration</Link></li>
+                <li><Link href="/legal#dmp-cims" className="hover:text-ink-primary">DMP CIMS Guidelines</Link></li>
+                <li><Link href="/legal#tenancy-standards" className="hover:text-ink-primary">Tenancy Agreement Standards</Link></li>
+                <li><Link href="/legal#privacy" className="hover:text-ink-primary">Data Privacy &amp; Security</Link></li>
+                <li><Link href="/legal#terms" className="hover:text-ink-primary">Terms of Service</Link></li>
+                <li><Link href="/legal#arbitration" className="hover:text-ink-primary">Dispute Arbitration</Link></li>
               </ul>
             </div>
           </div>
@@ -692,9 +961,9 @@ export default function HomePage() {
           <div className="pt-8 border-t border-hairline flex flex-col sm:flex-row items-center justify-between text-xs text-ink-tertiary gap-4">
             <p>© {new Date().getFullYear()} RentPulse. All rights reserved.</p>
             <div className="flex items-center gap-6">
-              <Link href="#" className="hover:text-ink-primary">Privacy Policy</Link>
-              <Link href="#" className="hover:text-ink-primary">Terms & Conditions</Link>
-              <Link href="#" className="hover:text-ink-primary">Security Architecture</Link>
+              <Link href="/legal#privacy" className="hover:text-ink-primary">Privacy Policy</Link>
+              <Link href="/legal#terms" className="hover:text-ink-primary">Terms &amp; Conditions</Link>
+              <Link href="/legal#security" className="hover:text-ink-primary">Security Architecture</Link>
             </div>
           </div>
         </div>

@@ -1,24 +1,23 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
+import { useSearchParams } from "next/navigation";
 import {
   LayoutGrid,
   Map as MapIcon,
   Home,
   Users,
   Search,
-  CheckCircle2,
   CalendarCheck,
   ChevronLeft,
-  Scale,
-  CreditCard,
-  FileCheck2,
+  PlusCircle,
+  User,
+  X,
 } from "lucide-react";
 import { SegmentedControl, SegmentOption } from "@/components/ui/SegmentedControl";
 import { EditorialButton } from "@/components/ui/EditorialButton";
-import { GlassBadge } from "@/components/ui/GlassBadge";
 import {
   PropertyCard,
   CostBreakdownDrawer,
@@ -34,25 +33,96 @@ import {
   ViewingAppointment,
   INITIAL_VIEWING_APPOINTMENTS,
 } from "@/lib/viewing-calendar";
+import {
+  PROPERTIES_CHANGE_EVENT,
+  RentPulseSessionUser,
+  SESSION_CHANGE_EVENT,
+  getCustomProperties,
+  getSessionUser,
+} from "@/lib/rentpulse-store";
 
 type ModeType = "entire_apartment" | "shared_room";
 type ViewLayout = "grid" | "split_map";
 
-export default function PropertiesDiscoveryPage() {
-  const [activeMode, setActiveMode] = useState<ModeType>("entire_apartment");
+function normalizeNeighborhoodParam(raw: string | null): string {
+  if (!raw || raw === "all") return "all";
+  const lower = raw.toLowerCase();
+  if (lower.includes("dhanmondi")) return "Dhanmondi";
+  if (lower.includes("bashundhara")) return "Bashundhara";
+  if (lower.includes("gulshan")) return "Gulshan";
+  if (lower.includes("banani")) return "Banani";
+  if (lower.includes("mirpur")) return "Mirpur";
+  if (lower.includes("uttara")) return "Uttara";
+  return raw;
+}
+
+function PropertiesDiscoveryContent() {
+  const searchParams = useSearchParams();
+  const initialModeParam = searchParams.get("mode");
+  const initialNeighborhoodParam = searchParams.get("neighborhood");
+  const initialBedsParam = searchParams.get("beds");
+  const initialQueryParam = searchParams.get("q") || "";
+
+  const [activeMode, setActiveMode] = useState<ModeType>(
+    initialModeParam === "shared_room" ? "shared_room" : "entire_apartment"
+  );
   const [viewLayout, setViewLayout] = useState<ViewLayout>("grid");
   const [activeBreakdownProperty, setActiveBreakdownProperty] = useState<PropertyListingItem | null>(null);
   const [activeViewingProperty, setActiveViewingProperty] = useState<PropertyListingItem | null>(null);
   const [viewingAppointments, setViewingAppointments] = useState<ViewingAppointment[]>(INITIAL_VIEWING_APPOINTMENTS);
   const [selectedMapProperty, setSelectedMapProperty] = useState<PropertyListingItem | null>(null);
   const [bookingToast, setBookingToast] = useState<string | null>(null);
+  const [searchQuery, setSearchQuery] = useState<string>(initialQueryParam);
+  const [customProperties, setCustomProperties] = useState<PropertyListingItem[]>([]);
+  const [sessionUser, setSessionUser] = useState<RentPulseSessionUser | null>(null);
 
   const [filters, setFilters] = useState<FilterState>({
-    neighborhood: "all",
-    bedrooms: "all",
+    neighborhood: normalizeNeighborhoodParam(initialNeighborhoodParam),
+    bedrooms: initialBedsParam || "all",
     sortBy: "recommended",
     verifiedOnly: false,
   });
+
+  // Sync URL query updates cleanly when navigating within app
+  useEffect(() => {
+    if (initialModeParam === "shared_room" || initialModeParam === "entire_apartment") {
+      setActiveMode(initialModeParam);
+    }
+    if (initialNeighborhoodParam) {
+      setFilters((prev) => ({
+        ...prev,
+        neighborhood: normalizeNeighborhoodParam(initialNeighborhoodParam),
+      }));
+    }
+    if (initialBedsParam) {
+      setFilters((prev) => ({ ...prev, bedrooms: initialBedsParam }));
+    }
+    if (initialQueryParam) {
+      setSearchQuery(initialQueryParam);
+    }
+  }, [initialModeParam, initialNeighborhoodParam, initialBedsParam, initialQueryParam]);
+
+  // Load user-published listings & session user from local store
+  useEffect(() => {
+    const syncLocal = () => {
+      setCustomProperties(getCustomProperties());
+      setSessionUser(getSessionUser());
+    };
+    syncLocal();
+    window.addEventListener(PROPERTIES_CHANGE_EVENT, syncLocal);
+    window.addEventListener(SESSION_CHANGE_EVENT, syncLocal);
+    window.addEventListener("storage", syncLocal);
+    return () => {
+      window.removeEventListener(PROPERTIES_CHANGE_EVENT, syncLocal);
+      window.removeEventListener(SESSION_CHANGE_EVENT, syncLocal);
+      window.removeEventListener("storage", syncLocal);
+    };
+  }, []);
+
+  const allProperties = useMemo(
+    () => [...customProperties, ...MOCK_PROPERTIES],
+    [customProperties]
+  );
 
   const modeOptions: SegmentOption<ModeType>[] = [
     {
@@ -71,18 +141,35 @@ export default function PropertiesDiscoveryPage() {
 
   // Filter & Sort Logic
   const filteredProperties = useMemo(() => {
-    return MOCK_PROPERTIES.filter((item) => {
+    const q = searchQuery.trim().toLowerCase();
+    return allProperties.filter((item) => {
       // 1. Filter by mode (Entire vs Shared)
       if (item.mode !== activeMode) return false;
 
-      // 2. Filter by neighborhood
+      // 2. Text search query (?q=)
+      if (q) {
+        const haystack = [
+          item.title,
+          item.subtitle,
+          item.thana,
+          item.blockSector,
+          item.roadNumber || "",
+          item.nearestLandmark?.name || "",
+        ]
+          .join(" ")
+          .toLowerCase();
+        if (!haystack.includes(q)) return false;
+      }
+
+      // 3. Filter by neighborhood
       if (filters.neighborhood !== "all") {
-        const matchesThana = item.thana.toLowerCase().includes(filters.neighborhood.toLowerCase());
-        const matchesBlock = item.blockSector.toLowerCase().includes(filters.neighborhood.toLowerCase());
+        const target = filters.neighborhood.toLowerCase();
+        const matchesThana = item.thana.toLowerCase().includes(target);
+        const matchesBlock = item.blockSector.toLowerCase().includes(target);
         if (!matchesThana && !matchesBlock) return false;
       }
 
-      // 3. Filter by bedrooms / seats
+      // 4. Filter by bedrooms / seats
       if (filters.bedrooms !== "all") {
         if (filters.bedrooms === "4+") {
           if (item.bedRooms < 4) return false;
@@ -91,7 +178,7 @@ export default function PropertiesDiscoveryPage() {
         }
       }
 
-      // 4. Verified Lessor
+      // 5. Verified Lessor
       if (filters.verifiedOnly && !item.isVerifiedLessor) return false;
 
       return true;
@@ -107,7 +194,7 @@ export default function PropertiesDiscoveryPage() {
       }
       return 0; // Default curated order
     });
-  }, [activeMode, filters]);
+  }, [allProperties, activeMode, filters, searchQuery]);
 
   const handleScheduleViewing = (prop: PropertyListingItem) => {
     setActiveViewingProperty(prop);
@@ -166,8 +253,25 @@ export default function PropertiesDiscoveryPage() {
             />
           </div>
 
-          {/* View Mode Toggle (Grid vs Split Map) & Ecosystem Dropdown */}
-          <div className="flex items-center gap-3 shrink-0">
+          {/* View Mode Toggle (Grid vs Split Map), List Property & Ecosystem Dropdown */}
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Link
+              href="/list-property"
+              className="hidden xl:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold shadow-subtle transition-all whitespace-nowrap"
+            >
+              <PlusCircle className="w-3.5 h-3.5" />
+              <span>List Property</span>
+            </Link>
+
+            <Link
+              href="/auth"
+              aria-label={sessionUser ? `Signed in as ${sessionUser.fullName}` : "Register or Login"}
+              className="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-full border border-hairline bg-surface hover:bg-muted-sand text-xs font-semibold text-ink-primary transition-colors max-w-[140px]"
+            >
+              <User className="w-3.5 h-3.5 text-forest shrink-0" />
+              <span className="truncate">{sessionUser ? sessionUser.fullName : "Login"}</span>
+            </Link>
+
             {/* Ecosystem Navigation Dropdown */}
             <EcosystemNavMenu currentPath="/properties" />
 
@@ -242,7 +346,20 @@ export default function PropertiesDiscoveryPage() {
           </div>
 
           {/* Filter Toolbar */}
-          <div className="mt-6 pt-6 border-t border-hairline">
+          <div className="mt-6 pt-6 border-t border-hairline space-y-3">
+            {searchQuery.trim() && (
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-forest-light text-forest text-xs font-semibold border border-forest/20">
+                <span>Search query: &ldquo;{searchQuery}&rdquo;</span>
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  aria-label="Clear search query"
+                  className="hover:text-forest-hover cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            )}
             <FilterToolbar
               filters={filters}
               onChange={setFilters}
@@ -270,14 +387,15 @@ export default function PropertiesDiscoveryPage() {
             <EditorialButton
               variant="outline"
               size="sm"
-              onClick={() =>
+              onClick={() => {
+                setSearchQuery("");
                 setFilters({
                   neighborhood: "all",
                   bedrooms: "all",
                   sortBy: "recommended",
                   verifiedOnly: false,
-                })
-              }
+                });
+              }}
             >
               Reset All Filters
             </EditorialButton>
@@ -349,5 +467,19 @@ export default function PropertiesDiscoveryPage() {
         onAppointmentBooked={handleAppointmentBooked}
       />
     </div>
+  );
+}
+
+export default function PropertiesDiscoveryPage() {
+  return (
+    <Suspense
+      fallback={
+        <div className="min-h-screen bg-canvas flex items-center justify-center text-sm text-ink-secondary">
+          Loading Dhaka Spatial Discovery Feed...
+        </div>
+      }
+    >
+      <PropertiesDiscoveryContent />
+    </Suspense>
   );
 }
