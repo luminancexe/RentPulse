@@ -4,7 +4,7 @@
 
 RentPulse is an enterprise-grade PropTech ecosystem and Business Information System (BIS) engineered to eliminate structural trust deficits, information asymmetry, and cohabitation friction in urban residential rental markets. 
 
-The project is architected as a modern multi-tier cloud platform with a strong focus on **geospatial search (PostGIS 3.4), vector-based compatibility matching (Python FastAPI), relational integrity (PostgreSQL 16, 27 normalized tables), cryptographic document verification, statutory police reporting (DMP CIMS), and a tactile editorial boutique hotel design system**.
+The project is architected as a modern multi-tier cloud platform built with **Next.js 16.4.6 (React 19), React Native Expo (`~52.0.37`), geospatial search (PostGIS 3.4), relational integrity (PostgreSQL 16, 27 normalized tables), cryptographic document verification (SHA-256 & AES-GCM 256), statutory police reporting (DMP CIMS), strict Role-Based Access Control (RBAC), and a tactile editorial boutique hotel design system**.
 
 ---
 
@@ -94,7 +94,7 @@ RentPulse directly resolves five systemic friction points inherent to urban resi
 
 ## 🧩 Core Capabilities
 
-The completed RentPulse ecosystem is planned to provide:
+The RentPulse ecosystem provides:
 
 ### Dual-Mode Persona Discovery
 - **Entire Apartment Mode:** Curated multi-bedroom flat leases with school catchment zones, building security specs, and family-oriented amenities.
@@ -123,6 +123,52 @@ The completed RentPulse ecosystem is planned to provide:
 - **Bilingual Lease Generation:** Legally structured PDF contracts in Bangla and English compliant with the Premises Rent Control Act, 1991.
 - **DMP CIMS Statutory Export:** Automated generation and validation of Dhaka Metropolitan Police Citizen Information Management System (CIMS) Form-2 tenant registration.
 - **Multi-Rail Rent Ledger:** Real-time double-entry ledger with instant checkout via debit/credit cards (Visa, Mastercard, AMEX) and mobile financial services (bKash, Nagad), complete with statutory digital rent receipts (*বাড়ি ভাড়ার মানি রিসিট*).
+- **Compliance Admin Panel (`/admin`):** Dedicated operations console to audit pending SHA-256 title deeds (approve, revoke, flag fraud), moderate and suspend/restore listings, toggle owner KYC verification, and inspect statutory readiness.
+
+---
+
+## 🔐 Role-Based Access Control (RBAC)
+
+RentPulse enforces strict authentication and role boundaries on both the Next.js web portal (`RoleAccessGate` + zero-leak SSR gates) and React Native mobile client:
+
+| Surface / Route | Access Level | Notes |
+| :--- | :--- | :--- |
+| `/`, `/properties`, `/roommates`, `/auth`, `/login`, `/register`, `/legal`, `/api/health` | **Public** | Suspended listings filtered out automatically; zero private PII exposed. |
+| `/dossier`, `/lease`, `/police-verification`, `/ledger` | **Authenticated** (`renter`, `landlord`, `admin`) | Private Form-2 PII, NIDs, leases, receipts, and encrypted vaults; `/dossier` **"2. Landlord Review"** tab restricted to `landlord` / `admin`. |
+| `/list-property`, `/properties/new` | **Landlord Only** (`landlord`) | Publishing units & submitting deeds hidden from and blocked for Renters and Admins. |
+| `/schedule` (Web) / `ScheduleScreen` (Mobile) | **Landlord Only** (`landlord`) | Inspection schedule, visitor details & calendar exports hidden from Renters and Admins (Renters book/inquire from listings without viewing schedules). |
+| `/admin`, `/landlord/verify` (Web) / `DeedVerifyScreen` (Mobile) | **Admin Only** (`admin`) | Deed SHA-256 registry, trust badge issuance, listing moderation & KYC toggles. |
+
+---
+
+## 🚀 Quick Start & Demo Accounts
+
+### Prerequisites & Local Commands
+```bash
+# 1. Install monorepo dependencies
+npm install
+
+# 2. Run Next.js web app in development or production build
+npm run dev:web
+npm run build:web
+
+# 3. Run automated verification suite (6 suites, 183 checks)
+npm run test:all
+
+# 4. Run React Native Expo mobile app
+npm run dev:mobile
+```
+
+> **Android Release APK:** Binary `.apk` outputs are intentionally excluded from Git via `.gitignore` (`*.apk`) so builds do not bloat repository history. Generate a release APK locally from `apps/mobile/android` with `./gradlew assembleRelease` (outputs `apps/mobile/android/app/build/outputs/apk/release/app-release.apk`).
+
+### Verified Demo Accounts (`/auth`)
+| Persona | Role | Email | Password |
+| :--- | :--- | :--- | :--- |
+| **Sadman Sakib** (NSU Student) | `renter` | `sadman.sakib@nsu.edu` | `DemoUser@2026` |
+| **Alhaj Rafiqul Islam** | `landlord` | `rafiqul.islam@rentpulse.bd` | `DemoOwner@2026` |
+| **Nafisa Chowdhury** | `admin` | `admin@rentpulse.bd` | `AdminPulse@2026` |
+
+- **Mobile Restricted Screen Keys:** **Admin Deed Audit** (`DeedVerifyScreen`) unlocks with `ADMIN-2026` (or `AdminPulse@2026`); **Landlord Viewing Schedule** (`ScheduleScreen`) unlocks with `OWNER-2026` (or `Rafiq@2026`).
 
 ---
 
@@ -131,8 +177,8 @@ The completed RentPulse ecosystem is planned to provide:
 For in-depth technical documentation, design tokens, platform diagrams, and delivery schedules, see the dedicated [ARCHITECTURE.md](ARCHITECTURE.md) specification:
 
 - 🎨 **[Editorial Design System & Visual Philosophy](ARCHITECTURE.md#-editorial-design-system--visual-philosophy)** — Warm alabaster palette tokens (`#FAF8F5`, `#1C1A17`), typography pairing (*Fraunces* + *Plus Jakarta Sans*), and widescreen layout physics.
-- 🏗️ **[Platform Architecture & Subsystems](ARCHITECTURE.md#️-platform-architecture)** — Decoupled client presentation, Node.js API actions, PostgreSQL 16 / PostGIS 3.4 spatial layer, and Python vector matching microservice.
-- 🛠️ **[Planned Technology Stack](ARCHITECTURE.md#️-planned-technology-stack)** — Detailed component breakdown (Next.js 15, React Native Expo, PostGIS, Barikoi Maps, Web Crypto AES-256).
+- 🏗️ **[Platform Architecture & Subsystems](ARCHITECTURE.md#️-platform-architecture)** — Decoupled client presentation, Node.js API actions, PostgreSQL 16 / PostGIS 3.4 spatial layer, and vector matching logic.
+- 🛠️ **[Planned Technology Stack](ARCHITECTURE.md#️-planned-technology-stack)** — Detailed component breakdown (Next.js 16.4.6, React Native Expo, PostGIS, interactive maps, Web Crypto AES-GCM 256).
 - 📋 **[16-Week Project Roadmap & Milestones](ARCHITECTURE.md#-project-roadmap)** — Agile delivery across Phases 1 through 6.
 - 📑 **[Milestone Completion Reports](reports/)** — Comprehensive phase delivery sign-offs, verification logs, and audit criteria across all roadmap phases.
 
@@ -143,22 +189,23 @@ For in-depth technical documentation, design tokens, platform diagrams, and deli
 ```text
 RentPulse/
 ├── apps/
-│   ├── web/                         # Next.js 15 App Router (Editorial Boutique Web Platform)
-│   │   ├── app/                     # Routes: properties/, roommates/, dossier/, landlord/, schedule/, lease/, police-verification/, ledger/
-│   │   ├── components/              # UI Kit: ui/, listings/, matching/, viewing/, navigation/
-│   │   ├── lib/                     # Utilities, crypto vault, DMP CIMS, lease generator, ledger
-│   │   └── styles/                  # Tailwind tokens, typography, CSS variables
-│   └── mobile/                      # React Native Expo (Cross-Platform Mobile App)
+│   ├── web/                         # Next.js 16.4.6 App Router Web Platform (React 19)
+│   │   ├── app/                     # Routes: admin/, api/health/, auth/, dossier/, landlord/verify/, lease/, ledger/, legal/, list-property/, login/, police-verification/, properties/, register/, roommates/, schedule/
+│   │   ├── components/              # UI & Portal Modules: admin/, auth/, listings/, matching/, motion/, navigation/, ui/, viewing/
+│   │   └── lib/                     # Store, crypto vault, deed verifier, DMP CIMS, lease generator, ledger, matching
+│   └── mobile/                      # React Native Expo (~52.0.37) / Android App
 ├── packages/
 │   ├── db/                          # Prisma ORM schema (27 PostgreSQL tables & PostGIS spatial engine)
-│   ├── matching-engine/             # Python FastAPI / TS vector roommate scoring
-│   └── shared-types/                # Shared TypeScript DTOs and API interfaces
-├── config/                          # Tailwind presets, ESLint configs, TypeScript base
+│   └── types/                       # Shared TypeScript interfaces (@rentpulse/types)
+├── .github/workflows/               # Automated CI/CD workflow
 ├── reports/                         # Phase completion reports & audit artifacts
-├── tests/                           # Unified master test runner & subsystem verification suites
-├── .gitignore                       # Multi-stack ignore rules (Node, Next, Expo, Python)
+├── tests/                           # Master test runner, 6 verification suites & Playwright E2E
+├── Dockerfile                       # Multi-stage Node 22 Alpine container build
+├── docker-compose.yml               # Web + PostGIS 3.4 + Redis 7 orchestration
+├── vercel.json                      # Cloud staging & security headers config
+├── .gitignore                       # Multi-stack ignore rules (incl. *.apk binaries)
 ├── ARCHITECTURE.md                  # Design system, platform architecture, tech stack & roadmap
-└── README.md                        # Master overview, mission, domain lifecycle & capabilities
+└── README.md                        # Master overview, RBAC, setup & capabilities
 ```
 
 ---
