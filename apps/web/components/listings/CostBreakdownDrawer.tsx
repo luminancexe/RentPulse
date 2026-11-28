@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X, ShieldCheck, Info, CheckCircle2, Zap, Flame, Droplets, Trash2, Wifi, Building2 } from "lucide-react";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { GlassBadge } from "@/components/ui/GlassBadge";
@@ -42,30 +43,47 @@ export function CostBreakdownDrawer({
     };
   }, [isOpen]);
 
-  if (!isOpen || !listing) return null;
-
-  const { costBreakdown } = listing;
-
-  const depositTotal =
-    costBreakdown.baseRent * (costBreakdown.securityDepositMonths || 1);
-  const advanceTotal =
-    costBreakdown.baseRent * (costBreakdown.advanceRentMonths || 1);
-  const initialMoveInOutlay = depositTotal + advanceTotal;
+  const prefersReduced = useReducedMotion();
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      className="fixed inset-0 z-50 flex justify-end animate-in fade-in duration-200"
-    >
-      {/* Backdrop */}
-      <div
-        onClick={onClose}
-        className="fixed inset-0 bg-ink-primary/50 backdrop-blur-sm transition-opacity"
-      />
+    <AnimatePresence>
+      {isOpen && listing && (() => {
+        const { costBreakdown } = listing;
+        const depositTotal =
+          costBreakdown.baseRent * (costBreakdown.securityDepositMonths || 1);
+        const advanceTotal =
+          costBreakdown.baseRent * (costBreakdown.advanceRentMonths || 1);
+        const initialMoveInOutlay = depositTotal + advanceTotal;
 
-      {/* Slide-over panel */}
-      <div className="relative w-full max-w-lg bg-canvas h-full shadow-2xl flex flex-col z-10 overflow-hidden border-l border-hairline">
+        return (
+          <div
+            key={listing.id}
+            role="dialog"
+            aria-modal="true"
+            className="fixed inset-0 z-50 flex justify-end overflow-hidden"
+          >
+            {/* Backdrop */}
+            <motion.div
+              onClick={onClose}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.22 }}
+              className="fixed inset-0 bg-ink-primary/50 backdrop-blur-sm"
+            />
+
+            {/* Slide-over panel */}
+            <motion.div
+              initial={prefersReduced ? false : { x: "100%" }}
+              animate={{ x: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { x: "100%" }}
+              transition={
+                prefersReduced
+                  ? { duration: 0.12 }
+                  : { type: "spring", stiffness: 390, damping: 36, mass: 0.9 }
+              }
+              className="relative w-full max-w-lg bg-canvas h-full shadow-2xl flex flex-col z-10 overflow-hidden border-l border-hairline"
+            >
         {/* Header */}
         <div className="p-6 pb-4 border-b border-hairline flex items-start justify-between bg-surface">
           <div>
@@ -342,7 +360,10 @@ export function CostBreakdownDrawer({
             Book Viewing
           </EditorialButton>
         </div>
-      </div>
+      </motion.div>
     </div>
+        );
+      })()}
+    </AnimatePresence>
   );
 }

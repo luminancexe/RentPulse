@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef } from "react";
 import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   Compass,
   ChevronDown,
@@ -154,52 +155,61 @@ export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuPro
       </button>
 
       {/* Floating Dropdown Card */}
-      {isOpen && (
-        <div className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in backdrop-blur-xl">
-          <div className="px-2.5 py-1.5 border-b border-hairline mb-1 flex items-center justify-between">
-            <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-ink-tertiary">
-              Portals
-            </span>
-            <span className="text-[10px] text-forest font-semibold">RentPulse</span>
-          </div>
+      <AnimatePresence>
+        {isOpen && (
+          <motion.div
+            initial={{ opacity: 0, y: -6, scale: 0.98 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={{ opacity: 0, y: -4, scale: 0.985 }}
+            transition={{ duration: 0.2, ease: [0.16, 1, 0.3, 1] }}
+            style={{ transformOrigin: "top right" }}
+            className="absolute right-0 mt-2 w-60 max-w-[calc(100vw-2rem)] max-h-[75vh] overflow-y-auto bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 backdrop-blur-xl"
+          >
+            <div className="px-2.5 py-1.5 border-b border-hairline mb-1 flex items-center justify-between">
+              <span className="text-[10px] font-sans font-bold uppercase tracking-wider text-ink-tertiary">
+                Portals
+              </span>
+              <span className="text-[10px] text-forest font-semibold">RentPulse</span>
+            </div>
 
-          <div className="space-y-0.5 py-0.5">
-            {ECOSYSTEM_SERVICES.map((item) => {
-              const Icon = item.icon;
-              const isActive = currentPath === item.href;
+            <div className="space-y-0.5 py-0.5">
+              {ECOSYSTEM_SERVICES.map((item) => {
+                const Icon = item.icon;
+                const isActive = currentPath === item.href;
 
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setIsOpen(false)}
-                  className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all ${
-                    isActive
-                      ? "bg-forest-light text-forest font-semibold border border-forest/20 shadow-subtle"
-                      : "hover:bg-muted-sand/60 text-ink-primary hover:translate-x-0.5"
-                  }`}
-                >
-                  <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    onClick={() => setIsOpen(false)}
+                    className={`flex items-center gap-2.5 px-2.5 py-2 rounded-xl transition-all ${
                       isActive
-                        ? "bg-forest text-canvas"
-                        : "bg-muted-sand text-ink-secondary"
+                        ? "bg-forest-light text-forest font-semibold border border-forest/20 shadow-subtle"
+                        : "hover:bg-muted-sand/60 text-ink-primary hover:translate-x-0.5"
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                  </div>
+                    <div
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 transition-colors ${
+                        isActive
+                          ? "bg-forest text-canvas"
+                          : "bg-muted-sand text-ink-secondary"
+                      }`}
+                    >
+                      <Icon className="w-3.5 h-3.5" />
+                    </div>
 
-                  <span className="text-xs font-sans flex-1 truncate">
-                    {item.label}
-                  </span>
+                    <span className="text-xs font-sans flex-1 truncate">
+                      {item.label}
+                    </span>
 
-                  {isActive && <Check className="w-3.5 h-3.5 text-forest shrink-0" />}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
-      )}
+                    {isActive && <Check className="w-3.5 h-3.5 text-forest shrink-0" />}
+                  </Link>
+                );
+              })}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
     </div>
   );
 }

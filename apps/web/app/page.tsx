@@ -4,6 +4,12 @@ import React, { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, LayoutGroup, motion, useReducedMotion } from "framer-motion";
+import {
+  RevealSection,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/motion/MotionPrimitives";
 import {
   MapPin,
   Calendar,
@@ -234,6 +240,7 @@ const MOVE_IN_OPTIONS = [
 
 export default function HomePage() {
   const router = useRouter();
+  const prefersReduced = useReducedMotion();
   const searchBarRef = useRef<HTMLDivElement>(null);
 
   const [locationQuery, setLocationQuery] = useState("");
@@ -434,21 +441,42 @@ export default function HomePage() {
         {/* 2. HERO HEADLINE & TEXT */}
         <div className="relative z-10 w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 flex-1 flex flex-col justify-center py-10 sm:py-16">
           <div className="max-w-2xl">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-medium tracking-wide mb-4">
+            <motion.div
+              initial={prefersReduced ? false : { opacity: 0.01, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/15 backdrop-blur-md border border-white/20 text-white text-xs font-medium tracking-wide mb-4"
+            >
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               Dhaka Residential Collection • Verified Listings
-            </div>
-            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.15] mb-4 sm:mb-5 drop-shadow-md">
+            </motion.div>
+            <motion.h1
+              initial={prefersReduced ? false : { opacity: 0.9, y: 12 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.05, ease: [0.16, 1, 0.3, 1] }}
+              className="text-3xl sm:text-5xl lg:text-6xl font-bold text-white tracking-tight leading-[1.15] mb-4 sm:mb-5 drop-shadow-md"
+            >
               Find your next stay
-            </h1>
-            <p className="text-sm sm:text-lg text-white/90 font-normal leading-relaxed drop-shadow max-w-xl">
+            </motion.h1>
+            <motion.p
+              initial={prefersReduced ? false : { opacity: 0.01, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.42, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+              className="text-sm sm:text-lg text-white/90 font-normal leading-relaxed drop-shadow max-w-xl"
+            >
               Discover Your Dream Property with Us Where Perfect Meets Possible in Every Home.
-            </p>
+            </motion.p>
           </div>
         </div>
 
         {/* 3. FLOATING GLASS SEARCH BAR (Wide & Immersive) */}
-        <div ref={searchBarRef} className="relative z-30 w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 pb-8 sm:pb-12">
+        <motion.div
+          ref={searchBarRef}
+          initial={prefersReduced ? false : { opacity: 0.01, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          className="relative z-30 w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 pb-8 sm:pb-12"
+        >
           <search>
             <form
               action="/properties"
@@ -487,30 +515,44 @@ export default function HomePage() {
                         {moveInLabel}
                       </span>
                     </span>
-                    <ChevronDown className="w-4 h-4 text-ink-tertiary shrink-0 ml-1.5" />
+                    <ChevronDown
+                      className={`w-4 h-4 text-ink-tertiary shrink-0 ml-1.5 transition-transform duration-200 ${
+                        openPopover === "schedule" ? "rotate-180 text-forest" : ""
+                      }`}
+                    />
                   </button>
 
-                  {openPopover === "schedule" && (
-                    <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50 animate-fade-in">
-                      {MOVE_IN_OPTIONS.map((option) => (
-                        <button
-                          key={option}
-                          type="button"
-                          onClick={() => {
-                            setMoveInLabel(option);
-                            setOpenPopover(null);
-                          }}
-                          className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
-                            moveInLabel === option
-                              ? "bg-forest-light text-forest font-semibold"
-                              : "text-ink-primary hover:bg-muted-sand/70"
-                          }`}
-                        >
-                          {option}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  <AnimatePresence>
+                    {openPopover === "schedule" && (
+                      <motion.div
+                        key="schedule-popover"
+                        initial={prefersReduced ? false : { opacity: 0, y: -6, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.985 }}
+                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                        style={{ transformOrigin: "top center" }}
+                        className="absolute left-0 right-0 top-full mt-2 bg-surface border border-hairline rounded-2xl shadow-hover p-2 z-50"
+                      >
+                        {MOVE_IN_OPTIONS.map((option) => (
+                          <button
+                            key={option}
+                            type="button"
+                            onClick={() => {
+                              setMoveInLabel(option);
+                              setOpenPopover(null);
+                            }}
+                            className={`w-full text-left px-3 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer ${
+                              moveInLabel === option
+                                ? "bg-forest-light text-forest font-semibold"
+                                : "text-ink-primary hover:bg-muted-sand/70"
+                            }`}
+                          >
+                            {option}
+                          </button>
+                        ))}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Occupants / Mode / Beds Selector Popover */}
@@ -531,11 +573,24 @@ export default function HomePage() {
                         {roomsCount > 1 ? ` • ${roomsCount >= 4 ? "4+" : roomsCount} Beds` : ""}
                       </span>
                     </span>
-                    <ChevronDown className="w-4 h-4 text-ink-tertiary shrink-0 ml-1.5" />
+                    <ChevronDown
+                      className={`w-4 h-4 text-ink-tertiary shrink-0 ml-1.5 transition-transform duration-200 ${
+                        openPopover === "guests" ? "rotate-180 text-forest" : ""
+                      }`}
+                    />
                   </button>
 
-                  {openPopover === "guests" && (
-                    <div className="absolute left-0 right-0 top-full mt-2 bg-surface border border-hairline rounded-2xl shadow-hover p-4 z-50 space-y-3.5 animate-fade-in text-ink-primary">
+                  <AnimatePresence>
+                    {openPopover === "guests" && (
+                      <motion.div
+                        key="guests-popover"
+                        initial={prefersReduced ? false : { opacity: 0, y: -6, scale: 0.985 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -4, scale: 0.985 }}
+                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                        style={{ transformOrigin: "top center" }}
+                        className="absolute left-0 right-0 top-full mt-2 bg-surface border border-hairline rounded-2xl shadow-hover p-4 z-50 space-y-3.5 text-ink-primary"
+                      >
                       <div>
                         <span className="block text-[11px] font-bold uppercase tracking-wider text-ink-tertiary mb-1.5">
                           Rental Mode
@@ -615,8 +670,9 @@ export default function HomePage() {
                           </button>
                         </div>
                       </div>
-                    </div>
-                  )}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
                 </div>
 
                 {/* Search Submit Button */}
@@ -632,7 +688,7 @@ export default function HomePage() {
               </div>
             </form>
           </search>
-        </div>
+        </motion.div>
       </section>
 
       {/* =========================================================================
@@ -652,64 +708,92 @@ export default function HomePage() {
           </div>
 
           {/* Quick Category Filter Pills (wraps cleanly on mobile/tablet without clipping) */}
-          <div className="flex flex-wrap items-center gap-2 py-1 max-w-full min-w-0">
-            {[
-              { id: "all", label: "All Properties" },
-              { id: "apartment", label: "Family Apartments" },
-              { id: "shared", label: "Student & Bachelor Seats" },
-              { id: "lakefront", label: "Lakefront & Terraces" },
-              { id: "penthouse", label: "Penthouses" },
-            ].map((cat) => (
-              <button
-                key={cat.id}
-                type="button"
-                onClick={() => setSelectedCategory(cat.id)}
-                className={`px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-all cursor-pointer whitespace-nowrap shrink-0 ${
-                  selectedCategory === cat.id
-                    ? "bg-ink-primary text-white shadow-sm"
-                    : "bg-surface border border-hairline text-ink-secondary hover:text-ink-primary hover:border-ink-tertiary"
-                }`}
-              >
-                {cat.label}
-              </button>
-            ))}
+          <LayoutGroup id="home-categories">
+            <div className="flex flex-wrap items-center gap-2 py-1 max-w-full min-w-0">
+              {[
+                { id: "all", label: "All Properties" },
+                { id: "apartment", label: "Family Apartments" },
+                { id: "shared", label: "Student & Bachelor Seats" },
+                { id: "lakefront", label: "Lakefront & Terraces" },
+                { id: "penthouse", label: "Penthouses" },
+              ].map((cat) => {
+                const isSelected = selectedCategory === cat.id;
+                return (
+                  <button
+                    key={cat.id}
+                    type="button"
+                    aria-pressed={isSelected}
+                    onClick={() => setSelectedCategory(cat.id)}
+                    className={`relative px-3.5 sm:px-4 py-2 rounded-full text-xs font-semibold transition-colors cursor-pointer whitespace-nowrap shrink-0 ${
+                      isSelected
+                        ? "text-white"
+                        : "bg-surface border border-hairline text-ink-secondary hover:text-ink-primary hover:border-ink-tertiary"
+                    }`}
+                  >
+                    {isSelected && (
+                      <motion.span
+                        layoutId="homeCategoryActivePill"
+                        aria-hidden="true"
+                        transition={
+                          prefersReduced
+                            ? { duration: 0 }
+                            : { type: "spring", stiffness: 460, damping: 36 }
+                        }
+                        className="absolute inset-0 rounded-full bg-ink-primary shadow-sm"
+                      />
+                    )}
+                    <span className="relative z-10">{cat.label}</span>
+                  </button>
+                );
+              })}
 
-            <Link
-              href="/properties"
-              className="inline-flex items-center gap-1 text-sm font-semibold text-[#0084FF] hover:underline px-2 py-1 whitespace-nowrap shrink-0"
-            >
-              <span>View all</span>
-              <ChevronRight className="w-4 h-4 shrink-0" />
-            </Link>
-          </div>
+              <Link
+                href="/properties"
+                className="inline-flex items-center gap-1 text-sm font-semibold text-[#0084FF] hover:underline px-2 py-1 whitespace-nowrap shrink-0"
+              >
+                <span>View all</span>
+                <ChevronRight className="w-4 h-4 shrink-0" />
+              </Link>
+            </div>
+          </LayoutGroup>
         </div>
 
         {/* Responsive Grid with Optimal Card Proportions */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7">
-          {filteredProperties.map((property) => {
-            const isSaved = savedIds.includes(property.id);
-            const cardHref = `/properties?mode=${property.mode}&neighborhood=${encodeURIComponent(
-              property.searchHint
-            )}`;
-            return (
-              <article
-                key={property.id}
-                className="relative group bg-surface rounded-2xl border border-hairline overflow-hidden hover:shadow-hover transition-all duration-300 flex flex-col"
-              >
-                {/* Top-Right Heart Wishlist Button (sibling outside Link for valid semantics) */}
-                <button
-                  type="button"
-                  onClick={(e) => toggleSave(property.id, e)}
-                  aria-label={isSaved ? "Remove from Wishlist" : "Save to Wishlist"}
-                  aria-pressed={isSaved}
-                  className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/85 hover:bg-white backdrop-blur-md flex items-center justify-center text-ink-secondary hover:text-terracotta shadow-sm transition-all cursor-pointer"
+        <motion.div
+          layout={!prefersReduced}
+          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 sm:gap-7"
+        >
+          <AnimatePresence mode="popLayout">
+            {filteredProperties.map((property) => {
+              const isSaved = savedIds.includes(property.id);
+              const cardHref = `/properties?mode=${property.mode}&neighborhood=${encodeURIComponent(
+                property.searchHint
+              )}`;
+              return (
+                <motion.article
+                  layout={!prefersReduced}
+                  key={property.id}
+                  initial={prefersReduced ? false : { opacity: 0, y: 12, scale: 0.98 }}
+                  animate={{ opacity: 1, y: 0, scale: 1 }}
+                  exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.96 }}
+                  transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+                  className="relative group bg-surface rounded-2xl border border-hairline overflow-hidden hover:shadow-hover rp-card-lift flex flex-col"
                 >
-                  <Heart
-                    className={`w-4 h-4 transition-colors shrink-0 ${
-                      isSaved ? "fill-terracotta text-terracotta" : ""
-                    }`}
-                  />
-                </button>
+                  {/* Top-Right Heart Wishlist Button (sibling outside Link for valid semantics) */}
+                  <motion.button
+                    type="button"
+                    whileTap={prefersReduced ? undefined : { scale: 0.86 }}
+                    onClick={(e) => toggleSave(property.id, e)}
+                    aria-label={isSaved ? "Remove from Wishlist" : "Save to Wishlist"}
+                    aria-pressed={isSaved}
+                    className="absolute top-3 right-3 z-20 w-8 h-8 rounded-full bg-white/85 hover:bg-white backdrop-blur-md flex items-center justify-center text-ink-secondary hover:text-terracotta shadow-sm transition-colors cursor-pointer"
+                  >
+                    <Heart
+                      className={`w-4 h-4 transition-colors shrink-0 ${
+                        isSaved ? "fill-terracotta text-terracotta" : ""
+                      }`}
+                    />
+                  </motion.button>
 
                 <Link href={cardHref} className="flex flex-col flex-1">
                   {/* Property Image Container (4:3 ratio with rich zoom) */}
@@ -776,17 +860,18 @@ export default function HomePage() {
                     </div>
                   </div>
                 </Link>
-              </article>
-            );
-          })}
-        </div>
+                </motion.article>
+              );
+            })}
+          </AnimatePresence>
+        </motion.div>
       </section>
 
       {/* =========================================================================
           SECTION: EXPLORE DHAKA RESIDENTIAL CLUSTERS (Full Width Tiles)
          ========================================================================= */}
       <section id="neighborhoods" className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-12 border-t border-hairline">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
+        <RevealSection className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 mb-8">
           <div>
             <span className="text-xs font-bold text-forest uppercase tracking-widest block mb-1">
               Geospatial Commute Search
@@ -799,40 +884,41 @@ export default function HomePage() {
             <span>View all Dhaka clusters</span>
             <ChevronRight className="w-4 h-4 shrink-0" />
           </Link>
-        </div>
+        </RevealSection>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {NEIGHBORHOODS.map((item) => (
-            <Link
-              key={item.name}
-              href={`/properties?neighborhood=${encodeURIComponent(item.filterKey)}`}
-              className="group relative h-64 rounded-2xl overflow-hidden shadow-sm cursor-pointer border border-hairline block"
-            >
-              <Image
-                src={item.image}
-                alt={item.name}
-                fill
-                sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
-                className="object-cover group-hover:scale-105 transition-transform duration-500"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
-              <div className="absolute bottom-5 left-5 right-5 text-white">
-                <span className="text-[11px] font-semibold text-amber-300 tracking-wider uppercase block mb-1 truncate">
-                  {item.commute}
-                </span>
-                <h3 className="font-editorial text-xl font-bold truncate">{item.name}</h3>
-                <p className="text-xs text-white/80 mt-0.5 truncate">{item.listingsCount}</p>
-              </div>
-            </Link>
+            <StaggerItem key={item.name} enableHoverLift>
+              <Link
+                href={`/properties?neighborhood=${encodeURIComponent(item.filterKey)}`}
+                className="group relative h-64 rounded-2xl overflow-hidden shadow-sm hover:shadow-hover cursor-pointer border border-hairline block transition-shadow duration-300"
+              >
+                <Image
+                  src={item.image}
+                  alt={item.name}
+                  fill
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  className="object-cover group-hover:scale-105 transition-transform duration-500"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent" />
+                <div className="absolute bottom-5 left-5 right-5 text-white">
+                  <span className="text-[11px] font-semibold text-amber-300 tracking-wider uppercase block mb-1 truncate">
+                    {item.commute}
+                  </span>
+                  <h3 className="font-editorial text-xl font-bold truncate">{item.name}</h3>
+                  <p className="text-xs text-white/80 mt-0.5 truncate">{item.listingsCount}</p>
+                </div>
+              </Link>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       </section>
 
       {/* =========================================================================
           SECTION: WHY RENTPULSE (Value Pillars)
          ========================================================================= */}
       <section id="why-rentpulse" className="w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 py-14">
-        <div className="p-8 sm:p-12 rounded-3xl bg-surface border border-hairline shadow-card">
+        <RevealSection className="p-8 sm:p-12 rounded-3xl bg-surface border border-hairline shadow-card">
           <div className="max-w-3xl mb-10">
             <span className="text-xs font-bold text-forest uppercase tracking-widest block mb-2">
               Enterprise Trust & Verification
@@ -845,8 +931,8 @@ export default function HomePage() {
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
-            <div className="flex flex-col gap-2.5">
+          <StaggerGrid className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+            <StaggerItem className="flex flex-col gap-2.5 p-3 -m-3 rounded-2xl hover:bg-muted-sand/35 transition-colors">
               <div className="w-10 h-10 rounded-xl bg-forest-light flex items-center justify-center text-forest">
                 <ShieldCheck className="w-5 h-5" />
               </div>
@@ -854,9 +940,9 @@ export default function HomePage() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Every listing is cross-referenced against official ownership records using SHA-256 document hashing. Zero ghost listings.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="flex flex-col gap-2.5">
+            <StaggerItem className="flex flex-col gap-2.5 p-3 -m-3 rounded-2xl hover:bg-muted-sand/35 transition-colors">
               <div className="w-10 h-10 rounded-xl bg-terracotta-light flex items-center justify-center text-terracotta">
                 <Users className="w-5 h-5" />
               </div>
@@ -864,9 +950,9 @@ export default function HomePage() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 5-vector living habit compatibility (sleep chronotypes, study noise, cleanliness, guest policy) cuts shared flat conflicts.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="flex flex-col gap-2.5">
+            <StaggerItem className="flex flex-col gap-2.5 p-3 -m-3 rounded-2xl hover:bg-muted-sand/35 transition-colors">
               <div className="w-10 h-10 rounded-xl bg-amber-50 flex items-center justify-center text-amber-600">
                 <FileCheck2 className="w-5 h-5" />
               </div>
@@ -874,9 +960,9 @@ export default function HomePage() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Pre-screened tenant verification bundle (NID badge, student/corporate proof) submitted securely with one click.
               </p>
-            </div>
+            </StaggerItem>
 
-            <div className="flex flex-col gap-2.5">
+            <StaggerItem className="flex flex-col gap-2.5 p-3 -m-3 rounded-2xl hover:bg-muted-sand/35 transition-colors">
               <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center text-[#0084FF]">
                 <Building className="w-5 h-5" />
               </div>
@@ -884,9 +970,9 @@ export default function HomePage() {
               <p className="text-xs text-ink-secondary leading-relaxed">
                 Automated one-click export formatted strictly for the Dhaka Metropolitan Police Citizen Information Management System.
               </p>
-            </div>
-          </div>
-        </div>
+            </StaggerItem>
+          </StaggerGrid>
+        </RevealSection>
       </section>
 
       {/* =========================================================================

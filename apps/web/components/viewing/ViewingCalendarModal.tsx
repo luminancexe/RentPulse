@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ViewingSlot,
   ViewingAppointment,
@@ -95,7 +96,7 @@ export function ViewingCalendarModal({
     return allSlots.filter((s) => s.date === selectedDateStr);
   }, [allSlots, selectedDateStr]);
 
-  if (!isOpen || !property) return null;
+  const prefersReduced = useReducedMotion();
 
   const handleSelectSlot = (slot: ViewingSlot) => {
     if (slot.isBooked) {
@@ -110,6 +111,7 @@ export function ViewingCalendarModal({
 
   const handleConfirmBooking = (e: React.FormEvent) => {
     e.preventDefault();
+    if (!property) return;
     if (!selectedSlotLabel) {
       setCollisionWarning("Please select an available viewing time window first.");
       return;
@@ -169,8 +171,31 @@ export function ViewingCalendarModal({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink-primary/40 backdrop-blur-sm animate-fade-in">
-      <div className="bg-surface border border-hairline rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-card flex flex-col">
+    <AnimatePresence>
+      {isOpen && property && (
+        <motion.div
+          key={property.id}
+          role="dialog"
+          aria-modal="true"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          exit={{ opacity: 0 }}
+          transition={{ duration: 0.2 }}
+          onClick={handleResetAndClose}
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 sm:p-6 bg-ink-primary/45 backdrop-blur-sm"
+        >
+          <motion.div
+            initial={prefersReduced ? false : { opacity: 0, scale: 0.96, y: 12 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97, y: 8 }}
+            transition={
+              prefersReduced
+                ? { duration: 0.12 }
+                : { type: "spring", stiffness: 400, damping: 32 }
+            }
+            onClick={(e) => e.stopPropagation()}
+            className="bg-surface border border-hairline rounded-3xl w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-card flex flex-col"
+          >
         {/* Modal Header */}
         <div className="flex items-start justify-between p-6 sm:p-8 border-b border-hairline bg-surface sticky top-0 z-10">
           <div>
@@ -508,7 +533,9 @@ export function ViewingCalendarModal({
             </form>
           )}
         </div>
-      </div>
-    </div>
+          </motion.div>
+        </motion.div>
+      )}
+    </AnimatePresence>
   );
 }

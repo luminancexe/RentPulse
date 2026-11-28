@@ -3,6 +3,7 @@
 import React, { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
+import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   LayoutGrid,
   Map as MapIcon,
@@ -56,6 +57,7 @@ function normalizeNeighborhoodParam(raw: string | null): string {
 
 function PropertiesDiscoveryContent() {
   const searchParams = useSearchParams();
+  const prefersReduced = useReducedMotion();
   const initialModeParam = searchParams.get("mode");
   const initialNeighborhoodParam = searchParams.get("neighborhood");
   const initialBedsParam = searchParams.get("beds");
@@ -345,82 +347,118 @@ function PropertiesDiscoveryContent() {
 
       {/* Main Content View (Grid or Split Map) */}
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {filteredProperties.length === 0 ? (
-          /* Empty State */
-          <div className="bg-surface rounded-3xl p-12 text-center border border-hairline max-w-md mx-auto my-12 shadow-subtle">
-            <div className="w-12 h-12 rounded-full bg-muted-sand flex items-center justify-center mx-auto mb-4 text-ink-tertiary">
-              <Search className="w-6 h-6" />
-            </div>
-            <h3 className="font-display text-xl font-normal text-ink-primary mb-1">
-              No matching properties found
-            </h3>
-            <p className="text-xs text-ink-secondary mb-6">
-              Try relaxing your neighborhood or bedroom filters to see more verified residences.
-            </p>
-            <EditorialButton
-              variant="outline"
-              size="sm"
-              onClick={() => {
-                setSearchQuery("");
-                setFilters({
-                  neighborhood: "all",
-                  bedrooms: "all",
-                  sortBy: "recommended",
-                  verifiedOnly: false,
-                });
-              }}
+        <AnimatePresence mode="wait">
+          {filteredProperties.length === 0 ? (
+            /* Empty State */
+            <motion.div
+              key="empty-state"
+              initial={prefersReduced ? false : { opacity: 0, y: 10 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22 }}
+              className="bg-surface rounded-3xl p-12 text-center border border-hairline max-w-md mx-auto my-12 shadow-subtle"
             >
-              Reset All Filters
-            </EditorialButton>
-          </div>
-        ) : viewLayout === "grid" ? (
-          /* 3-Column Responsive Grid View */
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
-            {filteredProperties.map((prop) => (
-              <PropertyCard
-                key={prop.id}
-                listing={prop}
-                onOpenCostBreakdown={(p) => setActiveBreakdownProperty(p)}
-                onSelectProperty={(p) => setActiveBreakdownProperty(p)}
-                onScheduleViewing={(p) => setActiveViewingProperty(p)}
-              />
-            ))}
-          </div>
-        ) : (
-          /* Split Map View */
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-            {/* Left Column: Property List (5 cols) */}
-            <div className="lg:col-span-5 min-w-0 space-y-6 lg:max-h-[820px] lg:overflow-y-auto lg:pr-2 no-scrollbar">
-              {filteredProperties.map((prop) => (
-                <div
-                  key={prop.id}
-                  className={
-                    selectedMapProperty?.id === prop.id
-                      ? "ring-2 ring-forest rounded-3xl"
-                      : ""
-                  }
-                >
-                  <PropertyCard
-                    listing={prop}
-                    onOpenCostBreakdown={(p) => setActiveBreakdownProperty(p)}
-                    onSelectProperty={(p) => setSelectedMapProperty(p)}
-                    onScheduleViewing={(p) => setActiveViewingProperty(p)}
-                  />
-                </div>
-              ))}
-            </div>
+              <div className="w-12 h-12 rounded-full bg-muted-sand flex items-center justify-center mx-auto mb-4 text-ink-tertiary">
+                <Search className="w-6 h-6" />
+              </div>
+              <h3 className="font-display text-xl font-normal text-ink-primary mb-1">
+                No matching properties found
+              </h3>
+              <p className="text-xs text-ink-secondary mb-6">
+                Try relaxing your neighborhood or bedroom filters to see more verified residences.
+              </p>
+              <EditorialButton
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setSearchQuery("");
+                  setFilters({
+                    neighborhood: "all",
+                    bedrooms: "all",
+                    sortBy: "recommended",
+                    verifiedOnly: false,
+                  });
+                }}
+              >
+                Reset All Filters
+              </EditorialButton>
+            </motion.div>
+          ) : viewLayout === "grid" ? (
+            /* 3-Column Responsive Grid View */
+            <motion.div
+              key="grid-view"
+              layout={!prefersReduced}
+              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8"
+            >
+              <AnimatePresence mode="popLayout">
+                {filteredProperties.map((prop) => (
+                  <motion.div
+                    layout={!prefersReduced}
+                    key={prop.id}
+                    initial={prefersReduced ? false : { opacity: 0, y: 10, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={prefersReduced ? { opacity: 0 } : { opacity: 0, scale: 0.97 }}
+                    transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                    className="rp-card-lift rounded-3xl"
+                  >
+                    <PropertyCard
+                      listing={prop}
+                      onOpenCostBreakdown={(p) => setActiveBreakdownProperty(p)}
+                      onSelectProperty={(p) => setActiveBreakdownProperty(p)}
+                      onScheduleViewing={(p) => setActiveViewingProperty(p)}
+                    />
+                  </motion.div>
+                ))}
+              </AnimatePresence>
+            </motion.div>
+          ) : (
+            /* Split Map View */
+            <motion.div
+              key="split-map-view"
+              initial={prefersReduced ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              exit={prefersReduced ? { opacity: 0 } : { opacity: 0, y: -6 }}
+              transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+              className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start"
+            >
+              {/* Left Column: Property List (5 cols) */}
+              <div className="lg:col-span-5 min-w-0 space-y-6 lg:max-h-[820px] lg:overflow-y-auto lg:pr-2 no-scrollbar">
+                {filteredProperties.map((prop) => (
+                  <motion.div
+                    layout={!prefersReduced}
+                    key={prop.id}
+                    className={`rounded-3xl transition-shadow ${
+                      selectedMapProperty?.id === prop.id
+                        ? "ring-2 ring-forest"
+                        : ""
+                    }`}
+                  >
+                    <PropertyCard
+                      listing={prop}
+                      onOpenCostBreakdown={(p) => setActiveBreakdownProperty(p)}
+                      onSelectProperty={(p) => setSelectedMapProperty(p)}
+                      onScheduleViewing={(p) => setActiveViewingProperty(p)}
+                    />
+                  </motion.div>
+                ))}
+              </div>
 
-            {/* Right Column: Sticky Dhaka Map Feed (7 cols) */}
-            <div className="lg:col-span-7 min-w-0 lg:sticky lg:top-28 h-[480px] sm:h-[620px] lg:h-[750px]">
-              <DhakaMapFeed
-                properties={filteredProperties}
-                selectedProperty={selectedMapProperty}
-                onSelectProperty={(p) => setSelectedMapProperty(p)}
-                onOpenCostBreakdown={(p) => setActiveBreakdownProperty(p)}
-              />
-            </div>
-          </div>
-        )}
+              {/* Right Column: Sticky Dhaka Map Feed (7 cols) */}
+              <div className="lg:col-span-7 min-w-0 lg:sticky lg:top-28 h-[480px] sm:h-[620px] lg:h-[750px]">
+                <DhakaMapFeed
+                  properties={filteredProperties}
+                  selectedProperty={selectedMapProperty}
+                  onSelectProperty={(p) => setSelectedMapProperty(p)}
+                  onOpenCostBreakdown={(p) => setActiveBreakdownProperty(p)}
+                />
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </main>
 
       {/* Itemized Cost Breakdown Drawer */}

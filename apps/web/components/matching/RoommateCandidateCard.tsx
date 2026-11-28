@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { SynergyMatchResult } from "@/lib/matching";
 import { SynergyRadarChart } from "./SynergyRadarChart";
 import { GlassBadge } from "@/components/ui/GlassBadge";
@@ -13,7 +14,6 @@ import {
   MapPin,
   MessageCircle,
   ChevronDown,
-  ChevronUp,
   ShieldCheck,
 } from "lucide-react";
 
@@ -131,8 +131,9 @@ export function RoommateCandidateCard({
         <div className="pt-3 border-t border-hairline">
           <button
             type="button"
+            aria-expanded={showRadarModal}
             onClick={() => setShowRadarModal(!showRadarModal)}
-            className="flex items-center justify-between w-full py-1 text-xs font-semibold text-ink-primary hover:text-forest transition-colors"
+            className="flex items-center justify-between w-full py-1 text-xs font-semibold text-ink-primary hover:text-forest transition-colors cursor-pointer"
           >
             <span className="flex items-center gap-2">
               <span>5-Axis Cohabitation Radar Visualizer</span>
@@ -140,23 +141,32 @@ export function RoommateCandidateCard({
                 Interactive SVG
               </span>
             </span>
-            {showRadarModal ? (
-              <ChevronUp className="w-4 h-4 text-ink-tertiary" />
-            ) : (
-              <ChevronDown className="w-4 h-4 text-ink-tertiary" />
-            )}
+            <ChevronDown
+              className={`w-4 h-4 text-ink-tertiary transition-transform duration-200 ${
+                showRadarModal ? "rotate-180 text-forest" : ""
+              }`}
+            />
           </button>
 
-          {showRadarModal && (
-            <div className="mt-4 p-4 bg-muted-sand/30 rounded-2xl border border-hairline animate-fade-in">
-              <SynergyRadarChart
-                radarPoints={radarPoints}
-                userName={userName}
-                candidateName={candidate.name.split(" ")[0]}
-                size={280}
-              />
-            </div>
-          )}
+          <AnimatePresence initial={false}>
+            {showRadarModal && (
+              <motion.div
+                key="radar-drawer"
+                initial={{ opacity: 0, y: -8, scale: 0.985 }}
+                animate={{ opacity: 1, y: 0, scale: 1 }}
+                exit={{ opacity: 0, y: -6, scale: 0.985 }}
+                transition={{ duration: 0.22, ease: [0.16, 1, 0.3, 1] }}
+                className="mt-4 p-4 bg-muted-sand/30 rounded-2xl border border-hairline"
+              >
+                <SynergyRadarChart
+                  radarPoints={radarPoints}
+                  userName={userName}
+                  candidateName={candidate.name.split(" ")[0]}
+                  size={280}
+                />
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 
