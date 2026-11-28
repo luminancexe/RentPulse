@@ -38,6 +38,7 @@ import {
   SESSION_CHANGE_EVENT,
   getCustomProperties,
   getSessionUser,
+  getSuspendedListingIds,
 } from "@/lib/rentpulse-store";
 
 type ModeType = "entire_apartment" | "shared_room";
@@ -86,6 +87,7 @@ function PropertiesDiscoveryContent() {
   const [bookingToast, setBookingToast] = useState<string | null>(null);
   const [searchQuery, setSearchQuery] = useState<string>(initialQueryParam);
   const [customProperties, setCustomProperties] = useState<PropertyListingItem[]>([]);
+  const [suspendedIds, setSuspendedIds] = useState<string[]>([]);
   const [sessionUser, setSessionUser] = useState<RentPulseSessionUser | null>(null);
 
   const [filters, setFilters] = useState<FilterState>({
@@ -118,6 +120,7 @@ function PropertiesDiscoveryContent() {
   useEffect(() => {
     const syncLocal = () => {
       setCustomProperties(getCustomProperties());
+      setSuspendedIds(getSuspendedListingIds());
       setSessionUser(getSessionUser());
     };
     syncLocal();
@@ -132,8 +135,11 @@ function PropertiesDiscoveryContent() {
   }, []);
 
   const allProperties = useMemo(
-    () => [...customProperties, ...MOCK_PROPERTIES],
-    [customProperties]
+    () =>
+      [...customProperties, ...MOCK_PROPERTIES].filter(
+        (item) => !suspendedIds.includes(item.id)
+      ),
+    [customProperties, suspendedIds]
   );
 
   const modeOptions: SegmentOption<ModeType>[] = [

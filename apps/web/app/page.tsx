@@ -597,13 +597,23 @@ export default function HomePage() {
               <Sparkles className="w-3.5 h-3.5 text-amber-300" />
               <span>Roommates</span>
             </Link>
-            <Link href="/dossier" className="hover:text-amber-100 transition-colors duration-200 flex items-center gap-1">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
-              <span>Dossier Vault</span>
-            </Link>
-            <Link href="/landlord/verify" className="hover:text-amber-100 transition-colors duration-200 flex items-center gap-1">
+            {sessionUser ? (
+              <Link
+                href={sessionUser.role === "admin" ? "/admin" : "/dossier"}
+                className="hover:text-amber-100 transition-colors duration-200 flex items-center gap-1"
+              >
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+                <span>{sessionUser.role === "admin" ? "Admin Panel" : "Dossier Vault"}</span>
+              </Link>
+            ) : (
+              <Link href="/legal" className="hover:text-amber-100 transition-colors duration-200 flex items-center gap-1">
+                <ShieldCheck className="w-3.5 h-3.5 text-emerald-300" />
+                <span>Trust &amp; Safety</span>
+              </Link>
+            )}
+            <Link href="/legal#tenancy-standards" className="hover:text-amber-100 transition-colors duration-200 flex items-center gap-1">
               <FileCheck2 className="w-3.5 h-3.5 text-amber-200" />
-              <span>Deed Anti-Fraud</span>
+              <span>Legal Standards</span>
             </Link>
           </nav>
 
@@ -1204,8 +1214,8 @@ export default function HomePage() {
                 <li><Link href="/properties?mode=entire_apartment" className="hover:text-ink-primary">Entire Family Flats</Link></li>
                 <li><Link href="/properties?mode=shared_room" className="hover:text-ink-primary">Student &amp; Bachelor Seats</Link></li>
                 <li><Link href="/roommates" className="hover:text-ink-primary">Roommate Compatibility Quiz</Link></li>
-                <li><Link href="/dossier" className="hover:text-ink-primary">Digital Tenancy Dossier</Link></li>
-                <li><Link href="/schedule" className="hover:text-ink-primary">Inspection Booking</Link></li>
+                <li><Link href={sessionUser ? "/dossier" : "/auth?next=%2Fdossier"} className="hover:text-ink-primary">Digital Tenancy Dossier</Link></li>
+                <li><Link href={sessionUser ? "/schedule" : "/auth?next=%2Fschedule"} className="hover:text-ink-primary">Inspection Booking</Link></li>
               </ul>
             </div>
 
@@ -1215,10 +1225,12 @@ export default function HomePage() {
               </h4>
               <ul className="space-y-2 text-ink-secondary">
                 <li><Link href="/list-property" className="hover:text-ink-primary">List a Residential Unit</Link></li>
-                <li><Link href="/landlord/verify" className="hover:text-ink-primary">Title Deed Verification</Link></li>
-                <li><Link href="/dossier?tab=landlord_inspector" className="hover:text-ink-primary">Pre-Screened Tenant Pipeline</Link></li>
-                <li><Link href="/lease" className="hover:text-ink-primary">Bilingual Digital Leases</Link></li>
-                <li><Link href="/police-verification" className="hover:text-ink-primary">DMP CIMS Police Filing</Link></li>
+                <li><Link href="/auth?mode=register&role=landlord" className="hover:text-ink-primary">Owner Onboarding</Link></li>
+                {sessionUser?.role === "admin" && (
+                  <li><Link href="/admin" className="text-forest font-semibold hover:underline">Admin Deed Audit Panel</Link></li>
+                )}
+                <li><Link href={sessionUser ? "/lease" : "/auth?next=%2Flease"} className="hover:text-ink-primary">Bilingual Digital Leases</Link></li>
+                <li><Link href={sessionUser ? "/police-verification" : "/auth?next=%2Fpolice-verification"} className="hover:text-ink-primary">DMP CIMS Police Filing</Link></li>
               </ul>
             </div>
 

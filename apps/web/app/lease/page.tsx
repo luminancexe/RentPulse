@@ -10,6 +10,7 @@ import {
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { PortalHeader } from "@/components/navigation";
+import { RoleAccessGate } from "@/components/auth/RoleAccessGate";
 import {
   Printer,
   Copy,
@@ -17,7 +18,7 @@ import {
   Scale,
 } from "lucide-react";
 
-export default function LeaseGeneratorPage() {
+function LeaseGeneratorPortal() {
   const [contractData, setContractData] = useState<LeaseContractData>(SEED_LEASE_CONTRACT);
   const [language, setLanguage] = useState<"bn" | "en">("bn");
   const [copied, setCopied] = useState(false);
@@ -401,5 +402,19 @@ export default function LeaseGeneratorPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function LeaseGeneratorPage() {
+  return (
+    <RoleAccessGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      currentPath="/lease"
+      badgeText="Private Contract Portal"
+      title="Sign In to View Bilingual Tenancy Contracts"
+      description="Tenancy contracts contain private lessor and lessee NIDs, rent deposit covenants, and unit holding numbers accessible only to authenticated accounts."
+    >
+      {() => <LeaseGeneratorPortal />}
+    </RoleAccessGate>
   );
 }

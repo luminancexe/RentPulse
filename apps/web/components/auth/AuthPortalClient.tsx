@@ -358,10 +358,20 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
             <div className="flex flex-col md:flex-row md:items-start justify-between gap-6 pb-8 border-b border-hairline">
               <div>
                 <div className="flex flex-wrap items-center gap-2 mb-3">
-                  <GlassBadge variant={sessionUser.role === "landlord" ? "forest" : "terracotta"}>
+                  <GlassBadge
+                    variant={
+                      sessionUser.role === "admin"
+                        ? "forest"
+                        : sessionUser.role === "landlord"
+                        ? "forest"
+                        : "terracotta"
+                    }
+                  >
                     <ShieldCheck className="w-3.5 h-3.5" />
                     <span>
-                      {sessionUser.role === "landlord"
+                      {sessionUser.role === "admin"
+                        ? "Compliance Administrator"
+                        : sessionUser.role === "landlord"
                         ? "Property Owner Account"
                         : "Verified Renter Account"}
                     </span>
@@ -439,12 +449,18 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
               </Link>
 
               <Link
-                href={sessionUser.role === "landlord" ? "/landlord/verify" : "/dossier"}
+                href={
+                  sessionUser.role === "admin"
+                    ? "/admin"
+                    : sessionUser.role === "landlord"
+                    ? "/dossier?tab=landlord_inspector"
+                    : "/dossier"
+                }
                 className="group p-5 rounded-2xl bg-muted-sand/50 hover:bg-muted-sand border border-hairline transition-all flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between">
                   <span className="w-10 h-10 rounded-xl bg-surface text-terracotta border border-hairline flex items-center justify-center">
-                    {sessionUser.role === "landlord" ? (
+                    {sessionUser.role === "admin" ? (
                       <FileCheck2 className="w-5 h-5" />
                     ) : (
                       <Lock className="w-5 h-5" />
@@ -454,13 +470,17 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                 </div>
                 <div>
                   <h3 className="font-bold text-base text-ink-primary">
-                    {sessionUser.role === "landlord"
-                      ? "Deed Anti-Fraud Registry"
+                    {sessionUser.role === "admin"
+                      ? "Admin Audit Panel"
+                      : sessionUser.role === "landlord"
+                      ? "Tenant Dossier Pipeline"
                       : "AES-256 Tenancy Dossier"}
                   </h3>
                   <p className="text-xs text-ink-secondary mt-1">
-                    {sessionUser.role === "landlord"
-                      ? "Submit SHA-256 ownership documents to earn your Verified Lessor badge."
+                    {sessionUser.role === "admin"
+                      ? "Review pending landlord title deeds, moderate listings, and manage KYC verification."
+                      : sessionUser.role === "landlord"
+                      ? "Inspect applicant encrypted dossier keys safely before signing."
                       : "Encrypt your NID and guardian verification for 1-click lease applications."}
                   </p>
                 </div>
@@ -1119,7 +1139,9 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                           </span>
                           <span
                             className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded-full shrink-0 ${
-                              demo.role === "landlord"
+                              demo.role === "admin"
+                                ? "bg-amber-100 text-amber-900"
+                                : demo.role === "landlord"
                                 ? "bg-forest-light text-forest"
                                 : "bg-terracotta-light text-terracotta"
                             }`}

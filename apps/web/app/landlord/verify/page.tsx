@@ -1,13 +1,20 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import {
   DeedRecord,
   DocumentType,
   DOCUMENT_TYPE_LABELS,
-  SEED_DEED_REGISTRY,
   computeFileHash,
 } from "@/lib/deed-verifier";
+import {
+  DEEDS_CHANGE_EVENT,
+  getDeedRegistry,
+  submitDeedRecord,
+  updateDeedAuditStatus,
+} from "@/lib/rentpulse-store";
+import { RoleAccessGate } from "@/components/auth/RoleAccessGate";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { PortalHeader } from "@/components/navigation";
@@ -21,10 +28,22 @@ import {
   Check,
   Hash,
   X,
+  ArrowRight,
 } from "lucide-react";
 
-export default function LandlordVerifyPage() {
-  const [registry, setRegistry] = useState<DeedRecord[]>(SEED_DEED_REGISTRY);
+function LandlordVerifyConsole() {
+  const [registry, setRegistry] = useState<DeedRecord[]>([]);
+
+  useEffect(() => {
+    const sync = () => setRegistry(getDeedRegistry());
+    sync();
+    window.addEventListener(DEEDS_CHANGE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(DEEDS_CHANGE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
 
   // Form states
   const [propertyTitle, setPropertyTitle] = useState("");
@@ -92,7 +111,8 @@ export default function LandlordVerifyPage() {
       submittedAt: new Date().toISOString(),
     };
 
-    setRegistry([newRecord, ...registry]);
+    const next = submitDeedRecord(newRecord);
+    setRegistry(next);
     setSuccessMsg(
       isDuplicate
         ? "Warning: Document submitted but flagged as a duplicate hash in the municipal registry."
@@ -107,24 +127,11 @@ export default function LandlordVerifyPage() {
   };
 
   const handleAdminApproveToggle = (id: string) => {
-    setRegistry((prev) =>
-      prev.map((item) => {
-        if (item.id === id) {
-          const newStatus = item.auditStatus === "approved_verified" ? "pending_audit" : "approved_verified";
-          return {
-            ...item,
-            auditStatus: newStatus,
-            trustBadgeConferred: newStatus === "approved_verified",
-            auditedAt: newStatus === "approved_verified" ? new Date().toISOString() : undefined,
-            auditorNotes:
-              newStatus === "approved_verified"
-                ? "Manually audited and approved by Admin. Trust Badge conferred to listing."
-                : "Reset to pending status.",
-          };
-        }
-        return item;
-      })
-    );
+    const target = registry.find((item) => item.id === id);
+    if (!target) return;
+    const nextStatus =
+      target.auditStatus === "approved_verified" ? "pending_audit" : "approved_verified";
+    setRegistry(updateDeedAuditStatus(id, nextStatus));
   };
 
   const copyHash = (hash: string) => {
@@ -136,7 +143,19 @@ export default function LandlordVerifyPage() {
   return (
     <div className="min-h-screen bg-canvas text-ink-primary flex flex-col font-sans">
       {/* Navigation */}
-      <PortalHeader currentPath="/landlord/verify" badgeText="Anti-Fraud Gate" />
+      <PortalHeader
+        currentPath="/landlord/verify"
+        badgeText="Admin Anti-Fraud Desk"
+        rightExtra={
+          <Link
+            href="/admin"
+            className="hidden sm:inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-all shadow-subtle whitespace-nowrap"
+          >
+            <span>Admin Panel</span>
+            <ArrowRight className="w-3.5 h-3.5 shrink-0" />
+          </Link>
+        }
+      />
 
       {/* Main Container */}
       <main className="flex-1 max-w-[1720px] mx-auto px-4 sm:px-8 lg:px-14 py-6 sm:py-10 w-full">
@@ -458,9 +477,23 @@ export default function LandlordVerifyPage() {
       {/* Footer */}
       <footer className="mt-auto border-t border-hairline bg-surface py-8">
         <div className="max-w-[1720px] mx-auto px-6 text-center text-xs text-ink-tertiary">
-          RentPulse Landlord Verification Gate • SHA-256 Cryptographic Digest & Municipal Registry Verification
+          RentPulse Admin Title Deed Audit Gate • SHA-256 Cryptographic Digest &amp; Municipal Registry Verification
         </div>
       </footer>
     </div>
+  );
+}
+
+export default function LandlordVerifyPage() {
+  return (
+    <RoleAccessGate
+      allowedRoles={["admin"]}
+      currentPath="/landlord/verify"
+      badgeText="Admin Only"
+      title="Administrator Title Deed Audit Gate"
+      description="Viewing landlord ownership records, SHA-256 deed digests, and verifying lessor badges are restricted exclusively to RentPulse Compliance Administrators."
+    >
+      {() => <LandlordVerifyConsole />}
+    </RoleAccessGate>
   );
 }

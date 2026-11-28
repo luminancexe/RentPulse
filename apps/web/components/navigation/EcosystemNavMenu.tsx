@@ -18,12 +18,20 @@ import {
   PlusCircle,
   UserCheck,
   BookOpen,
+  ShieldAlert,
 } from "lucide-react";
+import {
+  AccountRole,
+  RentPulseSessionUser,
+  SESSION_CHANGE_EVENT,
+  getSessionUser,
+} from "@/lib/rentpulse-store";
 
 interface NavItem {
   href: string;
   label: string;
   icon: React.ElementType;
+  access: "public" | AccountRole[];
 }
 
 const ECOSYSTEM_SERVICES: NavItem[] = [
@@ -31,56 +39,73 @@ const ECOSYSTEM_SERVICES: NavItem[] = [
     href: "/properties",
     label: "Discovery Feed",
     icon: Home,
+    access: "public",
   },
   {
     href: "/list-property",
     label: "List Property",
     icon: PlusCircle,
+    access: ["landlord", "admin"],
   },
   {
     href: "/roommates",
     label: "Roommate Synergy",
     icon: Users,
+    access: "public",
   },
   {
     href: "/dossier",
     label: "Tenancy Dossier",
     icon: ShieldCheck,
+    access: ["renter", "landlord", "admin"],
+  },
+  {
+    href: "/admin",
+    label: "Admin Panel",
+    icon: ShieldAlert,
+    access: ["admin"],
   },
   {
     href: "/landlord/verify",
     label: "Deed Anti-Fraud",
     icon: FileText,
+    access: ["admin"],
   },
   {
     href: "/schedule",
     label: "Viewing Schedule",
     icon: CalendarCheck,
+    access: ["renter", "landlord", "admin"],
   },
   {
     href: "/lease",
     label: "Bilingual Lease",
     icon: Scale,
+    access: ["renter", "landlord", "admin"],
   },
   {
     href: "/police-verification",
     label: "DMP CIMS Form-2",
     icon: FileCheck2,
+    access: ["renter", "landlord", "admin"],
   },
   {
     href: "/ledger",
     label: "Rent Ledger",
     icon: CreditCard,
+    access: ["renter", "landlord", "admin"],
   },
   {
     href: "/auth",
     label: "Register / Login",
     icon: UserCheck,
+    access: "public",
   },
   {
     href: "/legal",
     label: "Legal & Compliance",
     icon: BookOpen,
+    access: "public",
   },
 ];
 
@@ -91,7 +116,25 @@ interface EcosystemNavMenuProps {
 
 export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuProps) {
   const [isOpen, setIsOpen] = useState(false);
+  const [sessionUser, setSessionUser] = useState<RentPulseSessionUser | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const sync = () => setSessionUser(getSessionUser());
+    sync();
+    window.addEventListener(SESSION_CHANGE_EVENT, sync);
+    window.addEventListener("storage", sync);
+    return () => {
+      window.removeEventListener(SESSION_CHANGE_EVENT, sync);
+      window.removeEventListener("storage", sync);
+    };
+  }, []);
+
+  const visibleServices = ECOSYSTEM_SERVICES.filter((item) => {
+    if (item.access === "public") return true;
+    if (!sessionUser) return false;
+    return item.access.includes(sessionUser.role);
+  });
 
   // Close dropdown on click outside
   useEffect(() => {
@@ -145,7 +188,7 @@ export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuPro
             isOpen ? "bg-white/20 text-canvas" : "bg-muted-sand text-ink-secondary"
           }`}
         >
-          {ECOSYSTEM_SERVICES.length}
+          {visibleServices.length}
         </span>
         <ChevronDown
           className={`w-3.5 h-3.5 shrink-0 transition-transform duration-200 ${
@@ -173,7 +216,7 @@ export function EcosystemNavMenu({ currentPath, className }: EcosystemNavMenuPro
             </div>
 
             <div className="space-y-0.5 py-0.5">
-              {ECOSYSTEM_SERVICES.map((item) => {
+              {visibleServices.map((item) => {
                 const Icon = item.icon;
                 const isActive = currentPath === item.href;
 

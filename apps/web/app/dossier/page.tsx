@@ -12,6 +12,8 @@ import {
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { PortalHeader } from "@/components/navigation";
+import { RoleAccessGate } from "@/components/auth/RoleAccessGate";
+import { RentPulseSessionUser } from "@/lib/rentpulse-store";
 import {
   ShieldCheck,
   Lock,
@@ -28,17 +30,24 @@ import {
   BadgeAlert,
 } from "lucide-react";
 
-function DossierPageContent() {
+function DossierPageContent({ sessionUser }: { sessionUser: RentPulseSessionUser }) {
+  const canInspectAsLandlord =
+    sessionUser.role === "landlord" || sessionUser.role === "admin";
   const searchParams = useSearchParams();
-  const initialTab = searchParams.get("tab") === "landlord_inspector" ? "landlord_inspector" : "tenant_builder";
+  const initialTab =
+    canInspectAsLandlord && searchParams.get("tab") === "landlord_inspector"
+      ? "landlord_inspector"
+      : "tenant_builder";
   const [activeTab, setActiveTab] = useState<"tenant_builder" | "landlord_inspector">(initialTab);
 
   useEffect(() => {
     const tabParam = searchParams.get("tab");
-    if (tabParam === "landlord_inspector" || tabParam === "tenant_builder") {
-      setActiveTab(tabParam);
+    if (tabParam === "landlord_inspector" && canInspectAsLandlord) {
+      setActiveTab("landlord_inspector");
+    } else if (tabParam === "tenant_builder") {
+      setActiveTab("tenant_builder");
     }
-  }, [searchParams]);
+  }, [searchParams, canInspectAsLandlord]);
 
   // Tenant state
   const [formData, setFormData] = useState<TenancyDossierData>(SEED_TENANT_DOSSIER);
@@ -140,18 +149,20 @@ function DossierPageContent() {
                 <User className="w-3.5 h-3.5 shrink-0" />
                 <span>1. Tenant Vault</span>
               </button>
-              <button
-                type="button"
-                onClick={() => setActiveTab("landlord_inspector")}
-                className={`flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
-                  activeTab === "landlord_inspector"
-                    ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
-                    : "text-ink-secondary hover:text-ink-primary"
-                }`}
-              >
-                <Building className="w-3.5 h-3.5 shrink-0" />
-                <span>2. Landlord Review</span>
-              </button>
+              {canInspectAsLandlord && (
+                <button
+                  type="button"
+                  onClick={() => setActiveTab("landlord_inspector")}
+                  className={`flex items-center gap-1.5 px-3.5 sm:px-5 py-2.5 rounded-full text-xs font-medium transition-all whitespace-nowrap cursor-pointer ${
+                    activeTab === "landlord_inspector"
+                      ? "bg-surface text-ink-primary shadow-subtle border border-hairline font-semibold"
+                      : "text-ink-secondary hover:text-ink-primary"
+                  }`}
+                >
+                  <Building className="w-3.5 h-3.5 shrink-0" />
+                  <span>2. Landlord Review</span>
+                </button>
+              )}
             </div>
           </div>
         </div>
@@ -475,14 +486,16 @@ function DossierPageContent() {
                     </div>
                   </div>
 
-                  <div className="mt-5 pt-4 border-t border-forest/15">
-                    <button
-                      onClick={() => setActiveTab("landlord_inspector")}
-                      className="w-full text-center text-xs font-semibold text-forest hover:text-forest-hover transition-colors"
-                    >
-                      Test Landlord Review Portal with this Vault →
-                    </button>
-                  </div>
+                  {canInspectAsLandlord && (
+                    <div className="mt-5 pt-4 border-t border-forest/15">
+                      <button
+                        onClick={() => setActiveTab("landlord_inspector")}
+                        className="w-full text-center text-xs font-semibold text-forest hover:text-forest-hover transition-colors"
+                      >
+                        Test Landlord Review Portal with this Vault →
+                      </button>
+                    </div>
+                  )}
                 </div>
               )}
             </div>
@@ -490,7 +503,7 @@ function DossierPageContent() {
         )}
 
         {/* TAB 2: LANDLORD INSPECTION & DECRYPTION PORTAL */}
-        {activeTab === "landlord_inspector" && (
+        {canInspectAsLandlord && activeTab === "landlord_inspector" && (
           <div className="max-w-4xl mx-auto space-y-6">
             <div className="bg-surface border border-hairline rounded-3xl p-8 sm:p-10 shadow-card">
               <div className="flex items-start gap-4 mb-6">
@@ -657,14 +670,24 @@ function DossierPageContent() {
 
 export default function DossierPage() {
   return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-canvas flex items-center justify-center text-sm text-ink-secondary">
-          Loading Encrypted Tenancy Dossier Vault...
-        </div>
-      }
+    <RoleAccessGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      currentPath="/dossier"
+      badgeText="Private Encrypted Vault"
+      title="Sign In to Access Your Tenancy Dossier"
+      description="National ID credentials, guardian verification records, and landlord decryption portals contain sensitive PII and are accessible only after signing in."
     >
-      <DossierPageContent />
-    </Suspense>
+      {(sessionUser) => (
+        <Suspense
+          fallback={
+            <div className="min-h-screen bg-canvas flex items-center justify-center text-sm text-ink-secondary">
+              Loading Encrypted Tenancy Dossier Vault...
+            </div>
+          }
+        >
+          <DossierPageContent sessionUser={sessionUser} />
+        </Suspense>
+      )}
+    </RoleAccessGate>
   );
 }

@@ -11,6 +11,7 @@ import { SEED_TENANT_DOSSIER } from "@/lib/crypto-vault";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { PortalHeader } from "@/components/navigation";
+import { RoleAccessGate } from "@/components/auth/RoleAccessGate";
 import {
   ShieldCheck,
   Printer,
@@ -19,7 +20,7 @@ import {
   Sparkles,
 } from "lucide-react";
 
-export default function PoliceVerificationPage() {
+function PoliceVerificationPortal() {
   const [formData, setFormData] = useState<DMPCimsForm2Data>(() =>
     populateDmpFromDossier(SEED_TENANT_DOSSIER)
   );
@@ -344,5 +345,19 @@ export default function PoliceVerificationPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function PoliceVerificationPage() {
+  return (
+    <RoleAccessGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      currentPath="/police-verification"
+      badgeText="Statutory DMP CIMS Portal"
+      title="Sign In to Access DMP CIMS Form-2"
+      description="Dhaka Metropolitan Police Form-2 records contain personal NID numbers, family contacts, and home addresses, and cannot be accessed publicly."
+    >
+      {() => <PoliceVerificationPortal />}
+    </RoleAccessGate>
   );
 }

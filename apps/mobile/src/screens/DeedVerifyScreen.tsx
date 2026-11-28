@@ -27,11 +27,74 @@ if (Platform.OS === "android" && UIManager.setLayoutAnimationEnabledExperimental
  * Landlord Title Deed Anti-Fraud Gate matching apps/web/app/landlord/verify/page.tsx.
  */
 export const DeedVerifyScreen: React.FC = () => {
+  const [adminUnlocked, setAdminUnlocked] = useState(false);
+  const [adminPinInput, setAdminPinInput] = useState("");
+  const [pinError, setPinError] = useState<string | null>(null);
   const [registry, setRegistry] = useState<MobileDeedRecord[]>(INITIAL_MOBILE_DEEDS);
   const [propertyTitle, setPropertyTitle] = useState("");
   const [landlordName, setLandlordName] = useState("");
   const [holdingNumber, setHoldingNumber] = useState("");
   const [statusBanner, setStatusBanner] = useState<string | null>(null);
+
+  const handleUnlockAdmin = () => {
+    if (adminPinInput.trim() === "ADMIN-2026" || adminPinInput.trim() === "AdminPulse@2026") {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setAdminUnlocked(true);
+      setPinError(null);
+      return;
+    }
+    setPinError("Invalid Compliance Admin key. Enter ADMIN-2026 to unlock Audit Desk.");
+  };
+
+  if (!adminUnlocked) {
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <ScreenHeader
+          eyebrow="RESTRICTED • COMPLIANCE ADMIN ONLY"
+          title="Admin Deed Audit Gate"
+          subtitle="Municipal Saf-Kabala deed registries, landlord phone contacts, and trust badge approvals are restricted to RentPulse Compliance Admins."
+          badgeLabel="Admin Only"
+        />
+
+        <EditorialCard style={styles.card}>
+          <Text style={styles.cardHeading}>Administrator Authentication Required</Text>
+          <Text style={styles.notesText}>
+            This desk controls Verified Lessor badge issuance and anti-fraud duplicate deed holds across Dhaka. Enter your Admin Audit Key (e.g. ADMIN-2026) to proceed.
+          </Text>
+
+          <Text style={[styles.inputLabel, { marginTop: 12 }]}>Admin Audit Key</Text>
+          <TextInput
+            value={adminPinInput}
+            onChangeText={(txt) => {
+              setAdminPinInput(txt);
+              setPinError(null);
+            }}
+            placeholder="Enter Admin Key (ADMIN-2026)"
+            placeholderTextColor={THEME.colors.inkTertiary}
+            secureTextEntry
+            autoCapitalize="none"
+            style={styles.input}
+          />
+
+          {pinError && (
+            <Text style={[styles.notesText, { color: THEME.colors.terracotta, marginBottom: 8 }]}>
+              {pinError}
+            </Text>
+          )}
+
+          <EditorialButton
+            label="🔐 Unlock Admin Audit Panel"
+            variant="primary"
+            onPress={handleUnlockAdmin}
+          />
+        </EditorialCard>
+      </ScrollView>
+    );
+  }
 
   const handleSubmitDeed = () => {
     if (!propertyTitle.trim() || !landlordName.trim() || !holdingNumber.trim()) {

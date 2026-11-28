@@ -13,6 +13,7 @@ import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { PillChip } from "@/components/ui/PillChip";
 import { PortalHeader } from "@/components/navigation";
+import { RoleAccessGate } from "@/components/auth/RoleAccessGate";
 import {
   Calendar,
   CalendarCheck,
@@ -25,7 +26,7 @@ import {
   FileCheck,
 } from "lucide-react";
 
-export default function ViewingSchedulePage() {
+function ViewingSchedulePortal() {
   const [appointments, setAppointments] = useState<ViewingAppointment[]>(INITIAL_VIEWING_APPOINTMENTS);
   const [selectedPropertyForModal, setSelectedPropertyForModal] = useState<PropertyListingItem | null>(null);
   const [activeFilter, setActiveFilter] = useState<"all" | "dhanmondi" | "bashundhara" | "gulshan">("all");
@@ -353,5 +354,19 @@ export default function ViewingSchedulePage() {
         onAppointmentBooked={handleBooked}
       />
     </div>
+  );
+}
+
+export default function ViewingSchedulePage() {
+  return (
+    <RoleAccessGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      currentPath="/schedule"
+      badgeText="Private Inspection Schedule"
+      title="Sign In to View Scheduled Property Inspections"
+      description="Viewing reservation slots contain private host phone numbers, exact holding addresses, and visitor identities restricted to authenticated RentPulse users."
+    >
+      {() => <ViewingSchedulePortal />}
+    </RoleAccessGate>
   );
 }

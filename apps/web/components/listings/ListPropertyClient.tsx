@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import { PortalHeader } from "@/components/navigation";
 import { GlassBadge } from "@/components/ui/GlassBadge";
+import { RoleAccessGate } from "@/components/auth/RoleAccessGate";
 import {
   ListingMode,
   PersonaType,
@@ -33,11 +34,12 @@ import {
   SESSION_CHANGE_EVENT,
   addCustomProperty,
   getSessionUser,
+  submitDeedRecord,
 } from "@/lib/rentpulse-store";
 
 const CLUSTER_NAMES = Object.keys(DHAKA_CLUSTER_META);
 
-export function ListPropertyClient() {
+function ListPropertyFormContent() {
   const uid = useId();
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLDivElement>(null);
@@ -280,7 +282,7 @@ export function ListPropertyClient() {
       balconies: num(balconies, 1),
       carpetAreaSqft: Math.max(120, num(carpetAreaSqft, 900)),
       furnishing,
-      isVerifiedLessor: Boolean(deedHash) || sessionUser?.role === "landlord",
+      isVerifiedLessor: sessionUser?.role === "admin",
       landlordName: landlordName.trim(),
       landlordTrustScore: deedHash ? 4.95 : 4.85,
       images: [activePhotoPreset.url, ...activePhotoPreset.secondary],
@@ -322,6 +324,28 @@ export function ListPropertyClient() {
     };
 
     addCustomProperty(newItem);
+    if (deedHash) {
+      submitDeedRecord({
+        id: `deed-${Date.now().toString().slice(-4)}`,
+        propertyId: newItem.id,
+        propertyTitle: newItem.title,
+        landlordName: newItem.landlordName,
+        landlordPhone: landlordPhone.trim() || sessionUser?.phoneNumber || "+880 1700-000000",
+        thana: newItem.thana,
+        holdingNumber: roadAddress.trim(),
+        documentType: "saf_kabala_deed",
+        fileName: deedFileName || "ownership-deed.pdf",
+        fileSizeBytes: 0,
+        sha256Hash: deedHash,
+        auditStatus: sessionUser?.role === "admin" ? "approved_verified" : "pending_audit",
+        trustBadgeConferred: sessionUser?.role === "admin",
+        auditorNotes:
+          sessionUser?.role === "admin"
+            ? "Auto-approved by Admin publisher."
+            : "Submitted via Landlord Property Portal. Queued in Admin Audit Panel.",
+        submittedAt: new Date().toISOString(),
+      });
+    }
     setPublishedListing(newItem);
     setIsSubmitting(false);
     setAnnouncement(`Property ${newItem.title} published to Dhaka discovery feed.`);
@@ -1361,5 +1385,19 @@ export function ListPropertyClient() {
         )}
       </main>
     </div>
+  );
+}
+
+export function ListPropertyClient() {
+  return (
+    <RoleAccessGate
+      allowedRoles={["landlord", "admin"]}
+      currentPath="/list-property"
+      badgeText="Property Owner Portal"
+      title="Owner or Admin Account Required to Publish"
+      description="Publishing residential units, setting transparent utility charges, and submitting SHA-256 title deeds is restricted to verified Property Owner and Admin accounts."
+    >
+      {() => <ListPropertyFormContent />}
+    </RoleAccessGate>
   );
 }

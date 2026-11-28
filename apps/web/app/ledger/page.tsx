@@ -13,6 +13,7 @@ import {
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { EditorialButton } from "@/components/ui/EditorialButton";
 import { PortalHeader } from "@/components/navigation";
+import { RoleAccessGate } from "@/components/auth/RoleAccessGate";
 import {
   CreditCard,
   Receipt,
@@ -27,7 +28,7 @@ import {
   ArrowUpRight,
 } from "lucide-react";
 
-export default function RentLedgerPage() {
+function RentLedgerPortal() {
   const [entries, setEntries] = useState<LedgerEntry[]>(INITIAL_LEDGER_ENTRIES);
   const [checkoutEntry, setCheckoutEntry] = useState<LedgerEntry | null>(null);
   const [paymentRail, setPaymentRail] = useState<"card" | "mfs">("card");
@@ -623,5 +624,19 @@ export default function RentLedgerPage() {
         </div>
       )}
     </div>
+  );
+}
+
+export default function RentLedgerPage() {
+  return (
+    <RoleAccessGate
+      allowedRoles={["renter", "landlord", "admin"]}
+      currentPath="/ledger"
+      badgeText="Private Financial Ledger"
+      title="Sign In to View Your Rent Ledger & Receipts"
+      description="Monthly rental billing history, MFS wallet metadata, transaction IDs, and statutory tax receipts are private to signed-in RentPulse accounts."
+    >
+      {() => <RentLedgerPortal />}
+    </RoleAccessGate>
   );
 }

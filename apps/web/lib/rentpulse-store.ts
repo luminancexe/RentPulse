@@ -1,6 +1,7 @@
 import { PropertyListingItem, PersonaType } from "@/components/listings/types";
+import { AuditStatus, DeedRecord, SEED_DEED_REGISTRY } from "@/lib/deed-verifier";
 
-export type AccountRole = "renter" | "landlord";
+export type AccountRole = "renter" | "landlord" | "admin";
 
 export interface RentPulseSessionUser {
   id: string;
@@ -22,9 +23,13 @@ const SESSION_KEY = "rentpulse_session_v1";
 const ACCOUNTS_KEY = "rentpulse_accounts_v1";
 const CUSTOM_PROPERTIES_KEY = "rentpulse_custom_properties_v1";
 const WISHLIST_KEY = "rentpulse_wishlist_v1";
+const DEED_REGISTRY_KEY = "rentpulse_deed_registry_v1";
+const VERIFIED_OWNERS_KEY = "rentpulse_verified_accounts_v1";
+const SUSPENDED_LISTINGS_KEY = "rentpulse_suspended_listings_v1";
 
 export const SESSION_CHANGE_EVENT = "rentpulse:session-change";
 export const PROPERTIES_CHANGE_EVENT = "rentpulse:properties-change";
+export const DEEDS_CHANGE_EVENT = "rentpulse:deeds-change";
 
 export const DEMO_ACCOUNTS: StoredAccountRecord[] = [
   {
@@ -49,6 +54,17 @@ export const DEMO_ACCOUNTS: StoredAccountRecord[] = [
     institutionOrCompany: "Dhanmondi & Bashundhara Verified Lessor",
     isVerified: true,
     password: "DemoOwner@2026",
+    signedInAt: "2026-11-28T00:00:00.000Z",
+  },
+  {
+    id: "usr-admin-01",
+    fullName: "Nafisa Chowdhury",
+    email: "admin@rentpulse.bd",
+    phoneNumber: "+8801711000999",
+    role: "admin",
+    institutionOrCompany: "RentPulse Compliance & Anti-Fraud Admin Desk",
+    isVerified: true,
+    password: "AdminPulse@2026",
     signedInAt: "2026-11-28T00:00:00.000Z",
   },
 ];
@@ -247,15 +263,18 @@ export function registerAccount(input: {
     };
   }
 
+  // Prevent self-registration as admin via public signup
+  const safeRole: "renter" | "landlord" = input.role === "landlord" ? "landlord" : "renter";
+
   const record: StoredAccountRecord = {
     id: `usr-${Date.now().toString(36)}`,
     fullName: input.fullName.trim(),
     email: normalizedEmail,
     phoneNumber: input.phoneNumber.trim(),
-    role: input.role,
-    personaType: input.role === "renter" ? input.personaType || "student" : "family",
+    role: safeRole,
+    personaType: safeRole === "renter" ? input.personaType || "student" : "family",
     institutionOrCompany: input.institutionOrCompany?.trim() || undefined,
-    isVerified: input.role === "landlord" ? false : true,
+    isVerified: safeRole === "landlord" ? false : true,
     password: input.password,
     signedInAt: new Date().toISOString(),
   };
@@ -324,6 +343,114 @@ export function addCustomProperty(item: PropertyListingItem): void {
   } catch {
     // Ignore storage quota errors
   }
+}
+
+export function getDeedRegistry(): DeedRecord[] {
+  const stored = safeReadJson<DeedRecord[] | null>(DEED_REGISTRY_KEY, null);
+  return stored && Array.isArray(stored) && stored.length > 0 ? stored : SEED_DEED_REGISTRY;
+}
+
+export function saveDeedRegistry(records: DeedRecord[]): void {
+  if (typeof window === "undefined") return;
+  try {
+    window.localStorage.setItem(DEED_REGISTRY_KEY, JSON.stringify(records));
+    window.dispatchEvent(new CustomEvent(DEEDS_CHANGE_EVENT));
+  } catch {
+    // Ignore storage quota errors
+  }
+}
+
+export function submitDeedRecord(record: DeedRecord): DeedRecord[] {
+  const existing = getDeedRegistry();
+  const next = [record, ...existing.filter((r) => r.id !== record.id)];
+  saveDeedRegistry(next);
+  return next;
+}
+
+export function updateDeedAuditStatus(
+  id: string,
+  auditStatus: AuditStatus,
+  auditorNotes?: string
+): DeedRecord[] {
+  const existing = getDeedRegistry();
+  const next = existing.map((item) => {
+    if (item.id !== id) return item;
+    const isApproved = auditStatus === "approved_verified";
+    return {
+      ...item,
+      auditStatus,
+      trustBadgeConferred: isApproved,
+      auditedAt: isApproved ? new Date().toISOString() : undefined,
+      auditorNotes:
+        auditorNotes ||
+        (isApproved
+          ? "Manually audited and approved by Compliance Admin. Verified Lessor badge conferred."
+          : auditStatus === "flagged_duplicate"
+          ? "Flagged by Admin: Ownership record requires manual municipal verification."
+          : "Returned to pending audit queue."),
+    };
+  });
+  saveDeedRegistry(next);
+  return next;
+}
+
+export function getSanitizedRegisteredAccounts(): RentPulseSessionUser[] {
+  const verifiedOverrides = safeReadJson<Record<string, boolean>>(VERIFIED_OWNERS_KEY, {});
+  return getRegisteredAccounts().map(({ password: _pw, ...user }) => ({
+    ...user,
+    isVerified:
+      verifiedOverrides[user.id] !== undefined ? verifiedOverrides[user.id] : user.isVerified,
+  }));
+}
+
+export function toggleAccountVerificationStatus(userId: string): RentPulseSessionUser[] {
+  const overrides = safeReadJson<Record<string, boolean>>(VERIFIED_OWNERS_KEY, {});
+  const current = getSanitizedRegisteredAccounts().find((a) => a.id === userId);
+  if (typeof window !== "undefined" && current) {
+    const nextOverrides = { ...overrides, [userId]: !current.isVerified };
+    try {
+      window.localStorage.setItem(VERIFIED_OWNERS_KEY, JSON.stringify(nextOverrides));
+      window.dispatchEvent(new CustomEvent(SESSION_CHANGE_EVENT));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  return getSanitizedRegisteredAccounts();
+}
+
+export function getSuspendedListingIds(): string[] {
+  return safeReadJson<string[]>(SUSPENDED_LISTINGS_KEY, []);
+}
+
+export function toggleCustomPropertyVerification(listingId: string): PropertyListingItem[] {
+  if (typeof window === "undefined") return [];
+  const existing = getCustomProperties();
+  const next = existing.map((item) =>
+    item.id === listingId ? { ...item, isVerifiedLessor: !item.isVerifiedLessor } : item
+  );
+  try {
+    window.localStorage.setItem(CUSTOM_PROPERTIES_KEY, JSON.stringify(next));
+    window.dispatchEvent(new CustomEvent(PROPERTIES_CHANGE_EVENT));
+  } catch {
+    // Ignore storage quota errors
+  }
+  return next;
+}
+
+export function toggleListingSuspension(listingId: string): string[] {
+  const existing = getSuspendedListingIds();
+  const next = existing.includes(listingId)
+    ? existing.filter((id) => id !== listingId)
+    : [...existing, listingId];
+  if (typeof window !== "undefined") {
+    try {
+      window.localStorage.setItem(SUSPENDED_LISTINGS_KEY, JSON.stringify(next));
+      window.dispatchEvent(new CustomEvent(PROPERTIES_CHANGE_EVENT));
+    } catch {
+      // Ignore storage quota errors
+    }
+  }
+  return next;
 }
 
 export function getSavedWishlistIds(): string[] {
