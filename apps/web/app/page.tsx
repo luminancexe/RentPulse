@@ -568,9 +568,9 @@ export default function HomePage() {
         {/* 3. FLOATING GLASS SEARCH BAR (Wide & Immersive) */}
         <motion.div
           ref={searchBarRef}
-          initial={prefersReduced ? false : { opacity: 0.01, y: 14 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.45, delay: 0.14, ease: [0.16, 1, 0.3, 1] }}
+          initial={prefersReduced ? false : { opacity: 0.92 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
           className="relative z-30 w-full max-w-[1720px] mx-auto px-6 sm:px-10 lg:px-16 pb-8 sm:pb-12"
         >
           <search>
