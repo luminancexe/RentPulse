@@ -45,7 +45,7 @@ const ECOSYSTEM_SERVICES: NavItem[] = [
     href: "/list-property",
     label: "List Property",
     icon: PlusCircle,
-    access: ["landlord", "admin"],
+    access: ["landlord"],
   },
   {
     href: "/roommates",
@@ -75,7 +75,7 @@ const ECOSYSTEM_SERVICES: NavItem[] = [
     href: "/schedule",
     label: "Viewing Schedule",
     icon: CalendarCheck,
-    access: ["renter", "landlord", "admin"],
+    access: ["landlord"],
   },
   {
     href: "/lease",

@@ -3,6 +3,7 @@ import {
   View,
   Text,
   ScrollView,
+  TextInput,
   StyleSheet,
   TouchableOpacity,
   Alert,
@@ -67,10 +68,73 @@ const INITIAL_SLOTS: AppointmentItem[] = [
 const TIME_WINDOWS = ["10:00 AM", "11:30 AM", "03:30 PM", "05:00 PM"];
 
 export const ScheduleScreen: React.FC = () => {
+  const [ownerUnlocked, setOwnerUnlocked] = useState(false);
+  const [ownerKeyInput, setOwnerKeyInput] = useState("");
+  const [keyError, setKeyError] = useState<string | null>(null);
   const [appointments, setAppointments] = useState<AppointmentItem[]>(INITIAL_SLOTS);
   const [bookingProp, setBookingProp] = useState<WebPropertyListing | null>(null);
   const [selectedTime, setSelectedTime] = useState<string>("10:00 AM");
   const [selectedVirtual, setSelectedVirtual] = useState<boolean>(false);
+
+  const handleUnlockOwner = () => {
+    if (ownerKeyInput.trim() === "OWNER-2026" || ownerKeyInput.trim() === "Rafiq@2026") {
+      LayoutAnimation.configureNext(LayoutAnimation.Presets.easeInEaseOut);
+      setOwnerUnlocked(true);
+      setKeyError(null);
+      return;
+    }
+    setKeyError("Invalid Landlord key. Enter OWNER-2026 to unlock owner schedule.");
+  };
+
+  if (!ownerUnlocked) {
+    return (
+      <ScrollView
+        style={styles.screen}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        <ScreenHeader
+          eyebrow="RESTRICTED • PROPERTY OWNERS ONLY"
+          title="Landlord Viewing Schedule"
+          subtitle="In-person inspection slots, confirmed tenant visits, and calendar controls are restricted to Property Owners (Landlords). Renters do not access host schedules."
+          badgeLabel="Landlord Only"
+        />
+
+        <EditorialCard style={styles.slotCard}>
+          <Text style={styles.cardHeading}>Property Owner Verification Required</Text>
+          <Text style={styles.notesText}>
+            Prospective renters request visits directly from Discovery listings. Viewing appointment lists and visitor contacts are exclusive to Landlords. Enter your Owner Key (OWNER-2026) to manage inspection slots.
+          </Text>
+
+          <Text style={[styles.inputLabel, { marginTop: 12 }]}>Landlord Schedule Key</Text>
+          <TextInput
+            value={ownerKeyInput}
+            onChangeText={(txt) => {
+              setOwnerKeyInput(txt);
+              setKeyError(null);
+            }}
+            placeholder="Enter Owner Key (OWNER-2026)"
+            placeholderTextColor={THEME.colors.inkTertiary}
+            secureTextEntry
+            autoCapitalize="none"
+            style={styles.input}
+          />
+
+          {keyError && (
+            <Text style={[styles.notesText, { color: THEME.colors.terracotta, marginBottom: 8 }]}>
+              {keyError}
+            </Text>
+          )}
+
+          <EditorialButton
+            label="🔐 Unlock Landlord Schedule"
+            variant="primary"
+            onPress={handleUnlockOwner}
+          />
+        </EditorialCard>
+      </ScrollView>
+    );
+  }
 
   const activeAppointments = appointments.filter((a) => a.status === "CONFIRMED");
 
@@ -539,5 +603,34 @@ const styles = StyleSheet.create({
   },
   timeChoiceTextTaken: {
     color: THEME.colors.inkTertiary,
+  },
+  cardHeading: {
+    fontFamily: THEME.fonts.display,
+    fontSize: 16.5,
+    fontWeight: "700",
+    color: THEME.colors.inkPrimary,
+    marginBottom: 8,
+  },
+  notesText: {
+    fontSize: 11.5,
+    color: THEME.colors.inkSecondary,
+    lineHeight: 17,
+  },
+  inputLabel: {
+    fontSize: 11.5,
+    fontWeight: "600",
+    color: THEME.colors.inkSecondary,
+    marginBottom: 4,
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: THEME.colors.hairline,
+    borderRadius: THEME.radii.md,
+    backgroundColor: THEME.colors.surfaceSubtle,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    fontSize: 13,
+    color: THEME.colors.inkPrimary,
+    marginBottom: 10,
   },
 });

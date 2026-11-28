@@ -630,13 +630,31 @@ export default function HomePage() {
               </span>
             </Link>
 
-            <Link
-              href="/list-property"
-              className="flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-semibold shadow-lg transition-all active:scale-[0.98] shrink-0 whitespace-nowrap"
-            >
-              <Home className="w-4 h-4 shrink-0" />
-              <span>List Property</span>
-            </Link>
+            {sessionUser?.role === "renter" ? (
+              <Link
+                href="/roommates"
+                className="flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-semibold shadow-lg transition-all active:scale-[0.98] shrink-0 whitespace-nowrap"
+              >
+                <Users className="w-4 h-4 shrink-0" />
+                <span>Find Roommates</span>
+              </Link>
+            ) : sessionUser?.role === "admin" ? (
+              <Link
+                href="/admin"
+                className="flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-semibold shadow-lg transition-all active:scale-[0.98] shrink-0 whitespace-nowrap"
+              >
+                <ShieldCheck className="w-4 h-4 shrink-0" />
+                <span>Admin Panel</span>
+              </Link>
+            ) : (
+              <Link
+                href="/list-property"
+                className="flex items-center gap-2 px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0084FF] hover:bg-[#0073E6] text-white text-xs font-semibold shadow-lg transition-all active:scale-[0.98] shrink-0 whitespace-nowrap"
+              >
+                <Home className="w-4 h-4 shrink-0" />
+                <span>List Property</span>
+              </Link>
+            )}
           </div>
         </header>
 
@@ -1215,7 +1233,7 @@ export default function HomePage() {
                 <li><Link href="/properties?mode=shared_room" className="hover:text-ink-primary">Student &amp; Bachelor Seats</Link></li>
                 <li><Link href="/roommates" className="hover:text-ink-primary">Roommate Compatibility Quiz</Link></li>
                 <li><Link href={sessionUser ? "/dossier" : "/auth?next=%2Fdossier"} className="hover:text-ink-primary">Digital Tenancy Dossier</Link></li>
-                <li><Link href={sessionUser ? "/schedule" : "/auth?next=%2Fschedule"} className="hover:text-ink-primary">Inspection Booking</Link></li>
+                <li><Link href={sessionUser ? "/ledger" : "/auth?next=%2Fledger"} className="hover:text-ink-primary">Rent &amp; Receipt Ledger</Link></li>
               </ul>
             </div>
 
@@ -1224,8 +1242,15 @@ export default function HomePage() {
                 For Property Owners
               </h4>
               <ul className="space-y-2 text-ink-secondary">
-                <li><Link href="/list-property" className="hover:text-ink-primary">List a Residential Unit</Link></li>
-                <li><Link href="/auth?mode=register&role=landlord" className="hover:text-ink-primary">Owner Onboarding</Link></li>
+                {sessionUser?.role === "landlord" && (
+                  <>
+                    <li><Link href="/list-property" className="hover:text-ink-primary">List a Residential Unit</Link></li>
+                    <li><Link href="/schedule" className="hover:text-ink-primary">Viewing Schedule</Link></li>
+                  </>
+                )}
+                {!sessionUser && (
+                  <li><Link href="/auth?mode=register&role=landlord&next=%2Flist-property" className="hover:text-ink-primary">Owner Onboarding &amp; Publishing</Link></li>
+                )}
                 {sessionUser?.role === "admin" && (
                   <li><Link href="/admin" className="text-forest font-semibold hover:underline">Admin Deed Audit Panel</Link></li>
                 )}

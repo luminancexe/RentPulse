@@ -254,6 +254,13 @@ function ListPropertyFormContent() {
       return;
     }
 
+    const currentSession = getSessionUser();
+    if (!currentSession || currentSession.role !== "landlord") {
+      setFormError("Only verified Property Owner (Landlord) accounts can publish residential listings.");
+      setAnnouncement("Publishing denied: Landlord account required.");
+      return;
+    }
+
     setIsSubmitting(true);
     const meta = DHAKA_CLUSTER_META[cluster] || DHAKA_CLUSTER_META["Bashundhara R/A"];
     const uniqueSlug = `prop-custom-${Date.now().toString(36)}`;
@@ -282,7 +289,7 @@ function ListPropertyFormContent() {
       balconies: num(balconies, 1),
       carpetAreaSqft: Math.max(120, num(carpetAreaSqft, 900)),
       furnishing,
-      isVerifiedLessor: sessionUser?.role === "admin",
+      isVerifiedLessor: false,
       landlordName: landlordName.trim(),
       landlordTrustScore: deedHash ? 4.95 : 4.85,
       images: [activePhotoPreset.url, ...activePhotoPreset.secondary],
@@ -323,7 +330,12 @@ function ListPropertyFormContent() {
       },
     };
 
-    addCustomProperty(newItem);
+    const saved = addCustomProperty(newItem);
+    if (!saved) {
+      setIsSubmitting(false);
+      setFormError("Only Property Owner (Landlord) accounts can publish residential listings.");
+      return;
+    }
     if (deedHash) {
       submitDeedRecord({
         id: `deed-${Date.now().toString().slice(-4)}`,
@@ -337,12 +349,9 @@ function ListPropertyFormContent() {
         fileName: deedFileName || "ownership-deed.pdf",
         fileSizeBytes: 0,
         sha256Hash: deedHash,
-        auditStatus: sessionUser?.role === "admin" ? "approved_verified" : "pending_audit",
-        trustBadgeConferred: sessionUser?.role === "admin",
-        auditorNotes:
-          sessionUser?.role === "admin"
-            ? "Auto-approved by Admin publisher."
-            : "Submitted via Landlord Property Portal. Queued in Admin Audit Panel.",
+        auditStatus: "pending_audit",
+        trustBadgeConferred: false,
+        auditorNotes: "Submitted via Landlord Property Portal. Queued in Admin Audit Panel.",
         submittedAt: new Date().toISOString(),
       });
     }
@@ -405,21 +414,6 @@ function ListPropertyFormContent() {
               Publish an entire Dhaka family flat or a cohabitation seat with upfront utility unbundling, PostGIS cluster placement, and optional SHA-256 title deed verification.
             </p>
           </div>
-
-          {!sessionUser && (
-            <div className="p-4 rounded-2xl bg-muted-sand/60 border border-hairline shrink-0 flex flex-col sm:flex-row lg:flex-col items-start gap-2.5">
-              <p className="text-xs text-ink-secondary">
-                Publishing as a verified landlord?
-              </p>
-              <Link
-                href="/auth?mode=register&role=landlord&next=/list-property"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-colors whitespace-nowrap"
-              >
-                <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
-                <span>Sign in / Register Owner</span>
-              </Link>
-            </div>
-          )}
         </div>
 
         {/* SUCCESS CONFIRMATION VIEW */}
@@ -464,11 +458,11 @@ function ListPropertyFormContent() {
               </Link>
 
               <Link
-                href="/landlord/verify"
+                href="/auth"
                 className="inline-flex items-center gap-2 min-h-[48px] px-6 py-3 rounded-full bg-surface border border-hairline hover:border-forest text-sm font-semibold text-ink-primary transition-all"
               >
                 <ShieldCheck className="w-4 h-4 text-forest" />
-                <span>Complete Title Deed Audit</span>
+                <span>Back to Owner Workspace</span>
               </Link>
 
               <button
@@ -1391,11 +1385,11 @@ function ListPropertyFormContent() {
 export function ListPropertyClient() {
   return (
     <RoleAccessGate
-      allowedRoles={["landlord", "admin"]}
+      allowedRoles={["landlord"]}
       currentPath="/list-property"
       badgeText="Property Owner Portal"
-      title="Owner or Admin Account Required to Publish"
-      description="Publishing residential units, setting transparent utility charges, and submitting SHA-256 title deeds is restricted to verified Property Owner and Admin accounts."
+      title="Landlord Account Required to Publish"
+      description="Only verified Property Owner (Landlord) accounts can publish residential units, set transparent utility charges, and submit SHA-256 title deeds. Renter and Admin accounts cannot list properties."
     >
       {() => <ListPropertyFormContent />}
     </RoleAccessGate>

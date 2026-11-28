@@ -35,7 +35,7 @@ const TABS: TabItem[] = [
   { key: "DISCOVER", label: "Discover", icon: "🔍" },
   { key: "ROOMMATES", label: "Roommates", icon: "👥" },
   { key: "DOSSIER", label: "Vault", icon: "🔒" },
-  { key: "SCHEDULE", label: "Viewing", icon: "📅" },
+  { key: "SCHEDULE", label: "Owner Slots", icon: "📅" },
   { key: "INSPECTION", label: "Camera", icon: "📸" },
   { key: "LEDGER", label: "Ledger", icon: "💳" },
 ];

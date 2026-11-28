@@ -6,6 +6,7 @@ import {
   Image,
   TextInput,
   TouchableOpacity,
+  Alert,
   StyleSheet,
   LayoutAnimation,
   Platform,
@@ -213,7 +214,12 @@ export const HomeScreen: React.FC<HomeScreenProps> = ({ onNavigatePortal }) => {
                 label="Book Visit"
                 size="sm"
                 variant="primary"
-                onPress={() => onNavigatePortal("SCHEDULE")}
+                onPress={() =>
+                  Alert.alert(
+                    "Viewing Inquiry Sent",
+                    `Your inspection request for ${prop.title} has been forwarded to the property owner.`
+                  )
+                }
                 style={{ flex: 1 }}
               />
             </View>

@@ -101,7 +101,7 @@ export function ViewingCalendarModal({
   const handleSelectSlot = (slot: ViewingSlot) => {
     if (slot.isBooked) {
       setCollisionWarning(
-        `Collision Alert: This slot is already locked under booking ${slot.bookedByRef || "RP-VIEW-XXXX"}. Please choose an open window.`
+        "Collision Alert: This time window is already reserved. Please choose an open slot."
       );
       return;
     }

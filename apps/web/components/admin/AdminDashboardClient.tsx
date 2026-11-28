@@ -563,7 +563,7 @@ export function AdminDashboardClient({ adminUser }: AdminDashboardClientProps) {
                   {INITIAL_VIEWING_APPOINTMENTS.length} Active Slots Logged
                 </p>
                 <p className="text-ink-secondary">
-                  Viewing schedules and host contact numbers are hidden behind sign-in authentication.
+                  Viewing schedules and host contact numbers are restricted exclusively to Property Owner (Landlord) accounts.
                 </p>
               </div>
 
@@ -575,7 +575,7 @@ export function AdminDashboardClient({ adminUser }: AdminDashboardClientProps) {
                   <ShieldAlert className="w-4 h-4 text-forest" /> RBAC Active
                 </p>
                 <p className="text-ink-secondary">
-                  Dossier Vault, DMP CIMS Form-2, Leases, Ledger, and Scheduling require sign-in; Deed Audit requires Admin.
+                  Dossier Vault, DMP CIMS Form-2, Leases, and Ledger require sign-in; Property Publishing and Viewing Schedule require Landlord; Deed Audit requires Admin.
                 </p>
               </div>
             </div>

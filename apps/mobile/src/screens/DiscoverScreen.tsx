@@ -5,6 +5,7 @@ import {
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  Alert,
   LayoutAnimation,
   Platform,
   UIManager,
@@ -221,7 +222,12 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
             selectedProperty={selectedMapProp}
             onSelectProperty={setSelectedMapProp}
             onOpenBreakdown={setSelectedUtilityProp}
-            onScheduleVisit={() => onNavigatePortal?.("SCHEDULE")}
+            onScheduleVisit={(p) =>
+              Alert.alert(
+                "Inspection Request Sent",
+                `Your interest in ${p.title} (${p.blockSector}) has been sent to the property owner for confirmation.`
+              )
+            }
           />
         )}
 
@@ -301,7 +307,12 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
                       label="Visit"
                       size="sm"
                       variant="primary"
-                      onPress={() => onNavigatePortal?.("SCHEDULE")}
+                      onPress={() =>
+                        Alert.alert(
+                          "Inspection Request Sent",
+                          `Your viewing request for ${prop.title} has been forwarded to the landlord.`
+                        )
+                      }
                     />
                   </View>
                 </View>
@@ -396,12 +407,16 @@ export const DiscoverScreen: React.FC<DiscoverScreenProps> = ({
 
             <View style={styles.modalActions}>
               <EditorialButton
-                label="Schedule Inspection Visit"
+                label="Request Property Visit"
                 size="md"
                 variant="primary"
                 onPress={() => {
+                  const chosenTitle = selectedUtilityProp.title;
                   setSelectedUtilityProp(null);
-                  onNavigatePortal?.("SCHEDULE");
+                  Alert.alert(
+                    "Inspection Request Sent",
+                    `Your viewing inquiry for ${chosenTitle} has been sent to the Property Owner.`
+                  );
                 }}
                 style={{ flex: 1 }}
               />

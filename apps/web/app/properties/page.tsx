@@ -14,6 +14,7 @@ import {
   PlusCircle,
   User,
   X,
+  ShieldCheck,
 } from "lucide-react";
 import { SegmentedControl, SegmentOption } from "@/components/ui/SegmentedControl";
 import { EditorialButton } from "@/components/ui/EditorialButton";
@@ -328,13 +329,31 @@ function PropertiesDiscoveryContent() {
                 <User className="w-3.5 h-3.5 text-forest shrink-0" />
                 <span>{sessionUser ? sessionUser.fullName : "Register / Login"}</span>
               </Link>
-              <Link
-                href="/list-property"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold shadow-subtle transition-all whitespace-nowrap"
-              >
-                <PlusCircle className="w-3.5 h-3.5 shrink-0" />
-                <span>List Property</span>
-              </Link>
+              {sessionUser?.role === "landlord" ? (
+                <Link
+                  href="/list-property"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold shadow-subtle transition-all whitespace-nowrap"
+                >
+                  <PlusCircle className="w-3.5 h-3.5 shrink-0" />
+                  <span>List Property</span>
+                </Link>
+              ) : sessionUser?.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold shadow-subtle transition-all whitespace-nowrap"
+                >
+                  <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+                  <span>Admin Panel</span>
+                </Link>
+              ) : (
+                <Link
+                  href="/roommates"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold shadow-subtle transition-all whitespace-nowrap"
+                >
+                  <Users className="w-3.5 h-3.5 shrink-0" />
+                  <span>Roommate Match</span>
+                </Link>
+              )}
             </div>
           </div>
 

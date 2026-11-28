@@ -72,8 +72,8 @@ const COMPLIANCE_SECTIONS = [
       "Landlords submitting duplicate or forged holding/deed files are flagged automatically via SHA-256 checksum comparison.",
       "Tenants and roommates agree to respectful noise, hygiene, and scheduled viewing cancellation notice windows.",
     ],
-    ctaHref: "/landlord/verify",
-    ctaLabel: "Inspect Deed Verification Gate",
+    ctaHref: "/properties",
+    ctaLabel: "Browse Verified Dhaka Homes",
   },
   {
     id: "arbitration",
@@ -100,8 +100,8 @@ const COMPLIANCE_SECTIONS = [
       "Client-side cryptographic digest verification detects re-uploaded fraudulent property deeds.",
       "Production deployments enforce X-Frame-Options, Referrer-Policy, and nosniff MIME protections.",
     ],
-    ctaHref: "/list-property",
-    ctaLabel: "Publish Verified Residence",
+    ctaHref: "/properties",
+    ctaLabel: "Explore Transparent Dhaka Flats",
   },
 ];
 

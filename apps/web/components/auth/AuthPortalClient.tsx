@@ -18,6 +18,7 @@ import {
   Building2,
   Sparkles,
   FileCheck2,
+  CalendarCheck,
 } from "lucide-react";
 import { PortalHeader } from "@/components/navigation";
 import { GlassBadge } from "@/components/ui/GlassBadge";
@@ -321,13 +322,31 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
       <PortalHeader
         currentPath="/auth"
         rightExtra={
-          <Link
-            href="/list-property"
-            className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-all shadow-subtle whitespace-nowrap"
-          >
-            <Home className="w-3.5 h-3.5 shrink-0" />
-            <span>List Property</span>
-          </Link>
+          sessionUser?.role === "landlord" ? (
+            <Link
+              href="/list-property"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-all shadow-subtle whitespace-nowrap"
+            >
+              <Home className="w-3.5 h-3.5 shrink-0" />
+              <span>List Property</span>
+            </Link>
+          ) : sessionUser?.role === "admin" ? (
+            <Link
+              href="/admin"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-all shadow-subtle whitespace-nowrap"
+            >
+              <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
+              <span>Admin Panel</span>
+            </Link>
+          ) : (
+            <Link
+              href="/properties"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-forest hover:bg-forest-hover text-canvas text-xs font-semibold transition-all shadow-subtle whitespace-nowrap"
+            >
+              <Home className="w-3.5 h-3.5 shrink-0" />
+              <span>Browse Flats</span>
+            </Link>
+          )
         }
       />
 
@@ -412,38 +431,84 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
             </h2>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <Link
-                href="/list-property"
-                className="group p-5 rounded-2xl bg-forest-light/60 hover:bg-forest-light border border-forest/20 transition-all flex flex-col justify-between gap-3"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="w-10 h-10 rounded-xl bg-forest text-canvas flex items-center justify-center">
-                    <Building2 className="w-5 h-5" />
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-forest group-hover:translate-x-1 transition-transform" />
-                </div>
-                <div>
-                  <h3 className="font-bold text-base text-ink-primary">List a Property</h3>
-                  <p className="text-xs text-ink-secondary mt-1">
-                    Publish a Dhaka flat or shared seat with full utility transparency & deed hash.
-                  </p>
-                </div>
-              </Link>
+              {sessionUser.role === "landlord" ? (
+                <Link
+                  href="/list-property"
+                  className="group p-5 rounded-2xl bg-forest-light/60 hover:bg-forest-light border border-forest/20 transition-all flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-10 h-10 rounded-xl bg-forest text-canvas flex items-center justify-center">
+                      <Building2 className="w-5 h-5" />
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-forest group-hover:translate-x-1 transition-transform" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-base text-ink-primary">List a Property</h3>
+                    <p className="text-xs text-ink-secondary mt-1">
+                      Publish a Dhaka flat or shared seat with full utility transparency &amp; deed hash.
+                    </p>
+                  </div>
+                </Link>
+              ) : sessionUser.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className="group p-5 rounded-2xl bg-forest-light/60 hover:bg-forest-light border border-forest/20 transition-all flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-10 h-10 rounded-xl bg-forest text-canvas flex items-center justify-center">
+                      <ShieldCheck className="w-5 h-5" />
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-forest group-hover:translate-x-1 transition-transform" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-base text-ink-primary">Admin Audit Panel</h3>
+                    <p className="text-xs text-ink-secondary mt-1">
+                      Review pending landlord title deeds, moderate listings, and manage KYC verification.
+                    </p>
+                  </div>
+                </Link>
+              ) : (
+                <Link
+                  href="/roommates"
+                  className="group p-5 rounded-2xl bg-forest-light/60 hover:bg-forest-light border border-forest/20 transition-all flex flex-col justify-between gap-3"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="w-10 h-10 rounded-xl bg-forest text-canvas flex items-center justify-center">
+                      <Users className="w-5 h-5" />
+                    </span>
+                    <ArrowRight className="w-4 h-4 text-forest group-hover:translate-x-1 transition-transform" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-base text-ink-primary">Roommate Synergy Match</h3>
+                    <p className="text-xs text-ink-secondary mt-1">
+                      Match with compatible students &amp; young professionals across 5 lifestyle axes.
+                    </p>
+                  </div>
+                </Link>
+              )}
 
               <Link
-                href="/properties"
+                href={sessionUser.role === "landlord" ? "/schedule" : "/properties"}
                 className="group p-5 rounded-2xl bg-muted-sand/50 hover:bg-muted-sand border border-hairline transition-all flex flex-col justify-between gap-3"
               >
                 <div className="flex items-center justify-between">
                   <span className="w-10 h-10 rounded-xl bg-surface text-forest border border-hairline flex items-center justify-center">
-                    <Home className="w-5 h-5" />
+                    {sessionUser.role === "landlord" ? (
+                      <CalendarCheck className="w-5 h-5" />
+                    ) : (
+                      <Home className="w-5 h-5" />
+                    )}
                   </span>
                   <ArrowRight className="w-4 h-4 text-ink-secondary group-hover:translate-x-1 transition-transform" />
                 </div>
                 <div>
-                  <h3 className="font-bold text-base text-ink-primary">Discovery & Map Feed</h3>
+                  <h3 className="font-bold text-base text-ink-primary">
+                    {sessionUser.role === "landlord" ? "Viewing Schedule" : "Discovery & Map Feed"}
+                  </h3>
                   <p className="text-xs text-ink-secondary mt-1">
-                    Browse family apartments and student seats across Dhaka clusters.
+                    {sessionUser.role === "landlord"
+                      ? "Manage confirmed tenant inspection windows, visitor slots, and .ICS exports."
+                      : "Browse family apartments and student seats across Dhaka clusters."}
                   </p>
                 </div>
               </Link>
@@ -451,7 +516,7 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
               <Link
                 href={
                   sessionUser.role === "admin"
-                    ? "/admin"
+                    ? "/landlord/verify"
                     : sessionUser.role === "landlord"
                     ? "/dossier?tab=landlord_inspector"
                     : "/dossier"
@@ -471,14 +536,14 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                 <div>
                   <h3 className="font-bold text-base text-ink-primary">
                     {sessionUser.role === "admin"
-                      ? "Admin Audit Panel"
+                      ? "Deed Anti-Fraud Registry"
                       : sessionUser.role === "landlord"
                       ? "Tenant Dossier Pipeline"
                       : "AES-256 Tenancy Dossier"}
                   </h3>
                   <p className="text-xs text-ink-secondary mt-1">
                     {sessionUser.role === "admin"
-                      ? "Review pending landlord title deeds, moderate listings, and manage KYC verification."
+                      ? "Inspect cryptographic SHA-256 deed digests and run standalone municipal registry audits."
                       : sessionUser.role === "landlord"
                       ? "Inspect applicant encrypted dossier keys safely before signing."
                       : "Encrypt your NID and guardian verification for 1-click lease applications."}

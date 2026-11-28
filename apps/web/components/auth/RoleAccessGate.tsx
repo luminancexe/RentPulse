@@ -58,6 +58,7 @@ export function RoleAccessGate({
   }, []);
 
   const isAdminOnly = allowedRoles.length === 1 && allowedRoles[0] === "admin";
+  const isLandlordOnly = allowedRoles.length === 1 && allowedRoles[0] === "landlord";
   const isOwnerOrAdmin =
     !isAdminOnly &&
     allowedRoles.includes("landlord") &&
@@ -94,7 +95,13 @@ export function RoleAccessGate({
             <div className="flex flex-wrap items-center gap-2">
               <GlassBadge variant={isAdminOnly ? "terracotta" : "forest"}>
                 <Lock className="w-3.5 h-3.5 shrink-0" />
-                <span>{isAdminOnly ? "Admin Only Portal" : "Authentication Required"}</span>
+                <span>
+                  {isAdminOnly
+                    ? "Admin Only Portal"
+                    : isLandlordOnly
+                    ? "Landlords Only Portal"
+                    : "Authentication Required"}
+                </span>
               </GlassBadge>
               <span className="text-xs text-ink-tertiary font-mono">{currentPath}</span>
             </div>

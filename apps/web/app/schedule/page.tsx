@@ -360,11 +360,11 @@ function ViewingSchedulePortal() {
 export default function ViewingSchedulePage() {
   return (
     <RoleAccessGate
-      allowedRoles={["renter", "landlord", "admin"]}
+      allowedRoles={["landlord"]}
       currentPath="/schedule"
-      badgeText="Private Inspection Schedule"
-      title="Sign In to View Scheduled Property Inspections"
-      description="Viewing reservation slots contain private host phone numbers, exact holding addresses, and visitor identities restricted to authenticated RentPulse users."
+      badgeText="Landlords Only Portal"
+      title="Landlord Account Required to View Inspection Schedule"
+      description="The in-person inspection schedule, confirmed visitor details, host phone numbers, and calendar exports are restricted exclusively to verified Property Owner (Landlord) accounts."
     >
       {() => <ViewingSchedulePortal />}
     </RoleAccessGate>

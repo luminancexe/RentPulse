@@ -39,7 +39,7 @@ export const ECOSYSTEM_PORTALS: PortalMenuItem[] = [
   { key: "ROOMMATES", label: "Roommate Synergy", subtitle: "5-Axis Compatibility Engine", icon: "👥" },
   { key: "DOSSIER", label: "Tenancy Dossier", subtitle: "AES-256-GCM Credential Vault", icon: "🔒" },
   { key: "DEED_VERIFY", label: "Admin Deed Audit", subtitle: "Compliance Admin Only • SHA-256", icon: "📜" },
-  { key: "SCHEDULE", label: "Viewing Schedule", subtitle: "Anti-Collision Slot Booking", icon: "📅" },
+  { key: "SCHEDULE", label: "Landlord Viewing Schedule", subtitle: "Landlord Only • Inspection Slots", icon: "📅" },
   { key: "LEASE", label: "Bilingual Lease", subtitle: "বাংলা / EN Act 1991 Contract", icon: "⚖️" },
   { key: "DMP_CIMS", label: "DMP CIMS Form-2", subtitle: "Police Tenant Registration", icon: "🪪" },
   { key: "INSPECTION", label: "Move-In Audit", subtitle: "SHA-256 Condition Camera", icon: "📸" },

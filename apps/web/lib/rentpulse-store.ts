@@ -333,15 +333,19 @@ export function getCustomProperties(): PropertyListingItem[] {
   return safeReadJson<PropertyListingItem[]>(CUSTOM_PROPERTIES_KEY, []);
 }
 
-export function addCustomProperty(item: PropertyListingItem): void {
-  if (typeof window === "undefined") return;
+export function addCustomProperty(item: PropertyListingItem): boolean {
+  if (typeof window === "undefined") return false;
+  const activeUser = getSessionUser();
+  if (!activeUser || activeUser.role !== "landlord") return false;
   const existing = getCustomProperties();
   const next = [item, ...existing.filter((p) => p.id !== item.id)];
   try {
     window.localStorage.setItem(CUSTOM_PROPERTIES_KEY, JSON.stringify(next));
     window.dispatchEvent(new CustomEvent(PROPERTIES_CHANGE_EVENT));
+    return true;
   } catch {
     // Ignore storage quota errors
+    return false;
   }
 }
 
