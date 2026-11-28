@@ -179,8 +179,8 @@ For in-depth technical documentation, design tokens, platform diagrams, and deli
 - 🎨 **[Editorial Design System & Visual Philosophy](ARCHITECTURE.md#-editorial-design-system--visual-philosophy)** — Warm alabaster palette tokens (`#FAF8F5`, `#1C1A17`), typography pairing (*Fraunces* + *Plus Jakarta Sans*), and widescreen layout physics.
 - 🏗️ **[Platform Architecture & Subsystems](ARCHITECTURE.md#️-platform-architecture)** — Decoupled client presentation, Node.js API actions, PostgreSQL 16 / PostGIS 3.4 spatial layer, and vector matching logic.
 - 🛠️ **[Planned Technology Stack](ARCHITECTURE.md#️-planned-technology-stack)** — Detailed component breakdown (Next.js 16.4.6, React Native Expo, PostGIS, interactive maps, Web Crypto AES-GCM 256).
-- 📋 **[16-Week Project Roadmap & Milestones](ARCHITECTURE.md#-project-roadmap)** — Agile delivery across Phases 1 through 6.
-- 📑 **[Milestone Completion Reports](reports/)** — Comprehensive phase delivery sign-offs, verification logs, and audit criteria across all roadmap phases.
+- 📋 **[Project Roadmap & Milestones (Phases 1–7)](ARCHITECTURE.md#-project-roadmap)** — Agile delivery across Phases 1 through 7, culminating in [Phase 7: Admin Panel, Strict RBAC & Platform Hardening](reports/PHASE_7_COMPLETION_REPORT.md).
+- 📑 **[Milestone Completion Reports](reports/)** — Comprehensive phase delivery sign-offs, verification logs, and audit criteria across Phases 1–7.
 
 ---
 
