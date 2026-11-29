@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Fraunces, Plus_Jakarta_Sans } from "next/font/google";
 import { MotionProvider } from "../components/motion/MotionProvider";
 import { ScrollProgressBar } from "../components/motion/MotionPrimitives";
+import { SiteFooter } from "../components/navigation/SiteFooter";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -35,10 +36,11 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${fraunces.variable} ${plusJakartaSans.variable}`}>
-      <body className="min-h-screen bg-canvas text-ink-primary font-sans selection:bg-forest selection:text-canvas">
+      <body className="min-h-screen flex flex-col bg-canvas text-ink-primary font-sans selection:bg-forest selection:text-canvas">
         <MotionProvider>
           <ScrollProgressBar />
-          {children}
+          <div className="flex-1 flex flex-col min-w-0">{children}</div>
+          <SiteFooter />
         </MotionProvider>
       </body>
     </html>
