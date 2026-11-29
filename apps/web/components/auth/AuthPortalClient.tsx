@@ -24,6 +24,7 @@ import { PortalHeader } from "@/components/navigation";
 import { GlassBadge } from "@/components/ui/GlassBadge";
 import { PersonaType } from "@/components/listings/types";
 import {
+  AccountGender,
   AccountRole,
   DEMO_ACCOUNTS,
   RentPulseSessionUser,
@@ -73,6 +74,7 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
   // Register form states
   const [role, setRole] = useState<AccountRole>(paramRole === "landlord" ? "landlord" : "renter");
   const [personaType, setPersonaType] = useState<PersonaType>("student");
+  const [gender, setGender] = useState<AccountGender | "">("");
   const [fullName, setFullName] = useState("");
   const [regEmail, setRegEmail] = useState("");
   const [phoneNumber, setPhoneNumber] = useState("");
@@ -248,11 +250,18 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
       return;
     }
 
+    if (!gender) {
+      setAuthError("Please select your gender (Male or Female) to complete registration.");
+      scheduleAnnouncement("Please select your gender.");
+      return;
+    }
+
     setIsSubmitting(true);
     const result = registerAccount({
       fullName,
       email: regEmail,
       phoneNumber,
+      gender,
       role,
       personaType,
       institutionOrCompany,
@@ -281,6 +290,7 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
       fullName: demoAccount.fullName,
       email: demoAccount.email,
       phoneNumber: demoAccount.phoneNumber,
+      gender: demoAccount.gender,
       role: demoAccount.role,
       personaType: demoAccount.personaType,
       institutionOrCompany: demoAccount.institutionOrCompany,
@@ -400,6 +410,9 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                       {sessionUser.personaType.replace("_", " ")} Persona
                     </span>
                   )}
+                  <span className="text-xs px-3 py-1 rounded-full bg-muted-sand text-ink-secondary font-medium capitalize">
+                    {sessionUser.gender === "female" ? "Female" : "Male"}
+                  </span>
                 </div>
 
                 <h1
@@ -911,6 +924,50 @@ export function AuthPortalClient({ initialMode = "signin" }: AuthPortalClientPro
                       </span>
                       <span>Please enter your full name (at least 2 characters).</span>
                     </div>
+                  </div>
+
+                  {/* Gender Selector (Required for Roommate Synergy & Police CIMS Records) */}
+                  <div className="border border-hairline rounded-2xl p-4 bg-muted-sand/30 min-w-0">
+                    <fieldset className="min-w-0 border-0 p-0 m-0">
+                      <legend className="block w-full text-xs font-bold uppercase tracking-wider text-ink-primary mb-2.5">
+                        Gender <span aria-hidden="true">*</span>
+                      </legend>
+                      <div className="grid grid-cols-2 gap-3">
+                        {(
+                          [
+                            { value: "male", label: "Male" },
+                            { value: "female", label: "Female" },
+                          ] as const
+                        ).map((opt) => (
+                          <label
+                            key={opt.value}
+                            htmlFor={`${formUid}-gender-${opt.value}`}
+                            className={`flex items-center gap-2.5 p-3 min-h-[48px] rounded-xl border cursor-pointer transition-all ${
+                              gender === opt.value
+                                ? "bg-surface border-forest shadow-subtle"
+                                : "bg-surface/60 border-hairline hover:border-hairline-hover"
+                            }`}
+                          >
+                            <input
+                              id={`${formUid}-gender-${opt.value}`}
+                              type="radio"
+                              name="gender"
+                              value={opt.value}
+                              required
+                              checked={gender === opt.value}
+                              onChange={() => {
+                                setGender(opt.value);
+                                if (authError) setAuthError(null);
+                              }}
+                              className="accent-[#2C4A3E] w-4 h-4 shrink-0"
+                            />
+                            <span className="text-sm font-bold text-ink-primary">
+                              {opt.label}
+                            </span>
+                          </label>
+                        ))}
+                      </div>
+                    </fieldset>
                   </div>
 
                   {/* Email */}

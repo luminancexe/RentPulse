@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { ScrollView, View, Text, TextInput, TouchableOpacity, StyleSheet } from "react-native";
 import { THEME } from "../constants/theme";
 import {
+  AccountGender,
   AccountRole,
   INITIAL_ACCOUNTS,
   PersonaType,
@@ -35,6 +36,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onNavigatePortal }) => {
   const [org, setOrg] = useState("");
   const [role, setRole] = useState<Exclude<AccountRole, "admin">>("renter");
   const [personaType, setPersonaType] = useState<PersonaType>("student");
+  const [gender, setGender] = useState<AccountGender | null>(null);
   const [showPass, setShowPass] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
@@ -58,6 +60,10 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onNavigatePortal }) => {
   const handleRegister = () => {
     setErrorMsg(null);
     setStatusMsg(null);
+    if (!gender) {
+      setErrorMsg("Please select your gender (Male or Female).");
+      return;
+    }
     if (fullName.trim().length < 2 || !email.includes("@") || phoneNumber.trim().length < 10 || password.length < 8) {
       setErrorMsg("Fill full name, valid email, 10+ digit BD mobile, and 8+ char password.");
       return;
@@ -66,6 +72,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onNavigatePortal }) => {
       fullName,
       email,
       phoneNumber,
+      gender,
       password,
       role,
       personaType: role === "renter" ? personaType : undefined,
@@ -84,7 +91,7 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onNavigatePortal }) => {
         <ScreenHeader
           eyebrow="VERIFIED RENTPULSE ACCOUNT"
           title={`Welcome, ${sessionUser.fullName}`}
-          subtitle={`${sessionUser.email} • ${sessionUser.phoneNumber}`}
+          subtitle={`${sessionUser.email} • ${sessionUser.phoneNumber} • ${sessionUser.gender === "female" ? "Female" : "Male"}`}
           badgeLabel={
             sessionUser.role === "admin"
               ? "Compliance Admin"
@@ -316,6 +323,26 @@ export const AuthScreen: React.FC<AuthScreenProps> = ({ onNavigatePortal }) => {
             placeholderTextColor={THEME.colors.inkTertiary}
             style={styles.input}
           />
+
+          <Text style={styles.label}>Gender *</Text>
+          <View style={styles.roleRow}>
+            {(
+              [
+                { value: "male", label: "Male" },
+                { value: "female", label: "Female" },
+              ] as const
+            ).map((opt) => (
+              <TouchableOpacity
+                key={opt.value}
+                onPress={() => setGender(opt.value)}
+                style={[styles.roleChip, gender === opt.value && styles.roleChipActive]}
+              >
+                <Text style={[styles.roleChipText, gender === opt.value && styles.roleChipTextActive]}>
+                  {opt.label}
+                </Text>
+              </TouchableOpacity>
+            ))}
+          </View>
 
           <Text style={styles.label}>Email Address *</Text>
           <TextInput

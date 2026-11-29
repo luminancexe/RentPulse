@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   DHAKA_ROOMMATE_CANDIDATES,
   DEFAULT_USER_PROFILE,
@@ -8,6 +8,7 @@ import {
   computeSynergyMatch,
   SynergyMatchResult,
 } from "@/lib/matching";
+import { getSessionUser, SESSION_CHANGE_EVENT } from "@/lib/rentpulse-store";
 import {
   CohabitationQuiz,
   RoommateCandidateCard,
@@ -31,6 +32,20 @@ export default function RoommatesPage() {
   const [minSynergy, setMinSynergy] = useState<number>(0);
   const [smokeFreeOnly, setSmokeFreeOnly] = useState<boolean>(false);
   const [connectionNotifs, setConnectionNotifs] = useState<string[]>([]);
+
+  useEffect(() => {
+    const syncGenderFromSession = () => {
+      const user = getSessionUser();
+      if (user?.role === "renter" && (user.gender === "male" || user.gender === "female")) {
+        setSelectedGender(user.gender);
+      } else {
+        setSelectedGender("all");
+      }
+    };
+    syncGenderFromSession();
+    window.addEventListener(SESSION_CHANGE_EVENT, syncGenderFromSession);
+    return () => window.removeEventListener(SESSION_CHANGE_EVENT, syncGenderFromSession);
+  }, []);
 
   // Compute live synergy matches against all candidates
   const matches: SynergyMatchResult[] = useMemo(() => {

@@ -23,6 +23,7 @@ async function main() {
         email: u.email,
         fullName: u.fullName,
         passwordHash: u.passwordHash,
+        gender: u.gender,
         role: u.role,
         isPhoneVerified: u.isPhoneVerified,
         isNidVerified: u.isNidVerified,

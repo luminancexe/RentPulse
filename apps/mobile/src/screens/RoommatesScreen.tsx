@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   View,
   Text,
@@ -20,6 +20,7 @@ import {
   CohabitationVector,
   computeLiveSynergy,
 } from "../data/ecosystemData";
+import { useMobileApp } from "../context/MobileAppContext";
 
 const HUB_FILTERS = [
   { id: "all", label: "All Dhaka Hubs" },
@@ -42,8 +43,17 @@ const QUIZ_AXES: Array<{ key: keyof CohabitationVector; label: string; low: stri
 ];
 
 export const RoommatesScreen: React.FC = () => {
+  const { sessionUser } = useMobileApp();
   const [userVector, setUserVector] = useState<CohabitationVector>(DEFAULT_MOBILE_USER_VECTOR);
   const [genderFilter, setGenderFilter] = useState<"all" | "male" | "female">("all");
+
+  useEffect(() => {
+    if (sessionUser?.role === "renter" && (sessionUser.gender === "male" || sessionUser.gender === "female")) {
+      setGenderFilter(sessionUser.gender);
+    } else {
+      setGenderFilter("all");
+    }
+  }, [sessionUser?.id, sessionUser?.role, sessionUser?.gender]);
   const [smokeFreeOnly, setSmokeFreeOnly] = useState(false);
   const [hubFilter, setHubFilter] = useState("all");
   const [quizOpen, setQuizOpen] = useState(false);

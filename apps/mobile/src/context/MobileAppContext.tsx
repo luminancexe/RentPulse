@@ -7,6 +7,7 @@ import {
 } from "../data/ecosystemData";
 
 export type AccountRole = "renter" | "landlord" | "admin";
+export type AccountGender = "male" | "female";
 export type PersonaType = "student" | "young_professional" | "family" | "female_only";
 
 export type PortalKey =
@@ -30,6 +31,7 @@ export interface MobileAccountRecord {
   fullName: string;
   email: string;
   phoneNumber: string;
+  gender: AccountGender;
   role: AccountRole;
   personaType?: PersonaType;
   institutionOrCompany?: string;
@@ -67,6 +69,7 @@ export const INITIAL_ACCOUNTS: MobileAccountRecord[] = [
     fullName: "Sadman Sakib",
     email: "sadman.sakib@nsu.edu",
     phoneNumber: "+8801511000011",
+    gender: "male",
     role: "renter",
     personaType: "student",
     institutionOrCompany: "North South University (NSU)",
@@ -78,6 +81,7 @@ export const INITIAL_ACCOUNTS: MobileAccountRecord[] = [
     fullName: "Alhaj Rafiqul Islam",
     email: "rafiqul.islam@rentpulse.bd",
     phoneNumber: "+8801711000001",
+    gender: "male",
     role: "landlord",
     personaType: "family",
     institutionOrCompany: "Dhanmondi & Bashundhara Verified Lessor",
@@ -89,6 +93,7 @@ export const INITIAL_ACCOUNTS: MobileAccountRecord[] = [
     fullName: "Nafisa Chowdhury",
     email: "admin@rentpulse.bd",
     phoneNumber: "+8801711000999",
+    gender: "female",
     role: "admin",
     institutionOrCompany: "RentPulse Compliance & Anti-Fraud Admin Desk",
     isVerified: true,
@@ -197,6 +202,7 @@ interface MobileAppContextValue {
     fullName: string;
     email: string;
     phoneNumber: string;
+    gender: AccountGender;
     password: string;
     role: Exclude<AccountRole, "admin">;
     personaType?: PersonaType;
@@ -287,6 +293,7 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       fullName: string;
       email: string;
       phoneNumber: string;
+      gender: AccountGender;
       password: string;
       role: Exclude<AccountRole, "admin">;
       personaType?: PersonaType;
@@ -298,11 +305,13 @@ export const MobileAppProvider: React.FC<{ children: React.ReactNode }> = ({ chi
       }
       // Never permit self-registration as admin
       const role: AccountRole = input.role === "landlord" ? "landlord" : "renter";
+      const gender: AccountGender = input.gender === "female" ? "female" : "male";
       const newAcc: MobileAccountRecord = {
         id: `usr-${Date.now().toString(36)}`,
         fullName: input.fullName.trim(),
         email: normalized,
         phoneNumber: input.phoneNumber.trim(),
+        gender,
         password: input.password,
         role,
         personaType: input.personaType,

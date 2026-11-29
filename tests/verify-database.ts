@@ -58,6 +58,10 @@ export function runDatabaseVerification(): { passed: number; failed: number } {
   // 2. Verify Seed Inventory
   console.log("\n2. Dhaka Baseline Seed Dataset Verification:");
   assert(DHAKA_SEED_USERS.length >= 4, "Seed users count satisfies baseline requirement", `${DHAKA_SEED_USERS.length} accounts`);
+  assert(
+    DHAKA_SEED_USERS.every((u) => u.gender === "male" || u.gender === "female"),
+    "All seed user accounts define a valid gender ('male' | 'female')"
+  );
   assert(DHAKA_SEED_PROPERTIES.length >= 4, "Seed properties count satisfies baseline requirement", `${DHAKA_SEED_PROPERTIES.length} properties`);
 
   // 3. Verify 27 Tables Schema Check

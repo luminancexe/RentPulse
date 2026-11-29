@@ -90,6 +90,12 @@ export function verifyPhase6Mobile() {
   assert(ledgerContent.includes("BKASH") && ledgerContent.includes("VISA"), "Supports both MFS (bKash) and Card (Visa) rails");
   assert(ledgerContent.includes("বাড়ি ভাড়ার রশিদ"), "Issues statutory bilingual digital rent receipt");
 
+  const authScreenContent = fs.readFileSync(path.join(mobileDir, "src", "screens", "AuthScreen.tsx"), "utf-8");
+  assert(authScreenContent.includes("Gender *") && authScreenContent.includes("female"), "AuthScreen collects required gender on registration");
+
+  const mobileContextContent = fs.readFileSync(path.join(mobileDir, "src", "context", "MobileAppContext.tsx"), "utf-8");
+  assert(mobileContextContent.includes("AccountGender") && mobileContextContent.includes("gender"), "MobileAppContext tracks user gender across accounts");
+
   console.log("=================================================================");
   console.log(`  ALL ${passCount} OF ${passCount + failCount} PHASE 6 MOBILE PARITY TESTS PASSED (${((passCount / (passCount + failCount)) * 100).toFixed(0)}% PASS RATE)`);
   console.log("=================================================================");

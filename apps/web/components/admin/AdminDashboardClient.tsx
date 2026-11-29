@@ -496,9 +496,14 @@ export function AdminDashboardClient({ adminUser }: AdminDashboardClientProps) {
                   <div className="space-y-1.5">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-sm text-ink-primary">{acc.fullName}</span>
-                      <GlassBadge variant={acc.role === "admin" ? "terracotta" : acc.role === "landlord" ? "forest" : "neutral"}>
-                        {acc.role.toUpperCase()}
-                      </GlassBadge>
+                      <div className="flex items-center gap-1.5">
+                        <GlassBadge variant={acc.gender === "female" ? "terracotta" : "neutral"}>
+                          {acc.gender === "female" ? "Female" : "Male"}
+                        </GlassBadge>
+                        <GlassBadge variant={acc.role === "admin" ? "terracotta" : acc.role === "landlord" ? "forest" : "neutral"}>
+                          {acc.role.toUpperCase()}
+                        </GlassBadge>
+                      </div>
                     </div>
                     <p className="text-xs text-ink-secondary break-all">{acc.email}</p>
                     <p className="text-xs text-ink-tertiary">{acc.phoneNumber}</p>

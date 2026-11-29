@@ -290,7 +290,7 @@ export const AdminScreen: React.FC<AdminScreenProps> = ({ onNavigatePortal }) =>
                   <View style={{ flex: 1 }}>
                     <Text style={styles.cardTitle}>{acc.fullName}</Text>
                     <Text style={styles.meta}>
-                      {acc.email} • {acc.role.toUpperCase()}
+                      {acc.email} • {acc.gender === "female" ? "Female" : "Male"} • {acc.role.toUpperCase()}
                     </Text>
                   </View>
                   <GlassBadge

@@ -2,12 +2,14 @@ import { PropertyListingItem, PersonaType } from "@/components/listings/types";
 import { AuditStatus, DeedRecord, SEED_DEED_REGISTRY } from "@/lib/deed-verifier";
 
 export type AccountRole = "renter" | "landlord" | "admin";
+export type AccountGender = "male" | "female";
 
 export interface RentPulseSessionUser {
   id: string;
   fullName: string;
   email: string;
   phoneNumber: string;
+  gender: AccountGender;
   role: AccountRole;
   personaType?: PersonaType;
   institutionOrCompany?: string;
@@ -37,6 +39,7 @@ export const DEMO_ACCOUNTS: StoredAccountRecord[] = [
     fullName: "Sadman Sakib",
     email: "sadman.sakib@nsu.edu",
     phoneNumber: "+8801511000011",
+    gender: "male",
     role: "renter",
     personaType: "student",
     institutionOrCompany: "North South University (NSU)",
@@ -49,6 +52,7 @@ export const DEMO_ACCOUNTS: StoredAccountRecord[] = [
     fullName: "Alhaj Rafiqul Islam",
     email: "rafiqul.islam@rentpulse.bd",
     phoneNumber: "+8801711000001",
+    gender: "male",
     role: "landlord",
     personaType: "family",
     institutionOrCompany: "Dhanmondi & Bashundhara Verified Lessor",
@@ -61,6 +65,7 @@ export const DEMO_ACCOUNTS: StoredAccountRecord[] = [
     fullName: "Nafisa Chowdhury",
     email: "admin@rentpulse.bd",
     phoneNumber: "+8801711000999",
+    gender: "female",
     role: "admin",
     institutionOrCompany: "RentPulse Compliance & Anti-Fraud Admin Desk",
     isVerified: true,
@@ -247,6 +252,7 @@ export function registerAccount(input: {
   fullName: string;
   email: string;
   phoneNumber: string;
+  gender: AccountGender;
   role: AccountRole;
   personaType?: PersonaType;
   institutionOrCompany?: string;
@@ -265,12 +271,14 @@ export function registerAccount(input: {
 
   // Prevent self-registration as admin via public signup
   const safeRole: "renter" | "landlord" = input.role === "landlord" ? "landlord" : "renter";
+  const safeGender: AccountGender = input.gender === "female" ? "female" : "male";
 
   const record: StoredAccountRecord = {
     id: `usr-${Date.now().toString(36)}`,
     fullName: input.fullName.trim(),
     email: normalizedEmail,
     phoneNumber: input.phoneNumber.trim(),
+    gender: safeGender,
     role: safeRole,
     personaType: safeRole === "renter" ? input.personaType || "student" : "family",
     institutionOrCompany: input.institutionOrCompany?.trim() || undefined,
@@ -289,6 +297,7 @@ export function registerAccount(input: {
     fullName: record.fullName,
     email: record.email,
     phoneNumber: record.phoneNumber,
+    gender: record.gender,
     role: record.role,
     personaType: record.personaType,
     institutionOrCompany: record.institutionOrCompany,
@@ -319,6 +328,7 @@ export function signInWithCredentials(
     fullName: match.fullName,
     email: match.email,
     phoneNumber: match.phoneNumber,
+    gender: match.gender || "male",
     role: match.role,
     personaType: match.personaType,
     institutionOrCompany: match.institutionOrCompany,
@@ -402,6 +412,7 @@ export function getSanitizedRegisteredAccounts(): RentPulseSessionUser[] {
   const verifiedOverrides = safeReadJson<Record<string, boolean>>(VERIFIED_OWNERS_KEY, {});
   return getRegisteredAccounts().map(({ password: _pw, ...user }) => ({
     ...user,
+    gender: user.gender || "male",
     isVerified:
       verifiedOverrides[user.id] !== undefined ? verifiedOverrides[user.id] : user.isVerified,
   }));

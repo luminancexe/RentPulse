@@ -9,6 +9,7 @@ CREATE EXTENSION IF NOT EXISTS postgis;
 
 -- 1. ENUMS CATALOG
 CREATE TYPE "user_role_enum" AS ENUM ('renter', 'landlord', 'admin');
+CREATE TYPE "user_gender_enum" AS ENUM ('male', 'female');
 CREATE TYPE "persona_type_enum" AS ENUM ('student', 'young_professional', 'family');
 CREATE TYPE "listing_type_enum" AS ENUM ('entire_flat', 'single_room', 'shared_seat', 'sublet');
 CREATE TYPE "furnishing_status_enum" AS ENUM ('unfurnished', 'semi_furnished', 'fully_furnished');
@@ -35,6 +36,7 @@ CREATE TABLE "users" (
     "email" VARCHAR(255) UNIQUE,
     "full_name" VARCHAR(150) NOT NULL,
     "password_hash" VARCHAR(255) NOT NULL,
+    "gender" "user_gender_enum" NOT NULL DEFAULT 'male',
     "role" "user_role_enum" NOT NULL DEFAULT 'renter',
     "is_phone_verified" BOOLEAN NOT NULL DEFAULT FALSE,
     "is_nid_verified" BOOLEAN NOT NULL DEFAULT FALSE,
