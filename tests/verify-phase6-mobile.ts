@@ -3,6 +3,7 @@
  */
 import fs from "fs";
 import path from "path";
+import { isDemoTrialExpired, LINKEDIN_LAUNCH_URL } from "../apps/mobile/src/config/demoConfig";
 
 export function verifyPhase6Mobile() {
   console.log("\n=================================================================");
@@ -95,6 +96,17 @@ export function verifyPhase6Mobile() {
 
   const mobileContextContent = fs.readFileSync(path.join(mobileDir, "src", "context", "MobileAppContext.tsx"), "utf-8");
   assert(mobileContextContent.includes("AccountGender") && mobileContextContent.includes("gender"), "MobileAppContext tracks user gender across accounts");
+
+  assert(LINKEDIN_LAUNCH_URL === "https://www.linkedin.com/in/nomanexe/", "Demo expiration screen links to creator LinkedIn");
+  assert(isDemoTrialExpired(null) === false, "Unrestricted production build never triggers demo expiration");
+  assert(
+    isDemoTrialExpired("2026-12-29T23:59:59+06:00", Date.parse("2026-12-15T12:00:00+06:00")) === false,
+    "Demo build stays active within 30-day window"
+  );
+  assert(
+    isDemoTrialExpired("2026-12-29T23:59:59+06:00", Date.parse("2026-12-30T00:00:01+06:00")) === true,
+    "Demo build locks into Trial Expired screen after 1-month expiration date"
+  );
 
   console.log("=================================================================");
   console.log(`  ALL ${passCount} OF ${passCount + failCount} PHASE 6 MOBILE PARITY TESTS PASSED (${((passCount / (passCount + failCount)) * 100).toFixed(0)}% PASS RATE)`);
