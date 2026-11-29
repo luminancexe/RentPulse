@@ -62,6 +62,17 @@ export function RoommateCandidateCard({
             <p className="text-xs text-ink-secondary mt-0.5 font-medium truncate">
               {candidate.occupation}
             </p>
+            <div className="flex flex-wrap items-center gap-1.5 mt-1">
+              <span
+                className={`text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full border ${
+                  candidate.gender === "female"
+                    ? "bg-terracotta-light text-terracotta border-terracotta/20"
+                    : "bg-forest-light text-forest border-forest/20"
+                }`}
+              >
+                {candidate.gender === "female" ? "Female" : "Male"}
+              </span>
+            </div>
           </div>
         </div>
 

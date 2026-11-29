@@ -21,10 +21,12 @@ export interface CohabitationVector {
 
 export type DietaryPreference = "halal" | "vegetarian" | "vegan" | "non_veg" | "no_preference";
 export type SmokingPolicy = "strictly_non_smoking" | "balcony_only" | "flexible";
+export type CandidateGender = "male" | "female";
 
 export interface CohabitationProfile {
   id: string;
   name: string;
+  gender: CandidateGender;
   avatarUrl?: string;
   occupation: string;
   institutionOrCompany: string;
@@ -275,6 +277,7 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
   {
     id: "cand-1",
     name: "Abrar Fahim",
+    gender: "male",
     avatarUrl: "/avatars/abrar.jpg",
     occupation: "Undergraduate Student (CSE)",
     institutionOrCompany: "North South University (NSU)",
@@ -283,11 +286,11 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
     dietaryPreference: "halal",
     smokingPolicy: "strictly_non_smoking",
     vector: {
-      sleepChronotype: 2,   // 6:30 AM wake, early studier
-      cleanlinessRigor: 4,  // High cleanliness
-      noiseTolerance: 2,    // Needs quiet for coding
-      guestRhythm: 2,       // Low social guests
-      lifestyleMindset: 4,  // High respect for shared amenities
+      sleepChronotype: 2,
+      cleanlinessRigor: 4,
+      noiseTolerance: 2,
+      guestRhythm: 2,
+      lifestyleMindset: 4,
     },
     bio: "Final year NSU CSE student. Looking for a quiet, organized master or attached-bath seat in Bashundhara. Dedicated to final capstone projects, sleep by 11:30 PM, respect kitchen hygiene.",
     verifiedStudentOrEmployee: true,
@@ -296,6 +299,7 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
   {
     id: "cand-2",
     name: "Tanvir Ahmed",
+    gender: "male",
     avatarUrl: "/avatars/tanvir.jpg",
     occupation: "Software Engineer",
     institutionOrCompany: "Brain Station 23 / Mohakhali DOHS",
@@ -304,11 +308,11 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
     dietaryPreference: "halal",
     smokingPolicy: "balcony_only",
     vector: {
-      sleepChronotype: 4,   // 1:30 AM night owl
-      cleanlinessRigor: 3,  // Standard weekly cleaning
-      noiseTolerance: 4,    // Listens to lo-fi / casual background audio
-      guestRhythm: 3,       // Occasional weekend game nights
-      lifestyleMindset: 3,  // Flexible sharing mindset
+      sleepChronotype: 4,
+      cleanlinessRigor: 3,
+      noiseTolerance: 4,
+      guestRhythm: 3,
+      lifestyleMindset: 3,
     },
     bio: "Full-stack dev working hybrid. Enjoys cooking on Fridays, respectful of shared utility costs, looking for an open-minded roommate in Gulshan/Niketan or Banani.",
     verifiedStudentOrEmployee: true,
@@ -317,6 +321,7 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
   {
     id: "cand-3",
     name: "Shafiqul Islam",
+    gender: "male",
     avatarUrl: "/avatars/shafiq.jpg",
     occupation: "BBA Candidate",
     institutionOrCompany: "Institute of Business Administration (IBA, DU)",
@@ -325,11 +330,11 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
     dietaryPreference: "halal",
     smokingPolicy: "strictly_non_smoking",
     vector: {
-      sleepChronotype: 1,   // Very early morning routine (5:30 AM)
-      cleanlinessRigor: 5,  // Spotless surgical hygiene
-      noiseTolerance: 1,    // Strict silence preference
-      guestRhythm: 1,       // Private sanctuary, no overnight guests
-      lifestyleMindset: 5,  // Meticulous with chores and unbundled bills
+      sleepChronotype: 1,
+      cleanlinessRigor: 5,
+      noiseTolerance: 1,
+      guestRhythm: 1,
+      lifestyleMindset: 5,
     },
     bio: "IBA student balancing corporate case competitions. Seeking a mature, quiet flatmate who prioritizes discipline, early sleep, and impeccable bathroom and kitchen standards.",
     verifiedStudentOrEmployee: true,
@@ -338,6 +343,7 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
   {
     id: "cand-4",
     name: "Nafis Kamal",
+    gender: "male",
     avatarUrl: "/avatars/nafis.jpg",
     occupation: "Product Designer",
     institutionOrCompany: "Pathao / Gulshan",
@@ -346,11 +352,11 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
     dietaryPreference: "no_preference",
     smokingPolicy: "strictly_non_smoking",
     vector: {
-      sleepChronotype: 3,   // Balanced (8 AM - 12:30 AM)
-      cleanlinessRigor: 4,  // Tidy, aesthetic-minded
-      noiseTolerance: 3,    // Moderate ambient sound
-      guestRhythm: 3,       // Friends visit occasionally for dinner
-      lifestyleMindset: 4,  // High cooperative spirit
+      sleepChronotype: 3,
+      cleanlinessRigor: 4,
+      noiseTolerance: 3,
+      guestRhythm: 3,
+      lifestyleMindset: 4,
     },
     bio: "UI/UX designer. Appreciates clean architectural interior design, good natural light, and transparent utility cost splitting via bKash. Non-smoker.",
     verifiedStudentOrEmployee: true,
@@ -359,6 +365,7 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
   {
     id: "cand-5",
     name: "Zubair Hossain",
+    gender: "male",
     avatarUrl: "/avatars/zubair.jpg",
     occupation: "Medical Officer / Resident",
     institutionOrCompany: "BIRDEM General Hospital / BSMMU",
@@ -367,11 +374,11 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
     dietaryPreference: "halal",
     smokingPolicy: "strictly_non_smoking",
     vector: {
-      sleepChronotype: 5,   // Shift worker, irregular hospital on-call hours
-      cleanlinessRigor: 4,  // Medical-grade hygiene
-      noiseTolerance: 1,    // Absolute blackout quiet needed after shifts
-      guestRhythm: 1,       // Zero outside guests due to study/rest
-      lifestyleMindset: 4,  // Highly punctual bill payments
+      sleepChronotype: 5,
+      cleanlinessRigor: 4,
+      noiseTolerance: 1,
+      guestRhythm: 1,
+      lifestyleMindset: 4,
     },
     bio: "Resident doctor at BIRDEM. Needs a peaceful room near Panthapath or Farmgate. Mostly at hospital or resting; strictly respectful and values quiet rest above all else.",
     verifiedStudentOrEmployee: true,
@@ -380,6 +387,7 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
   {
     id: "cand-6",
     name: "Arifur Rahman",
+    gender: "male",
     avatarUrl: "/avatars/arif.jpg",
     occupation: "Senior Financial Analyst",
     institutionOrCompany: "Standard Chartered Bank (SCB)",
@@ -388,15 +396,225 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
     dietaryPreference: "halal",
     smokingPolicy: "strictly_non_smoking",
     vector: {
-      sleepChronotype: 2,   // 6:30 AM early morning commute via MRT-6
-      cleanlinessRigor: 4,  // Structured weekly schedules
-      noiseTolerance: 3,    // Normal conversational tolerance
-      guestRhythm: 2,       // Low social traffic
-      lifestyleMindset: 5,  // Meticulous financial bookkeeping
+      sleepChronotype: 2,
+      cleanlinessRigor: 4,
+      noiseTolerance: 3,
+      guestRhythm: 2,
+      lifestyleMindset: 5,
     },
     bio: "Corporate banker commuting via MRT-6 Uttara North station. Looking for a high-integrity flatmate in a modern apartment with elevator and standby generator.",
     verifiedStudentOrEmployee: true,
     interests: ["Financial Modeling", "Squash", "Travel", "Classic Literature"],
+  },
+  {
+    id: "cand-7",
+    name: "Tasnim Tabassum",
+    gender: "female",
+    occupation: "B.Arch Student",
+    institutionOrCompany: "North South University (NSU)",
+    preferredNeighborhood: "Bashundhara R/A (Block D)",
+    budgetMonthlyBdt: 9800,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 2,
+      cleanlinessRigor: 5,
+      noiseTolerance: 2,
+      guestRhythm: 1,
+      lifestyleMindset: 5,
+    },
+    bio: "Architecture student working on studio models cleanly at my desk. Looking for an organized, smoke-free female flatmate in a secure Block D residence.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Architectural Sketching", "Indoor Plants", "Tea", "Reading"],
+  },
+  {
+    id: "cand-8",
+    name: "Nusrat Jahan Mim",
+    gender: "female",
+    occupation: "UX Researcher",
+    institutionOrCompany: "Grameenphone / Bashundhara",
+    preferredNeighborhood: "Baridhara J-Block / Bashundhara",
+    budgetMonthlyBdt: 12000,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 2,
+      cleanlinessRigor: 4,
+      noiseTolerance: 3,
+      guestRhythm: 2,
+      lifestyleMindset: 4,
+    },
+    bio: "Hybrid tech researcher near GP House. Appreciates calm mornings, clear weekly chore rotations, and transparent bKash bill splitting.",
+    verifiedStudentOrEmployee: true,
+    interests: ["User Psychology", "Gardening", "Documentaries", "Baking"],
+  },
+  {
+    id: "cand-9",
+    name: "Dr. Maliha Rahman",
+    gender: "female",
+    occupation: "MBBS Intern Doctor",
+    institutionOrCompany: "Dhaka Medical College (DMC)",
+    preferredNeighborhood: "Dhanmondi (Road 7/A)",
+    budgetMonthlyBdt: 11500,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 4,
+      cleanlinessRigor: 5,
+      noiseTolerance: 1,
+      guestRhythm: 1,
+      lifestyleMindset: 4,
+    },
+    bio: "Clinical intern with alternating hospital shifts. Prioritizes acoustic peace, spotless sanitary fixtures, and a quiet female-only sanctuary near Road 7/A.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Clinical Medicine", "Badminton", "Mystery Novels"],
+  },
+  {
+    id: "cand-10",
+    name: "Sadia Afrin",
+    gender: "female",
+    occupation: "Brand Marketing Lead",
+    institutionOrCompany: "Unilever Bangladesh / Gulshan",
+    preferredNeighborhood: "Gulshan-1 / Niketan",
+    budgetMonthlyBdt: 15500,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 3,
+      cleanlinessRigor: 4,
+      noiseTolerance: 3,
+      guestRhythm: 3,
+      lifestyleMindset: 4,
+    },
+    bio: "Corporate marketer commuting in Gulshan. Enjoys weekend Hatirjheel walks, clean dining areas, and warm conversation with a respectful roommate.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Brand Strategy", "Pilates", "Photography", "Podcasts"],
+  },
+  {
+    id: "cand-11",
+    name: "Farhana Kabir",
+    gender: "female",
+    occupation: "BBA Thesis Scholar",
+    institutionOrCompany: "BRAC University (BRACU)",
+    preferredNeighborhood: "Aftabnagar / Badda Link Rd",
+    budgetMonthlyBdt: 9200,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 3,
+      cleanlinessRigor: 4,
+      noiseTolerance: 2,
+      guestRhythm: 2,
+      lifestyleMindset: 5,
+    },
+    bio: "BRACU Merul Badda campus student seeking a peaceful attached-balcony shared room with fast fiber broadband and zero unexpected guests.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Economics", "Journaling", "Acoustic Music", "Cycling"],
+  },
+  {
+    id: "cand-12",
+    name: "Meher Afroz Shila",
+    gender: "female",
+    occupation: "Software QA Engineer",
+    institutionOrCompany: "TigerIT / Banani Road 11",
+    preferredNeighborhood: "Banani DOHS / Road 11",
+    budgetMonthlyBdt: 13500,
+    dietaryPreference: "no_preference",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 2,
+      cleanlinessRigor: 4,
+      noiseTolerance: 2,
+      guestRhythm: 2,
+      lifestyleMindset: 4,
+    },
+    bio: "QA automation lead working flexible hours. Loves natural sunlight, strict non-smoking standards, and calm evening focus.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Test Automation", "Minimalist Interiors", "Espresso"],
+  },
+  {
+    id: "cand-13",
+    name: "Sumaiya Akter",
+    gender: "female",
+    occupation: "CA Article Student",
+    institutionOrCompany: "ICAB / Kawran Bazar",
+    preferredNeighborhood: "Green Road / Lalmatia",
+    budgetMonthlyBdt: 8800,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 1,
+      cleanlinessRigor: 5,
+      noiseTolerance: 1,
+      guestRhythm: 1,
+      lifestyleMindset: 5,
+    },
+    bio: "Chartered Accountancy exam candidate waking at 5:45 AM. Seeking a disciplined, ultra-quiet female flatmate near Green Road or Lalmatia.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Auditing", "Classic Literature", "Morning Walks"],
+  },
+  {
+    id: "cand-14",
+    name: "Zarin Tasnim Chowdhury",
+    gender: "female",
+    occupation: "Aviation Operations Coordinator",
+    institutionOrCompany: "HSIA / Uttara Sector 7",
+    preferredNeighborhood: "Uttara (Sector 7 / 11)",
+    budgetMonthlyBdt: 13000,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 4,
+      cleanlinessRigor: 5,
+      noiseTolerance: 2,
+      guestRhythm: 1,
+      lifestyleMindset: 5,
+    },
+    bio: "Airport operations coordinator commuting via MRT-6 Uttara North. Keeps spotless shared spaces and respects quiet rest windows.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Aviation", "Travel Gear", "Healthy Cooking"],
+  },
+  {
+    id: "cand-15",
+    name: "Mahmudul Hasan",
+    gender: "male",
+    occupation: "Structural Civil Engineer",
+    institutionOrCompany: "MIR Group / Mirpur DOHS",
+    preferredNeighborhood: "Mirpur DOHS / Pallabi",
+    budgetMonthlyBdt: 10500,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 1,
+      cleanlinessRigor: 4,
+      noiseTolerance: 2,
+      guestRhythm: 2,
+      lifestyleMindset: 4,
+    },
+    bio: "Engineer preferring gated Mirpur DOHS security and easy MRT-6 Pallabi access. Early riser, tidy kitchen habits, punctual monthly bill splits.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Structural Engineering", "Cricket", "Cycling"],
+  },
+  {
+    id: "cand-16",
+    name: "Rafiuzzaman Khan",
+    gender: "male",
+    occupation: "Graduate Research Fellow",
+    institutionOrCompany: "East West University (EWU)",
+    preferredNeighborhood: "Aftabnagar / Badda",
+    budgetMonthlyBdt: 8500,
+    dietaryPreference: "halal",
+    smokingPolicy: "strictly_non_smoking",
+    vector: {
+      sleepChronotype: 3,
+      cleanlinessRigor: 3,
+      noiseTolerance: 2,
+      guestRhythm: 2,
+      lifestyleMindset: 4,
+    },
+    bio: "Graduate economics researcher at EWU Aftabnagar. Enjoys quiet reading evenings, shared groceries, and lakefront walks.",
+    verifiedStudentOrEmployee: true,
+    interests: ["Development Economics", "Chess", "Photography"],
   },
 ];
 
@@ -406,6 +624,7 @@ export const DHAKA_ROOMMATE_CANDIDATES: CohabitationProfile[] = [
 export const DEFAULT_USER_PROFILE: CohabitationProfile = {
   id: "user-default",
   name: "You (Applicant Profile)",
+  gender: "male",
   occupation: "Computer Science Student & Researcher",
   institutionOrCompany: "BRAC University / Mohakhali",
   preferredNeighborhood: "Bashundhara R/A or Niketan",

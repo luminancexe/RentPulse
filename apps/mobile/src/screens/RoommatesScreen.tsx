@@ -2,9 +2,11 @@ import React, { useMemo, useState } from "react";
 import {
   View,
   Text,
+  FlatList,
   ScrollView,
   StyleSheet,
   TouchableOpacity,
+  Platform,
 } from "react-native";
 import { THEME } from "../constants/theme";
 import { EditorialCard } from "../components/TactileCard";
@@ -22,10 +24,13 @@ import {
 const HUB_FILTERS = [
   { id: "all", label: "All Dhaka Hubs" },
   { id: "bashundhara", label: "Bashundhara (NSU)" },
-  { id: "dhanmondi", label: "Dhanmondi (DU)" },
+  { id: "dhanmondi", label: "Dhanmondi (DU/DMC)" },
   { id: "gulshan", label: "Gulshan / Niketan" },
   { id: "banani", label: "Banani DOHS" },
   { id: "uttara", label: "Uttara (MRT-6)" },
+  { id: "mirpur", label: "Mirpur DOHS" },
+  { id: "aftabnagar", label: "Aftabnagar / BRACU" },
+  { id: "green road", label: "Green Rd / Lalmatia" },
 ];
 
 const QUIZ_AXES: Array<{ key: keyof CohabitationVector; label: string; low: string; high: string }> = [
@@ -38,6 +43,7 @@ const QUIZ_AXES: Array<{ key: keyof CohabitationVector; label: string; low: stri
 
 export const RoommatesScreen: React.FC = () => {
   const [userVector, setUserVector] = useState<CohabitationVector>(DEFAULT_MOBILE_USER_VECTOR);
+  const [genderFilter, setGenderFilter] = useState<"all" | "male" | "female">("all");
   const [smokeFreeOnly, setSmokeFreeOnly] = useState(false);
   const [hubFilter, setHubFilter] = useState("all");
   const [quizOpen, setQuizOpen] = useState(false);
@@ -50,6 +56,9 @@ export const RoommatesScreen: React.FC = () => {
       ...computeLiveSynergy(userVector, true, candidate),
     }))
       .filter((m) => {
+        if (genderFilter !== "all" && m.candidate.gender !== genderFilter) {
+          return false;
+        }
         if (hubFilter !== "all" && !m.candidate.preferredNeighborhood.toLowerCase().includes(hubFilter)) {
           return false;
         }
@@ -59,11 +68,7 @@ export const RoommatesScreen: React.FC = () => {
         return true;
       })
       .sort((a, b) => b.score - a.score);
-  }, [userVector, hubFilter, smokeFreeOnly]);
-
-  const toggleQuiz = () => {
-    setQuizOpen(!quizOpen);
-  };
+  }, [userVector, genderFilter, hubFilter, smokeFreeOnly]);
 
   const adjustAxis = (key: keyof CohabitationVector, val: number) => {
     setUserVector((prev) => ({ ...prev, [key]: val }));
@@ -74,17 +79,13 @@ export const RoommatesScreen: React.FC = () => {
     setTimeout(() => setToastMsg(null), 4000);
   };
 
-  return (
-    <ScrollView
-      style={styles.screen}
-      contentContainerStyle={styles.content}
-      showsVerticalScrollIndicator={false}
-    >
+  const listHeader = (
+    <View>
       <ScreenHeader
         eyebrow="VECTOR SPACE COHABITATION ENGINE"
         title="Roommate Synergy"
-        subtitle="Real-time 5-Axis Cosine Similarity & Euclidean compatibility across Dhaka."
-        badgeLabel="6 Candidates"
+        subtitle="Real-time 5-Axis Cosine Similarity & Euclidean compatibility for male & female seekers across Dhaka."
+        badgeLabel={`${rankedMatches.length} Candidates`}
       />
 
       {toastMsg && (
@@ -99,14 +100,16 @@ export const RoommatesScreen: React.FC = () => {
           <View style={{ flex: 1 }}>
             <Text style={styles.formulaTitle}>YOUR 5-HABIT COMPATIBILITY VECTOR</Text>
             <Text style={styles.formulaText}>
-              Sleep {userVector.sleepChronotype}/5 • Clean {userVector.cleanlinessRigor}/5 • Noise {userVector.noiseTolerance}/5 • Guest {userVector.guestRhythm}/5 • Rules {userVector.lifestyleMindset}/5
+              Sleep {userVector.sleepChronotype}/5 • Clean {userVector.cleanlinessRigor}/5 • Noise{" "}
+              {userVector.noiseTolerance}/5 • Guest {userVector.guestRhythm}/5 • Rules{" "}
+              {userVector.lifestyleMindset}/5
             </Text>
           </View>
           <EditorialButton
             label={quizOpen ? "Done" : "Edit Habits"}
             size="sm"
             variant={quizOpen ? "primary" : "outline"}
-            onPress={toggleQuiz}
+            onPress={() => setQuizOpen(!quizOpen)}
           />
         </View>
 
@@ -143,6 +146,22 @@ export const RoommatesScreen: React.FC = () => {
         )}
       </EditorialCard>
 
+      {/* Gender Filter Pills */}
+      <View style={styles.genderRow}>
+        {(["all", "male", "female"] as const).map((g) => (
+          <TouchableOpacity
+            key={g}
+            activeOpacity={0.85}
+            onPress={() => setGenderFilter(g)}
+            style={[styles.genderPill, genderFilter === g && styles.genderPillActive]}
+          >
+            <Text style={[styles.genderText, genderFilter === g && styles.genderTextActive]}>
+              {g === "all" ? "All Seekers" : g === "male" ? "Male" : "Female"}
+            </Text>
+          </TouchableOpacity>
+        ))}
+      </View>
+
       {/* Neighborhood & Smoke-Free Filter Chips */}
       <ScrollView
         horizontal
@@ -150,10 +169,7 @@ export const RoommatesScreen: React.FC = () => {
         style={styles.filterScroll}
         contentContainerStyle={styles.filterRow}
       >
-        <TouchableOpacity
-          activeOpacity={0.85}
-          onPress={() => setSmokeFreeOnly(!smokeFreeOnly)}
-        >
+        <TouchableOpacity activeOpacity={0.85} onPress={() => setSmokeFreeOnly(!smokeFreeOnly)}>
           <GlassBadge
             label={smokeFreeOnly ? "✓ Smoke-Free Only" : "🚭 Smoke-Free Filter"}
             variant={smokeFreeOnly ? "forest" : "outline"}
@@ -162,32 +178,45 @@ export const RoommatesScreen: React.FC = () => {
         {HUB_FILTERS.map((hub) => {
           const active = hubFilter === hub.id;
           return (
-            <TouchableOpacity
-              key={hub.id}
-              activeOpacity={0.85}
-              onPress={() => setHubFilter(hub.id)}
-            >
+            <TouchableOpacity key={hub.id} activeOpacity={0.85} onPress={() => setHubFilter(hub.id)}>
               <GlassBadge label={hub.label} variant={active ? "forest" : "neutral"} />
             </TouchableOpacity>
           );
         })}
       </ScrollView>
+    </View>
+  );
 
-      {/* Ranked Match Cards */}
-      {rankedMatches.map(({ candidate, score, tier, cosine, euclidean, strengths, watchouts, vertices }) => {
+  return (
+    <FlatList
+      style={styles.screen}
+      contentContainerStyle={styles.content}
+      showsVerticalScrollIndicator={false}
+      data={rankedMatches}
+      keyExtractor={(item) => item.candidate.id}
+      ListHeaderComponent={listHeader}
+      initialNumToRender={4}
+      maxToRenderPerBatch={3}
+      windowSize={5}
+      removeClippedSubviews={Platform.OS === "android"}
+      renderItem={({
+        item: { candidate, score, tier, cosine, euclidean, strengths, watchouts, vertices },
+      }) => {
         const isSelected = activeCandidateId === candidate.id;
         const isExcellent = tier === "EXCELLENT";
         const isFriction = tier === "FRICTION";
 
         return (
-          <EditorialCard
-            key={candidate.id}
-            style={[styles.candidateCard, isSelected && styles.selectedCandidateCard]}
-          >
+          <EditorialCard style={[styles.candidateCard, isSelected && styles.selectedCandidateCard]}>
             <View style={styles.cardTop}>
               <View style={styles.candidateMeta}>
                 <View style={styles.nameRow}>
                   <Text style={styles.candidateName}>{candidate.name}</Text>
+                  <GlassBadge
+                    label={candidate.gender === "female" ? "Female" : "Male"}
+                    variant={candidate.gender === "female" ? "terracotta" : "forest"}
+                    size="sm"
+                  />
                   {candidate.verifiedStudentOrEmployee && (
                     <GlassBadge label="✓ Verified" variant="forest" size="sm" />
                   )}
@@ -299,80 +328,33 @@ export const RoommatesScreen: React.FC = () => {
             </View>
           </EditorialCard>
         );
-      })}
-    </ScrollView>
+      }}
+    />
   );
 };
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: THEME.colors.canvas,
-  },
-  content: {
-    paddingHorizontal: THEME.spacing.lg,
-    paddingTop: THEME.spacing.md,
-    paddingBottom: 42,
-  },
+  screen: { flex: 1, backgroundColor: THEME.colors.canvas },
+  content: { paddingHorizontal: THEME.spacing.lg, paddingTop: THEME.spacing.md, paddingBottom: 40 },
   toastBanner: {
-    backgroundColor: THEME.colors.forest,
+    backgroundColor: THEME.colors.forestLight,
+    borderWidth: 1,
+    borderColor: "rgba(44, 74, 62, 0.25)",
     borderRadius: THEME.radii.lg,
-    padding: 12,
-    marginBottom: 12,
+    padding: THEME.spacing.md,
+    marginBottom: 10,
   },
-  toastText: {
-    color: THEME.colors.canvas,
-    fontSize: 12,
-    fontWeight: "600",
-  },
-  quizCard: {
-    marginBottom: 12,
-  },
-  quizTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    gap: 10,
-  },
-  formulaTitle: {
-    fontSize: 10,
-    fontWeight: "700",
-    color: THEME.colors.inkPrimary,
-    marginBottom: 3,
-    letterSpacing: 0.4,
-  },
-  formulaText: {
-    fontSize: 11.5,
-    fontWeight: "600",
-    color: THEME.colors.forest,
-  },
-  quizBody: {
-    marginTop: 14,
-    paddingTop: 12,
-    borderTopWidth: 1,
-    borderTopColor: THEME.colors.hairline,
-    gap: 10,
-  },
-  axisControl: {
-    gap: 5,
-  },
-  axisHeader: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  axisLabel: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: THEME.colors.inkPrimary,
-  },
-  axisScale: {
-    fontSize: 10.5,
-    color: THEME.colors.inkTertiary,
-  },
-  stepperRow: {
-    flexDirection: "row",
-    gap: 6,
-  },
+  toastText: { color: THEME.colors.forest, fontSize: 12, fontWeight: "600" },
+  quizCard: { marginBottom: 10 },
+  quizTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", gap: 10 },
+  formulaTitle: { fontSize: 10, fontWeight: "700", color: THEME.colors.inkPrimary, marginBottom: 3, letterSpacing: 0.4 },
+  formulaText: { fontSize: 11.5, fontWeight: "600", color: THEME.colors.forest },
+  quizBody: { marginTop: 14, paddingTop: 12, borderTopWidth: 1, borderTopColor: THEME.colors.hairline, gap: 10 },
+  axisControl: { gap: 5 },
+  axisHeader: { flexDirection: "row", justifyContent: "space-between" },
+  axisLabel: { fontSize: 12, fontWeight: "700", color: THEME.colors.inkPrimary },
+  axisScale: { fontSize: 10.5, color: THEME.colors.inkTertiary },
+  stepperRow: { flexDirection: "row", gap: 6 },
   stepPill: {
     flex: 1,
     paddingVertical: 7,
@@ -382,97 +364,38 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.colors.surfaceSubtle,
     alignItems: "center",
   },
-  stepPillActive: {
-    backgroundColor: THEME.colors.forest,
-    borderColor: THEME.colors.forest,
-  },
-  stepText: {
-    fontSize: 12,
-    fontWeight: "700",
-    color: THEME.colors.inkSecondary,
-  },
-  stepTextActive: {
-    color: THEME.colors.canvas,
-  },
-  filterScroll: {
-    marginBottom: 12,
-  },
-  filterRow: {
-    gap: 8,
-    paddingVertical: 4,
-  },
-  candidateCard: {
-    marginBottom: 16,
-  },
-  selectedCandidateCard: {
-    borderColor: "rgba(44, 74, 62, 0.35)",
-  },
-  cardTop: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    marginBottom: 10,
-  },
-  candidateMeta: {
+  stepPillActive: { backgroundColor: THEME.colors.forest, borderColor: THEME.colors.forest },
+  stepText: { fontSize: 12, fontWeight: "700", color: THEME.colors.inkSecondary },
+  stepTextActive: { color: THEME.colors.canvas },
+  genderRow: { flexDirection: "row", gap: 8, marginBottom: 8 },
+  genderPill: {
     flex: 1,
-    marginRight: 10,
-  },
-  nameRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    flexWrap: "wrap",
-    gap: 6,
-  },
-  candidateName: {
-    fontFamily: THEME.fonts.display,
-    fontSize: 17.5,
-    fontWeight: "700",
-    color: THEME.colors.inkPrimary,
-  },
-  candidateCampus: {
-    fontSize: 11.5,
-    color: THEME.colors.inkSecondary,
-    marginVertical: 2,
-  },
-  candidateArea: {
-    fontSize: 11.5,
-    color: THEME.colors.forest,
-    fontWeight: "600",
-  },
-  scoreBadge: {
+    paddingVertical: 8,
+    borderRadius: THEME.radii.pill,
     borderWidth: 1,
-    borderRadius: THEME.radii.lg,
-    paddingHorizontal: 11,
-    paddingVertical: 6,
+    borderColor: THEME.colors.hairline,
+    backgroundColor: THEME.colors.surface,
     alignItems: "center",
   },
-  scoreNumber: {
-    fontSize: 18,
-    fontWeight: "800",
-    fontVariant: ["tabular-nums"],
-  },
-  scoreTier: {
-    fontSize: 8.5,
-    fontWeight: "700",
-    letterSpacing: 0.5,
-  },
-  bioText: {
-    fontSize: 12.5,
-    color: THEME.colors.inkSecondary,
-    fontStyle: "italic",
-    lineHeight: 18,
-    marginBottom: 8,
-  },
-  metricsLine: {
-    flexDirection: "row",
-    gap: 12,
-    marginBottom: 10,
-  },
-  metricTag: {
-    fontSize: 10.5,
-    fontFamily: THEME.fonts.mono,
-    color: THEME.colors.inkTertiary,
-  },
+  genderPillActive: { backgroundColor: THEME.colors.forest, borderColor: THEME.colors.forest },
+  genderText: { fontSize: 11.5, fontWeight: "600", color: THEME.colors.inkSecondary },
+  genderTextActive: { color: THEME.colors.canvas, fontWeight: "700" },
+  filterScroll: { marginBottom: 12 },
+  filterRow: { gap: 8, paddingVertical: 4 },
+  candidateCard: { marginBottom: 14 },
+  selectedCandidateCard: { borderColor: "rgba(44, 74, 62, 0.35)" },
+  cardTop: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 10 },
+  candidateMeta: { flex: 1, marginRight: 10 },
+  nameRow: { flexDirection: "row", alignItems: "center", flexWrap: "wrap", gap: 6 },
+  candidateName: { fontFamily: THEME.fonts.display, fontSize: 17, fontWeight: "700", color: THEME.colors.inkPrimary },
+  candidateCampus: { fontSize: 11.5, color: THEME.colors.inkSecondary, marginVertical: 2 },
+  candidateArea: { fontSize: 11.5, color: THEME.colors.forest, fontWeight: "600" },
+  scoreBadge: { borderWidth: 1, borderRadius: THEME.radii.lg, paddingHorizontal: 11, paddingVertical: 6, alignItems: "center" },
+  scoreNumber: { fontSize: 18, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  scoreTier: { fontSize: 8.5, fontWeight: "700", letterSpacing: 0.5 },
+  bioText: { fontSize: 12.5, color: THEME.colors.inkSecondary, fontStyle: "italic", lineHeight: 18, marginBottom: 8 },
+  metricsLine: { flexDirection: "row", gap: 12, marginBottom: 10 },
+  metricTag: { fontSize: 10.5, fontFamily: THEME.fonts.mono, color: THEME.colors.inkTertiary },
   harmonyBox: {
     backgroundColor: THEME.colors.surfaceSubtle,
     borderRadius: THEME.radii.md,
@@ -481,27 +404,8 @@ const styles = StyleSheet.create({
     padding: THEME.spacing.md,
     marginBottom: 10,
   },
-  harmonyHeading: {
-    fontSize: 11,
-    fontWeight: "700",
-    color: THEME.colors.inkPrimary,
-    marginBottom: 4,
-  },
-  strengthItem: {
-    fontSize: 11.5,
-    color: THEME.colors.forest,
-    fontWeight: "600",
-    lineHeight: 16,
-  },
-  watchoutItem: {
-    fontSize: 11.5,
-    color: THEME.colors.terracotta,
-    fontWeight: "600",
-    lineHeight: 16,
-  },
-  actionPair: {
-    flexDirection: "row",
-    gap: 8,
-    marginTop: 8,
-  },
+  harmonyHeading: { fontSize: 11, fontWeight: "700", color: THEME.colors.inkPrimary, marginBottom: 4 },
+  strengthItem: { fontSize: 11.5, color: THEME.colors.forest, fontWeight: "600", lineHeight: 16 },
+  watchoutItem: { fontSize: 11.5, color: THEME.colors.terracotta, fontWeight: "600", lineHeight: 16 },
+  actionPair: { flexDirection: "row", gap: 8, marginTop: 8 },
 });

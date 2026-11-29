@@ -27,6 +27,7 @@ export default function RoommatesPage() {
   const [userProfile, setUserProfile] = useState<CohabitationProfile>(DEFAULT_USER_PROFILE);
   const [isQuizOpen, setIsQuizOpen] = useState(false);
   const [selectedNeighborhood, setSelectedNeighborhood] = useState<string>("all");
+  const [selectedGender, setSelectedGender] = useState<"all" | "male" | "female">("all");
   const [minSynergy, setMinSynergy] = useState<number>(0);
   const [smokeFreeOnly, setSmokeFreeOnly] = useState<boolean>(false);
   const [connectionNotifs, setConnectionNotifs] = useState<string[]>([]);
@@ -41,6 +42,9 @@ export default function RoommatesPage() {
   // Filter candidates
   const filteredMatches = useMemo(() => {
     return matches.filter((m) => {
+      if (selectedGender !== "all" && m.candidate.gender !== selectedGender) {
+        return false;
+      }
       if (selectedNeighborhood !== "all") {
         if (!m.candidate.preferredNeighborhood.toLowerCase().includes(selectedNeighborhood.toLowerCase())) {
           return false;
@@ -54,7 +58,7 @@ export default function RoommatesPage() {
       }
       return true;
     });
-  }, [matches, selectedNeighborhood, minSynergy, smokeFreeOnly]);
+  }, [matches, selectedGender, selectedNeighborhood, minSynergy, smokeFreeOnly]);
 
   const handleConnectRequest = (candidateId: string) => {
     const cand = DHAKA_ROOMMATE_CANDIDATES.find((c) => c.id === candidateId);
@@ -69,11 +73,13 @@ export default function RoommatesPage() {
   const neighborhoods = [
     { id: "all", label: "All Dhaka Hubs" },
     { id: "bashundhara", label: "Bashundhara R/A (NSU/IUB)" },
-    { id: "dhanmondi", label: "Dhanmondi (DU/UIU)" },
+    { id: "dhanmondi", label: "Dhanmondi (DU/DMC)" },
     { id: "gulshan", label: "Gulshan / Niketan" },
     { id: "banani", label: "Banani DOHS" },
     { id: "uttara", label: "Uttara (MRT-6)" },
-    { id: "green road", label: "Panthapath / Green Rd" },
+    { id: "mirpur", label: "Mirpur DOHS" },
+    { id: "aftabnagar", label: "Aftabnagar / BRACU" },
+    { id: "green road", label: "Green Rd / Lalmatia" },
   ];
 
   return (
@@ -207,7 +213,21 @@ export default function RoommatesPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-5 text-xs font-medium text-ink-secondary">
+          <div className="flex flex-wrap items-center gap-4 text-xs font-medium text-ink-secondary">
+            <div className="flex items-center gap-1.5">
+              <span>Gender:</span>
+              {(["all", "male", "female"] as const).map((g) => (
+                <PillChip
+                  key={g}
+                  active={selectedGender === g}
+                  variant="forest"
+                  onClick={() => setSelectedGender(g)}
+                >
+                  {g === "all" ? "All" : g === "male" ? "Male" : "Female"}
+                </PillChip>
+              ))}
+            </div>
+
             <label className="flex items-center gap-2 cursor-pointer select-none">
               <input
                 type="checkbox"
@@ -264,6 +284,7 @@ export default function RoommatesPage() {
                 size="sm"
                 onClick={() => {
                   setSelectedNeighborhood("all");
+                  setSelectedGender("all");
                   setMinSynergy(0);
                   setSmokeFreeOnly(false);
                 }}
