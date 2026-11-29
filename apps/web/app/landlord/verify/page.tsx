@@ -473,13 +473,6 @@ function LandlordVerifyConsole() {
           </div>
         </div>
       </main>
-
-      {/* Footer */}
-      <footer className="mt-auto border-t border-hairline bg-surface py-8">
-        <div className="max-w-[1720px] mx-auto px-6 text-center text-xs text-ink-tertiary">
-          RentPulse Admin Title Deed Audit Gate • SHA-256 Cryptographic Digest &amp; Municipal Registry Verification
-        </div>
-      </footer>
     </div>
   );
 }
