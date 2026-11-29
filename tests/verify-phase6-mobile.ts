@@ -3,7 +3,12 @@
  */
 import fs from "fs";
 import path from "path";
-import { isDemoTrialExpired, LINKEDIN_LAUNCH_URL } from "../apps/mobile/src/config/demoConfig";
+import {
+  DEMO_CREATOR_LINKS,
+  isDemoTrialExpired,
+  LINKEDIN_ABRARUL_URL,
+  LINKEDIN_LAUNCH_URL,
+} from "../apps/mobile/src/config/demoConfig";
 
 export function verifyPhase6Mobile() {
   console.log("\n=================================================================");
@@ -97,7 +102,14 @@ export function verifyPhase6Mobile() {
   const mobileContextContent = fs.readFileSync(path.join(mobileDir, "src", "context", "MobileAppContext.tsx"), "utf-8");
   assert(mobileContextContent.includes("AccountGender") && mobileContextContent.includes("gender"), "MobileAppContext tracks user gender across accounts");
 
-  assert(LINKEDIN_LAUNCH_URL === "https://www.linkedin.com/in/nomanexe/", "Demo expiration screen links to creator LinkedIn");
+  assert(LINKEDIN_LAUNCH_URL === "https://www.linkedin.com/in/nomanexe/", "Demo expiration screen links to Abdullah Al Noman LinkedIn");
+  assert(LINKEDIN_ABRARUL_URL === "https://www.linkedin.com/in/abrarul-haque-teacher/", "Demo expiration screen links to Abrarul Haque LinkedIn");
+  assert(
+    DEMO_CREATOR_LINKS.length === 2 &&
+      DEMO_CREATOR_LINKS[0].label.includes("Abdullah Al Noman") &&
+      DEMO_CREATOR_LINKS[1].label.includes("Abrarul Haque"),
+    "Demo expiration buttons display both creator LinkedIn profiles"
+  );
   assert(isDemoTrialExpired(null) === false, "Unrestricted production build never triggers demo expiration");
   assert(
     isDemoTrialExpired("2026-12-29T23:59:59+06:00", Date.parse("2026-12-15T12:00:00+06:00")) === false,

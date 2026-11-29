@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TouchableOpacity,
   View,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -15,9 +14,9 @@ import { EditorialCard } from "./TactileCard";
 import { EditorialButton } from "./TactileButton";
 import { GlassBadge } from "./BadgePill";
 import {
+  DEMO_CREATOR_LINKS,
   DEMO_EXPIRES_AT_ISO,
   isDemoTrialExpired,
-  LINKEDIN_LAUNCH_URL,
 } from "../config/demoConfig";
 
 interface TrialExpiredGateProps {
@@ -53,12 +52,12 @@ export const TrialExpiredGate: React.FC<TrialExpiredGateProps> = ({ children }) 
     return <>{children}</>;
   }
 
-  const handleOpenLinkedIn = async () => {
+  const handleOpenLinkedIn = async (url: string) => {
     setOpenError(null);
     try {
-      await Linking.openURL(LINKEDIN_LAUNCH_URL);
+      await Linking.openURL(url);
     } catch {
-      setOpenError(`Open in browser: ${LINKEDIN_LAUNCH_URL}`);
+      setOpenError(`Unable to open browser automatically for ${url}`);
     }
   };
 
@@ -90,18 +89,20 @@ export const TrialExpiredGate: React.FC<TrialExpiredGateProps> = ({ children }) 
           <View style={styles.noticeBox}>
             <Text style={styles.noticeHeading}>Official Launch Notification</Text>
             <Text style={styles.noticeText}>
-              You will be notified as soon as we launch the full public release. Stay connected and follow my LinkedIn for launch announcements and updates:
+              You will be notified as soon as we launch the full public release. Stay connected and follow us on LinkedIn for launch announcements and updates.
             </Text>
-            <TouchableOpacity onPress={handleOpenLinkedIn} activeOpacity={0.75}>
-              <Text style={styles.urlText}>{LINKEDIN_LAUNCH_URL}</Text>
-            </TouchableOpacity>
           </View>
 
-          <EditorialButton
-            label="Follow @nomanexe on LinkedIn →"
-            variant="primary"
-            onPress={handleOpenLinkedIn}
-          />
+          <View style={styles.buttonStack}>
+            {DEMO_CREATOR_LINKS.map((profile, idx) => (
+              <EditorialButton
+                key={profile.url}
+                label={profile.label}
+                variant={idx === 0 ? "primary" : "outline"}
+                onPress={() => handleOpenLinkedIn(profile.url)}
+              />
+            ))}
+          </View>
 
           {openError && <Text style={styles.errorText}>{openError}</Text>}
         </EditorialCard>
@@ -183,13 +184,9 @@ const styles = StyleSheet.create({
     fontSize: 13.5,
     lineHeight: 20,
     color: THEME.colors.inkPrimary,
-    marginBottom: 8,
   },
-  urlText: {
-    fontSize: 13,
-    fontWeight: "700",
-    color: THEME.colors.forest,
-    textDecorationLine: "underline",
+  buttonStack: {
+    gap: 10,
   },
   errorText: {
     marginTop: 10,
