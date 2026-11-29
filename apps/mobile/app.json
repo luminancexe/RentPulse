@@ -18,7 +18,8 @@
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#FAF8F5"
+        "foregroundImage": "./assets/icon.png",
+        "backgroundColor": "#00000000"
       },
       "package": "com.conceptx.rentpulse",
       "permissions": [

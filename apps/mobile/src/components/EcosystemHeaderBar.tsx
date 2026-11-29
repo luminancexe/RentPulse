@@ -205,13 +205,11 @@ const styles = StyleSheet.create({
   },
   brandTouch: { flexDirection: "row", alignItems: "center", gap: 8 },
   logoBox: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    overflow: "hidden",
-    backgroundColor: THEME.colors.forestLight,
-    borderWidth: 1,
-    borderColor: "rgba(44, 74, 62, 0.14)",
+    width: 34,
+    height: 28,
+    backgroundColor: "transparent",
+    alignItems: "center",
+    justifyContent: "center",
   },
   logoImage: { width: "100%", height: "100%" },
   brandText: {
